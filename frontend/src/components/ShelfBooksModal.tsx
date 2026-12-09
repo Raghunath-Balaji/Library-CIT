@@ -26,6 +26,9 @@ interface ShelfBooksModalProps {
   books: Book[];
   onClose: () => void;
   onSelectBook: (book: Book) => void;
+  adminMode?: boolean;
+  onAddBookToRow?: (shelf: ShelfItem, rowNum: number) => void;
+  onSelectBookQR?: (book: Book) => void;
 }
 
 // iPhone-style chevron only (<, no line shaft)
@@ -130,6 +133,15 @@ const ChevronRightIcon: React.FC<{ color?: string }> = ({ color = '#94a3b8' }) =
   </Svg>
 );
 
+const QrMiniIcon: React.FC<{ color?: string }> = ({ color = '#0284c7' }) => (
+  <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+    <Rect x="3" y="3" width="7" height="7" rx="1" stroke={color} strokeWidth={2} />
+    <Rect x="14" y="3" width="7" height="7" rx="1" stroke={color} strokeWidth={2} />
+    <Rect x="3" y="14" width="7" height="7" rx="1" stroke={color} strokeWidth={2} />
+    <Path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill={color} />
+  </Svg>
+);
+
 function splitShelfNameTwoLines(rawName: string): { line1: string; line2: string } {
   const trimmed = rawName.trim();
   const spaceIdx = trimmed.indexOf(' ');
@@ -147,7 +159,10 @@ export const ShelfBooksModal: React.FC<ShelfBooksModalProps> = ({
   shelf,
   books,
   onClose,
-  onSelectBook
+  onSelectBook,
+  adminMode = false,
+  onAddBookToRow,
+  onSelectBookQR
 }) => {
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState('');
@@ -401,7 +416,17 @@ export const ShelfBooksModal: React.FC<ShelfBooksModalProps> = ({
                       <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-3">
                         Row {group.rowNum}
                       </Text>
-                      <View className="flex-1 h-[1px] bg-slate-200 mr-1" />
+                      <View className="flex-1 h-[1px] bg-slate-200 mr-2" />
+                      {adminMode && onAddBookToRow && (
+                        <Pressable
+                          onPress={() => onAddBookToRow(shelf, group.rowNum)}
+                          hitSlop={8}
+                          style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+                          className="px-2.5 py-0.5 rounded-full bg-sky-50"
+                        >
+                          <Text className="text-[11px] font-bold text-sky-700">+ Add</Text>
+                        </Pressable>
+                      )}
                     </View>
 
                     {group.items.length === 0 ? (
@@ -440,17 +465,31 @@ export const ShelfBooksModal: React.FC<ShelfBooksModalProps> = ({
                             </View>
 
                             <View className="flex-row items-center pl-1">
-                              <Pressable
-                                onPress={(e) => {
-                                  e.stopPropagation();
-                                  ReadLaterService.toggle(item.id);
-                                }}
-                                hitSlop={10}
-                                style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
-                                className="p-1.5 mr-1"
-                              >
-                                <BookmarkIcon saved={isSaved} />
-                              </Pressable>
+                              {adminMode ? (
+                                <Pressable
+                                  onPress={(e) => {
+                                    e.stopPropagation();
+                                    onSelectBookQR?.(item);
+                                  }}
+                                  hitSlop={10}
+                                  style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+                                  className="p-1.5 mr-1"
+                                >
+                                  <QrMiniIcon color="#0284c7" />
+                                </Pressable>
+                              ) : (
+                                <Pressable
+                                  onPress={(e) => {
+                                    e.stopPropagation();
+                                    ReadLaterService.toggle(item.id);
+                                  }}
+                                  hitSlop={10}
+                                  style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+                                  className="p-1.5 mr-1"
+                                >
+                                  <BookmarkIcon saved={isSaved} />
+                                </Pressable>
+                              )}
                               <Pressable
                                 onPress={() => onSelectBook(item)}
                                 hitSlop={8}

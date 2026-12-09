@@ -9,17 +9,22 @@ interface Map3DViewProps {
   selectedShelfId: string | null;
   onSelectShelf: (shelf: ShelfItem) => void;
   onSelectLibrarian?: () => void;
+  hideLibrarian?: boolean;
+  arrowShelfId?: string | null;
 }
 
 export const Map3DView: React.FC<Map3DViewProps> = ({
   layout,
   selectedShelfId,
   onSelectShelf,
-  onSelectLibrarian
+  onSelectLibrarian,
+  hideLibrarian = false,
+  arrowShelfId = null
 }) => {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const webViewRef = useRef<any>(null);
   const initialSelectedRef = useRef<string | null>(selectedShelfId);
+  const initialArrowShelfRef = useRef<string | null>(arrowShelfId);
 
   useEffect(() => {
     const payload = JSON.stringify({
@@ -34,6 +39,21 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
       );
     }
   }, [selectedShelfId]);
+
+  useEffect(() => {
+    initialArrowShelfRef.current = arrowShelfId;
+    const payload = JSON.stringify({
+      type: 'POINT_SHELF_ARROW',
+      shelfId: arrowShelfId
+    });
+    if (Platform.OS === 'web') {
+      iframeRef.current?.contentWindow?.postMessage(payload, '*');
+    } else if (webViewRef.current?.injectJavaScript) {
+      webViewRef.current.injectJavaScript(
+        `window.postMessage(${JSON.stringify(payload)}, '*'); true;`
+      );
+    }
+  }, [arrowShelfId]);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
 
@@ -968,7 +988,42 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
               librarianInteractiveMeshes.push(arrowHead);
 
               librarianGroup.add(librarianArrowGroup);
-              scene.add(librarianGroup);
+              if (!${hideLibrarian}) {
+                scene.add(librarianGroup);
+              }
+
+              // HIGH-CONTRAST BRIGHT 3D RESHELVE GUIDE ARROW (Visible even with blurry vision)
+              const guideArrowGroup = new THREE.Group();
+              const guideArrowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+              const guideGlowMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+              const guideShaft = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.28, 0.28, 1.3, 18),
+                guideArrowMat
+              );
+              guideShaft.position.y = 1.15;
+              guideArrowGroup.add(guideShaft);
+
+              const guideHead = new THREE.Mesh(
+                new THREE.ConeGeometry(0.78, 1.25, 18),
+                guideGlowMat
+              );
+              guideHead.position.y = 0.15;
+              guideHead.rotation.x = Math.PI;
+              guideArrowGroup.add(guideHead);
+
+              guideArrowGroup.visible = false;
+              scene.add(guideArrowGroup);
+
+              function pointArrowAtShelf(targetId) {
+                if (!targetId || !bayMeshesMap[targetId]) {
+                  guideArrowGroup.visible = false;
+                  return;
+                }
+                const pos = bayMeshesMap[targetId].position;
+                guideArrowGroup.position.set(pos.x, 5.6, pos.z);
+                guideArrowGroup.visible = true;
+              }
+              pointArrowAtShelf(${JSON.stringify(initialArrowShelfRef.current)});
 
               // =============================================================
               // MATHEMATICALLY TRUE SCREEN-SPACE PANNING (1:1 TRUE DRAG MATH)
@@ -1186,10 +1241,14 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
 
               function animate() {
                 requestAnimationFrame(animate);
+                const t = Date.now() * 0.003;
                 if (librarianArrowGroup) {
-                  const t = Date.now() * 0.003;
                   librarianArrowGroup.position.y = 3.2 + Math.sin(t * 2.8) * 0.18;
                   librarianArrowGroup.rotation.y += 0.018;
+                }
+                if (guideArrowGroup && guideArrowGroup.visible) {
+                  guideArrowGroup.position.y = 5.6 + Math.sin(t * 3.4) * 0.35;
+                  guideArrowGroup.rotation.y += 0.025;
                 }
                 renderer.render(scene, camera);
               }
@@ -1206,6 +1265,8 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
                         mesh.material.opacity = (targetId && sId === targetId) ? 0.35 : 0.0;
                       }
                     });
+                  } else if (data && data.type === 'POINT_SHELF_ARROW') {
+                    pointArrowAtShelf(data.shelfId || null);
                   }
                 } catch {}
               });
