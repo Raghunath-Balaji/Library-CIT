@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, Pressable, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Map3DView } from '../components/Map3DView';
 import { ShelfBooksModal } from '../components/ShelfBooksModal';
@@ -9,6 +9,9 @@ import { CollectionsScreen } from './CollectionsScreen';
 import { QRScannerScreen } from './QRScannerScreen';
 import { ProfileScreen } from './ProfileScreen';
 import { BookDetailModal } from '../components/BookDetailModal';
+import { NotificationsScreen } from '../features/notifications/NotificationsScreen';
+import { useNotifications } from '../hooks/useNotifications';
+import { ExploreStack } from '../features/explore/ExploreStack';
 import { LibraryApiService } from '../services/api';
 import { catalogToBooks } from '../services/catalogRepository';
 import { useCatalog } from '../hooks/useCatalog';
@@ -31,6 +34,10 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
   // Shelf Modal State
   const [selectedShelf, setSelectedShelf] = useState<ShelfItem | null>(null);
   const [shelfModalVisible, setShelfModalVisible] = useState(false);
+
+  const [noticesOpen, setNoticesOpen] = useState(false);
+  const notices = useNotifications(true);
+  const [exploreOpen, setExploreOpen] = useState(false);
 
   // Virtual Librarian Modal State
   const [librarianModalVisible, setLibrarianModalVisible] = useState(false);
@@ -76,6 +83,25 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
               onSelectShelf={handleShelfSelect}
               onSelectLibrarian={() => setLibrarianModalVisible(true)}
             />
+            <Pressable
+              testID="open-notifications"
+              onPress={() => {
+                setNoticesOpen(true);
+                notices.reload();
+              }}
+              className="absolute top-12 left-4 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm"
+            >
+              <Text className="text-sm font-bold text-sky-700">
+                {notices.unread > 0 ? `Notices (${notices.unread})` : 'Notices'}
+              </Text>
+            </Pressable>
+            <Pressable
+              testID="open-explore"
+              onPress={() => setExploreOpen(true)}
+              className="absolute top-12 right-4 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm"
+            >
+              <Text className="text-sm font-bold text-sky-700">Explore</Text>
+            </Pressable>
           </View>
         )}
 
@@ -107,6 +133,33 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
       {/* ========================================================= */}
       {/* FLOATING CIRCULAR WHITE BOTTOM NAV BAR                    */}
       {/* ========================================================= */}
+      {noticesOpen ? (
+        <View className="absolute inset-0 bg-white">
+          <NotificationsScreen
+            items={notices.items}
+            loading={notices.loading}
+            error={notices.error}
+            onRead={notices.markRead}
+            onRefresh={notices.reload}
+            onClose={() => setNoticesOpen(false)}
+          />
+        </View>
+      ) : null}
+
+      {exploreOpen ? (
+        <View className="absolute inset-0 bg-white">
+          <ExploreStack
+            onExit={() => setExploreOpen(false)}
+            onShowOnMap={(section) => {
+              const item = layout?.items.find((i) => i.type === 'shelf' && i.shelfId === section);
+              setExploreOpen(false);
+              setCurrentTab('home');
+              if (item) handleShelfSelect(item);
+            }}
+          />
+        </View>
+      ) : null}
+
       <BottomNavBar currentTab={currentTab} onSelectTab={(tab) => setCurrentTab(tab)} />
 
       {/* ========================================================= */}

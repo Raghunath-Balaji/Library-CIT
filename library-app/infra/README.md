@@ -114,3 +114,15 @@ What it does: admins, editors and club owners manage clubs, articles, podcasts, 
 7. Rollback: Content, Published versions keeps the last 5 versions of each pack. Roll back moves the manifest back to that version; the next publish gets a new, higher version number.
 8. "Remove sample content" archives every document marked `isMock` and rebuilds the affected packs; real content is untouched and a second run changes nothing.
 9. Checks: `npm test`, `npm run typecheck`, `npm run test:rules`, `npm run test:rules:storage`, `npm run test:emulator`, `PYTHON=<venv python> npm run test:import:emulator` in `frontend`; `python -m pytest -q` in `backend`; `python backend/scripts/measure_v4.py` for pack sizes on the real inputs (in memory, touches no project).
+
+## Library ops (V11): renewals, reminders, email
+
+- `POST /v1/loans/{id}/renew` (student ID token): one renewal of `renewalDays` (default 14), refused once overdue or when another student has a pending request for the copy.
+- Scheduler job `morning` at 09:00 IST (`0 9 * * *`, `Asia/Kolkata`, OIDC as the scheduler service account) calls `POST /internal/jobs/morning`: due-soon reminders and overdue notices. Every loan is flagged after its notice, so a rerun sends nothing new.
+- Tunables live in the Firestore doc `config/rules` (`loanDays`, `renewalDays`, `maxRenewals`, `reminderLeadDays`, `overdueRepeatDays`, `overdueMaxNotices`); defaults apply when it is missing.
+- Email is off until `BREVO_API_KEY` and `MAIL_SENDER` (a verified sender) are set on Cloud Run; keep the key in Secret Manager.
+- Loans approved before V11 have no `dueAt`; the server falls back to the `dueDate` display string, so they still renew and remind.
+
+## Nightly stats (V10)
+
+Scheduler job `nightly` at 02:00 IST (`0 2 * * *`, `Asia/Kolkata`, same OIDC service account) calls `POST /internal/jobs/nightly`: writes `userStats/{uid}` for every student with loans and `leaderboards/month-YYYY-MM` (opted-in students only; name, department, count and XP).
