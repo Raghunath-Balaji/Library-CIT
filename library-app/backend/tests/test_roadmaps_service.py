@@ -106,7 +106,7 @@ def env(monkeypatch):
     monkeypatch.setattr(auth_mod, "verify_google_oidc", lambda t, a: {"email": SA, "email_verified": True})
     state = {"role": "admin"}
     monkeypatch.setattr(auth_mod, "verify_firebase_token",
-                        lambda t: {"uid": "u1", "email": "a@college.edu", "email_verified": True, "role": state["role"]})
+                        lambda t: {"uid": state.get("uid", "u1"), "email": "a@college.edu", "email_verified": True, "role": state["role"]})
     return TestClient(app), store, state
 
 
@@ -129,3 +129,90 @@ def test_nightly_job_runs_recompute_and_keeps_stats_keys(env):
     assert body["roadmaps"]["changed"] == 2 and "publishDue" in body
     assert store.get("roadmaps", "devops")["stages"][0]["coverage"] != ""
     assert c.post("/internal/jobs/nightly", headers=H).json()["roadmaps"]["changed"] == 0
+
+
+# ---- custom stage ----
+def student(state, uid="s1"):
+    state["role"] = "student"
+    state["uid"] = uid
+
+
+def with_linux(env):
+    c, store, state = env
+    recompute(store, c.app.dependency_overrides[get_publisher](), 2026)
+    store.set("availability", "cse", {"counts": {"A": 2, "B": 0}, "backOn": {"B": "2026-12-20"}})
+    student(state)
+    return c, store, state
+
+
+def post_cs(c, **kw):
+    return c.post("/v1/roadmaps/custom-stage", headers=H, json={"roadmapId": "devops", "title": "Linux", **kw})
+
+
+def test_custom_stage_returns_books_with_availability_and_saves_privately(env):
+    c, store, state = with_linux(env)
+    r = post_cs(c)
+    assert r.status_code == 200
+    j = r.json()
+    assert j["stage"]["topics"] == ["t-linux"] and j["stage"]["title"] == "Linux"
+    by = {b["id"]: b for b in j["books"]}
+    assert by["A"]["available"] == 2 and by["B"]["available"] == 0 and by["B"]["backOn"] == "2026-12-20"
+    saved = store.get("users/s1/private", "roadmapProgress")["roadmaps"]["devops"]["custom"]
+    assert [s["id"] for s in saved] == [j["stage"]["id"]]
+    assert store.get("users/s2/private", "roadmapProgress") is None
+
+
+def test_custom_stage_with_no_books_offers_a_prefilled_request(env):
+    c, store, state = with_linux(env)
+    j = post_cs(c, title="Basket weaving").json()
+    assert j["stage"]["coverage"] == "none" and j["books"] == []
+    assert j["request"]["title"] == "Basket weaving" and j["request"]["roadmapStageRef"].startswith("devops/c-")
+
+
+@pytest.mark.parametrize("title", ["", " ", "a", "x" * 61, "<script>alert(1)</script>", "!!!", "bad\x00title", None, 5])
+def test_custom_stage_rejects_bad_titles(env, title):
+    c, store, state = with_linux(env)
+    r = c.post("/v1/roadmaps/custom-stage", headers=H, json={"roadmapId": "devops", "title": title})
+    assert r.status_code == 422
+    assert store.get("users/s1/private", "roadmapProgress") is None
+
+
+def test_custom_stage_unknown_or_draft_roadmap_and_bad_anchor(env):
+    c, store, state = with_linux(env)
+    assert post_cs(c, roadmapId="nope").status_code == 404
+    assert post_cs(c, roadmapId="draft1").status_code == 404
+    r = post_cs(c, afterStageId="zzz")
+    assert r.status_code == 422 and r.json()["detail"] == "after_stage_invalid"
+    assert post_cs(c, afterStageId="s1").status_code == 200
+
+
+def test_sixth_custom_stage_is_refused_but_other_roadmaps_and_users_are_free(env):
+    c, store, state = with_linux(env)
+    store.set("roadmaps", "web", {"slug": "web", "title": "Web", "status": "published", "stages": [stage("w1", "HTML", ["t-git"])]})
+    for i in range(5):
+        assert post_cs(c, title=f"Linux {i}").status_code == 200
+        state["tick"] = i
+    r = post_cs(c, title="Linux six")
+    assert r.status_code == 409 and r.json()["detail"] == "custom_stage_limit"
+    assert post_cs(c, roadmapId="web", title="Linux web").status_code == 200
+    student(state, "s2")
+    assert post_cs(c, title="Linux other user").status_code == 200
+
+
+def test_custom_stage_burst_is_rate_limited_with_retry_after(env):
+    c, store, state = with_linux(env)
+    store.set("roadmaps", "r2", {"slug": "r2", "title": "R2", "status": "published", "stages": [stage("w1", "HTML", ["t-git"])]})
+    codes = [post_cs(c, roadmapId="devops" if i < 5 else "r2", title=f"Linux {i}").status_code for i in range(8)]
+    assert codes[:6] == [200] * 5 + [200] and 429 in codes
+    last = post_cs(c, roadmapId="r2", title="Linux again")
+    assert last.status_code == 429 and int(last.headers["Retry-After"]) >= 1
+
+
+def test_custom_stage_needs_a_signed_in_student(env):
+    c, store, state = with_linux(env)
+    assert c.post("/v1/roadmaps/custom-stage", json={"roadmapId": "devops", "title": "Linux"}).status_code == 401
+    store.set("meta", "manifest", {"packs": {}})  # no packs published: suggestions unavailable
+    from app.roadmaps.service import reset_corpus_cache
+    reset_corpus_cache()
+    r = post_cs(c)
+    assert r.status_code == 503 and r.json()["detail"] == "suggestions_unavailable"

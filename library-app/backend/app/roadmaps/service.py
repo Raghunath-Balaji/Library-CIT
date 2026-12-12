@@ -75,3 +75,22 @@ def recompute_step(cms, now_year: int) -> dict:
     except Exception as exc:  # noqa: BLE001
         return {"error": type(exc).__name__}
     return {k: out[k] for k in ("skipped", "changed") if k in out}
+
+
+# ---- corpus cache: the index is rebuilt only when a contributing pack version changes ----
+_CACHE: dict[str, Any] = {"key": None, "corpus": None}
+
+
+def cached_corpus(publisher) -> Corpus | None:
+    packs = publisher.manifest().get("packs", {})
+    key = tuple((n, (packs.get(n) or {}).get("sha256")) for n in PACKS)
+    if _CACHE["key"] != key or _CACHE["corpus"] is None:
+        corpus = load_corpus(publisher)
+        if corpus is None:
+            return None
+        _CACHE.update(key=key, corpus=corpus)
+    return _CACHE["corpus"]
+
+
+def reset_corpus_cache() -> None:
+    _CACHE.update(key=None, corpus=None)
