@@ -1,0 +1,25 @@
+import { ALL_FEATURES } from '../registry';
+
+describe('console registry', () => {
+  it('has unique kebab-case ids and complete text', () => {
+    const ids = ALL_FEATURES.map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const r of ALL_FEATURES) {
+      expect(r.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      for (const f of [r.name, r.phase, r.howToTry]) expect(f.trim().length).toBeGreaterThan(0);
+      expect(['built', 'partial', 'not built']).toContain(r.status);
+    }
+  });
+  it('admin targets are admin host, the rest student host', () => {
+    for (const r of ALL_FEATURES.filter((x) => x.target)) {
+      expect(r.host).toBe(r.target!.startsWith('admin:') ? 'admin' : 'student');
+    }
+  });
+  it('lists exactly the seven unbuilt features', () => {
+    const names = ALL_FEATURES.filter((r) => r.status === 'not built').map((r) => r.name).sort();
+    expect(names).toEqual(['Assistant', 'Book requests', 'Clubs', 'Reels', 'Reviews moderation', 'Roadmaps', 'Tech Weekly']);
+  });
+  it('has at least 8 built or partial rows with a target', () => {
+    expect(ALL_FEATURES.filter((r) => r.status !== 'not built' && r.target).length).toBeGreaterThanOrEqual(8);
+  });
+});
