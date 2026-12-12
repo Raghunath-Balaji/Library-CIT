@@ -12,7 +12,7 @@ import { auth, db } from '../config/firebase';
 import { APP_CONFIG } from '../config/env';
 import { IAuthRepository, RegisterInput, UserProfile, UserRole } from '../types';
 import { SEEDED_ACCOUNTS, StoredAccount } from './devAccounts';
-import { emailInDomain, roleFromClaims, VerificationRequiredError } from './authPolicy';
+import { clubIdFromClaims, emailInDomain, roleFromClaims, VerificationRequiredError } from './authPolicy';
 
 type AuthListener = (user: UserProfile | null) => void;
 
@@ -183,10 +183,12 @@ class FirebaseAuthManager implements IAuthRepository {
     // Force a refresh so a freshly granted/revoked claim applies on this sign-in.
     const token = await fbUser.getIdTokenResult(true);
     const role = roleFromClaims(token.claims as Record<string, unknown>);
+    const clubId = role === 'club_owner' ? clubIdFromClaims(token.claims as Record<string, unknown>) : null;
+    const withClaims = (p: UserProfile): UserProfile => ({ ...p, role, ...(clubId ? { clubId } : {}) });
     const userRef = doc(db, USERS_COL, fbUser.uid);
     const snap = await getDoc(userRef);
     if (snap.exists()) {
-      return { ...(snap.data() as UserProfile), role };
+      return withClaims(snap.data() as UserProfile);
     }
 
     const email = (fbUser.email || '').toLowerCase();
@@ -212,7 +214,7 @@ class FirebaseAuthManager implements IAuthRepository {
     } catch (err) {
       console.warn('Could not create user profile:', err);
     }
-    return { ...profile, role };
+    return withClaims(profile);
   }
 
   private initAuthListener() {

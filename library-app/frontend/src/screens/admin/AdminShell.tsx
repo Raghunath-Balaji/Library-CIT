@@ -1,5 +1,5 @@
 import React, { useRef, useState, useMemo } from 'react';
-import { View, Platform } from 'react-native';
+import { View, Text, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuthService } from '../../services/authService';
 import { QRCodeModal } from '../../components/QRCodeModal';
@@ -23,6 +23,7 @@ import { useAdminCatalog } from '../../hooks/useAdminCatalog';
 import { useShelfBooks } from '../../hooks/useShelfBooks';
 import { GuidedReshelveModal } from './GuidedReshelveModal';
 import { ReshelveTab } from './ReshelveTab';
+import { LazyAdminCmsHome } from '../../features/admin/cms';
 
 interface AdminShellProps {
   onBack?: () => void;
@@ -78,6 +79,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onSignOut }) => {
   const [termsModalVisible, setTermsModalVisible] = useState(false);
   const [labelsModalVisible, setLabelsModalVisible] = useState(false);
   const [shelfToolsVisible, setShelfToolsVisible] = useState(false);
+  const [cmsOpen, setCmsOpen] = useState(false);
 
   // Book Audit History Modal
   const [auditModalVisible, setAuditModalVisible] = useState(false);
@@ -238,6 +240,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onSignOut }) => {
             onOpenTerms={() => setTermsModalVisible(true)}
             onOpenLabels={() => setLabelsModalVisible(true)}
             onOpenShelfTools={SHELF_MEMORY_ON ? () => setShelfToolsVisible(true) : undefined}
+            onOpenContent={SHELF_MEMORY_ON ? () => setCmsOpen(true) : undefined}
             onSignOut={() => (onSignOut ? onSignOut() : AuthService.signOut())}
           />
         )}
@@ -339,6 +342,14 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onSignOut }) => {
           onClose={() => setShelfToolsVisible(false)}
           auditSection={shelfToolsVisible ? <ShelfAuditPanel /> : undefined}
         />
+      ) : null}
+
+      {cmsOpen ? (
+        <View className="absolute inset-0 bg-appBg" style={{ paddingTop: safeTopPadding }}>
+          <React.Suspense fallback={<Text className="p-4 text-sm text-slate-500">Loading...</Text>}>
+            <LazyAdminCmsHome uid={currentAdmin?.uid ?? ''} role="admin" onExit={() => setCmsOpen(false)} />
+          </React.Suspense>
+        </View>
       ) : null}
 
       <QRCodeModal

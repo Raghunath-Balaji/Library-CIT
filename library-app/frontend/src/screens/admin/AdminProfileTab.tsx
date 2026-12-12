@@ -16,6 +16,8 @@ interface AdminProfileTabProps {
   onOpenLabels?: () => void;
   /** When given, a "Shelf tools" row (setup and audit) is shown. */
   onOpenShelfTools?: () => void;
+  /** When given, a "Content & settings" row (the content engine) is shown. */
+  onOpenContent?: () => void;
   onSignOut: () => void;
 }
 
@@ -25,6 +27,7 @@ export const AdminProfileTab: React.FC<AdminProfileTabProps> = ({
   onOpenTerms,
   onOpenLabels,
   onOpenShelfTools,
+  onOpenContent,
   onSignOut
 }) => {
   return (
@@ -112,6 +115,20 @@ export const AdminProfileTab: React.FC<AdminProfileTabProps> = ({
             <View className="flex-row items-center">
               <TermsDocIcon color="#334155" />
               <Text className="text-sm font-bold text-slate-800 ml-3">Shelf tools</Text>
+            </View>
+            <ChevronRightIcon color="#64748b" />
+          </Pressable>
+        ) : null}
+
+        {onOpenContent ? (
+          <Pressable
+            onPress={onOpenContent}
+            style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+            className="flex-row items-center justify-between py-3.5"
+          >
+            <View className="flex-row items-center">
+              <TermsDocIcon color="#334155" />
+              <Text className="text-sm font-bold text-slate-800 ml-3">Content & settings</Text>
             </View>
             <ChevronRightIcon color="#64748b" />
           </Pressable>

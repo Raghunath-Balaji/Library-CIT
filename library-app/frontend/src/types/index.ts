@@ -173,6 +173,8 @@ export interface UserProfile {
   studentId: string; // Student roll/campus ID or Staff ID (e.g. STU-9921)
   department: string;
   role: UserRole;
+  /** Club a club_owner may edit; from the `clubId` claim, never stored. */
+  clubId?: string;
   createdAt: string;
 }
 
