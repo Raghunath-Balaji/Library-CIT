@@ -38,7 +38,7 @@ export const ContentEditorScreen: React.FC<{ type: ContentType; id?: string }> =
 
       <ContentForm spec={ed.spec} value={ed.value} onChange={ed.change} errors={ed.issues} ctx={ed.ctx} lockedKeys={lockedKeys} />
 
-      {type !== 'settings' ? (
+      {type !== 'settings' && type !== 'loanRules' ? (
         <View className="mb-4">
           <Text className="text-xs font-bold text-slate-700 mb-1">Publish at (optional)</Text>
           <TextInput

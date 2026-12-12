@@ -3,13 +3,14 @@ import { ADMIN, renderAt } from './__fixtures__/testkit';
 
 jest.mock('../../../../config/firebase', () => ({ db: {}, auth: {} }));
 jest.mock('firebase/firestore', () => ({}));
-const mockRepo = { loadConfig: jest.fn() };
+const mockRepo = { loadConfig: jest.fn(), loadLoanRules: jest.fn() };
 const mockApi = { saveSettings: jest.fn() };
-jest.mock('../../../../services/cms/cmsRepository', () => ({ cmsRepository: { loadConfig: (...a: unknown[]) => mockRepo.loadConfig(...a) } }));
+jest.mock('../../../../services/cms/cmsRepository', () => ({ cmsRepository: { loadConfig: (...a: unknown[]) => mockRepo.loadConfig(...a), loadLoanRules: (...a: unknown[]) => mockRepo.loadLoanRules(...a) } }));
 jest.mock('../../../../services/cms/cmsApi', () => ({ cmsApi: { saveSettings: (...a: unknown[]) => mockApi.saveSettings(...a) } }));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockRepo.loadLoanRules.mockResolvedValue(null);
   mockRepo.loadConfig.mockResolvedValue({ reelSessionSize: 10, quietStart: '22:00', quietEnd: '07:00' });
 });
 afterEach(() => cleanup());

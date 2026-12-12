@@ -126,6 +126,12 @@ export const cmsRepository = {
     return snap.exists() ? (snap.data() as Record<string, any>) : null;
   },
 
+  /** config/rules (loan, renewal and reminder rules), or null when never saved. */
+  async loadLoanRules(): Promise<Record<string, number> | null> {
+    const snap = await getDoc(doc(db, 'config', 'rules'));
+    return snap.exists() ? (snap.data() as Record<string, number>) : null;
+  },
+
   /** The catalog title doc (topics and topicsRemoved live there). */
   async getTitle(titleId: string): Promise<{ topics: { slug: string; source: string }[]; topicsRemoved: string[] } | null> {
     const snap = await getDoc(doc(db, 'titles', titleId));

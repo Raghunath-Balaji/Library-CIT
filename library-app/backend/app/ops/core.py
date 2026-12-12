@@ -7,6 +7,11 @@ from datetime import date, datetime, timedelta, timezone
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
+# (min, max) per rule; a stored value outside its bounds is ignored so one bad write cannot stop renewals or reminders.
+RULE_BOUNDS = {"loanDays": (1, 60), "renewalDays": (1, 30), "maxRenewals": (0, 3), "reminderLeadDays": (0, 7),
+               "overdueRepeatDays": (1, 30), "overdueMaxNotices": (0, 10)}
+
+
 @dataclass(frozen=True)
 class OpsRules:
     loanDays: int = 14
@@ -19,7 +24,9 @@ class OpsRules:
     @classmethod
     def from_doc(cls, doc: dict | None) -> "OpsRules":
         known = {f.name: f.type for f in fields(cls)}
-        return cls(**{k: int(v) for k, v in (doc or {}).items() if k in known and isinstance(v, (int, float)) and v >= 0})
+        return cls(**{k: int(v) for k, v in (doc or {}).items()
+                      if k in known and isinstance(v, (int, float)) and not isinstance(v, bool)
+                      and RULE_BOUNDS[k][0] <= v <= RULE_BOUNDS[k][1]})
 
 
 class RenewError(Exception):

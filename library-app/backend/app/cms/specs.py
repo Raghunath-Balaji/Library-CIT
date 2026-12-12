@@ -52,6 +52,12 @@ settings = ContentSpec("settings", "config", "app", [
     F("ambientDefault", "select", required=True, options=["soft-pad", "rain-hush", "warm-drone", "night-bells"]),
 ], title_key="quietStart")
 
+# Loan and reminder rules (config/rules). The bounds are mirrored in app.ops.core.RULE_BOUNDS.
+loan_rules = ContentSpec("loanRules", "config", "rules", [
+    _num("loanDays", 1, 60), _num("renewalDays", 1, 30), _num("maxRenewals", 0, 3),
+    _num("reminderLeadDays", 0, 7), _num("overdueRepeatDays", 1, 30), _num("overdueMaxNotices", 0, 10),
+], title_key="loanDays")
+
 # ---- posts ----
 _club = F("clubId", "text", required=True, refKind="club", max=80)
 _title = txt("title", 120, True)
@@ -220,10 +226,10 @@ weekly_issue = ContentSpec("weeklyIssue", "weeklyIssues", "week", [
         txt("repoLanguage", 40), txt("repoLicense", 40)]),
 ], extra=_weekly_extra, title_key="title")
 
-CONTENT_TYPES = ["club", "topic", "article", "podcast", "event", "titleContent", "reel", "roadmap", "weeklyIssue", "settings"]
+CONTENT_TYPES = ["club", "topic", "article", "podcast", "event", "titleContent", "reel", "roadmap", "weeklyIssue", "settings", "loanRules"]
 SPECS: dict[str, ContentSpec] = {
     "club": club, "topic": topic, "article": article, "podcast": podcast, "event": event,
-    "titleContent": title_content, "reel": reel, "roadmap": roadmap, "weeklyIssue": weekly_issue, "settings": settings,
+    "titleContent": title_content, "reel": reel, "roadmap": roadmap, "weeklyIssue": weekly_issue, "settings": settings, "loanRules": loan_rules,
 }
 
 

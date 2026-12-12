@@ -1,5 +1,5 @@
 export type ContentType =
-  | 'club' | 'topic' | 'settings' | 'article' | 'podcast' | 'event'
+  | 'club' | 'topic' | 'settings' | 'loanRules' | 'article' | 'podcast' | 'event'
   | 'titleContent' | 'reel' | 'roadmap' | 'weeklyIssue';
 
 export type FieldKind =

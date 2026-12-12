@@ -226,3 +226,9 @@ def test_renew_failure_writes_nothing():
     with pytest.raises(RenewError):
         renew_loan(s, n, "u1", "L1", NOW)
     assert s.writes == before and n.sent == []
+
+
+def test_rules_doc_out_of_range_values_fall_back_to_defaults():
+    r = OpsRules.from_doc({"loanDays": 0, "renewalDays": 400, "maxRenewals": 9, "reminderLeadDays": 3, "overdueMaxNotices": -1})
+    assert (r.loanDays, r.renewalDays, r.maxRenewals) == (14, 14, 1)
+    assert r.reminderLeadDays == 3 and r.overdueMaxNotices == 5

@@ -8,6 +8,7 @@ import { settingsToForm } from '../../../cms/settingsMap';
 import { cmsRepository } from '../../../services/cms/cmsRepository';
 import { cmsApi } from '../../../services/cms/cmsApi';
 import { errText } from './session';
+import { LoanRulesSection } from './LoanRulesSection';
 
 export const SettingsScreen: React.FC = () => {
   const [value, setValue] = useState<Record<string, unknown>>({});
@@ -59,6 +60,7 @@ export const SettingsScreen: React.FC = () => {
           <Text className="text-sm font-bold text-white">Save settings</Text>
         </Pressable>
       </View>
+      <LoanRulesSection />
     </ScrollView>
   );
 };

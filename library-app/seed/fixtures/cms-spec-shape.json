@@ -922,5 +922,53 @@
     ]
    }
   ]
+ },
+ "loanRules": {
+  "collection": "config",
+  "naturalKey": "rules",
+  "fields": [
+   {
+    "key": "loanDays",
+    "kind": "number",
+    "required": true,
+    "max": 60,
+    "min": 1
+   },
+   {
+    "key": "renewalDays",
+    "kind": "number",
+    "required": true,
+    "max": 30,
+    "min": 1
+   },
+   {
+    "key": "maxRenewals",
+    "kind": "number",
+    "required": true,
+    "max": 3,
+    "min": 0
+   },
+   {
+    "key": "reminderLeadDays",
+    "kind": "number",
+    "required": true,
+    "max": 7,
+    "min": 0
+   },
+   {
+    "key": "overdueRepeatDays",
+    "kind": "number",
+    "required": true,
+    "max": 30,
+    "min": 1
+   },
+   {
+    "key": "overdueMaxNotices",
+    "kind": "number",
+    "required": true,
+    "max": 10,
+    "min": 0
+   }
+  ]
  }
 }

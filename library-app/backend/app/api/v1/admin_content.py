@@ -187,6 +187,15 @@ def save_settings(body: SettingsBody, user: CurrentUser = Depends(require_admin_
         return _invalid(exc)
 
 
+@router.post("/loan-rules")
+def save_loan_rules(body: SettingsBody, user: CurrentUser = Depends(require_admin_only),
+                    svc: CmsService = Depends(get_cms_service)):
+    try:
+        return svc.save_loan_rules(body.value, user.uid)
+    except ContentInvalid as exc:
+        return _invalid(exc)
+
+
 @router.post("/titles/{title_id}/topics")
 def title_topics(title_id: str, body: TopicsBody, user: CurrentUser = Depends(require_admin_or_editor),
                  svc: CmsService = Depends(get_cms_service)):

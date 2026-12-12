@@ -3,7 +3,7 @@ import { ContentSpec, ContentType, FieldSpec, ValidationCtx } from './types';
 import { validate } from './validate';
 import { toCsv } from '../services/cms/csv';
 
-export type ImportableType = Exclude<ContentType, 'settings'>;
+export type ImportableType = Exclude<ContentType, 'settings' | 'loanRules'>;
 export interface ImportColumn {
   csv: string;
   field: string;
@@ -57,7 +57,7 @@ function buildMap(type: ImportableType): ImportMap {
 }
 
 export const IMPORT_MAPS = Object.fromEntries(
-  (Object.keys(SPECS) as ContentType[]).filter((t) => t !== 'settings').map((t) => [t, buildMap(t as ImportableType)])
+  (Object.keys(SPECS) as ContentType[]).filter((t) => t !== 'settings' && t !== 'loanRules').map((t) => [t, buildMap(t as ImportableType)])
 ) as Record<ImportableType, ImportMap>;
 
 export interface MapResult {

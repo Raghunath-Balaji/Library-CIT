@@ -21,7 +21,7 @@ from app.packs.rebuild import build_named_pack
 NEEDS = {
     "article": {"topic", "title", "club"}, "podcast": {"topic", "title", "club"}, "event": {"topic", "title", "club"},
     "titleContent": {"title"}, "reel": {"title", "topic", "stage", "post", "issue"},
-    "roadmap": {"title", "topic"}, "weeklyIssue": {"title", "topic"}, "club": set(), "topic": set(), "settings": set(),
+    "roadmap": {"title", "topic"}, "weeklyIssue": {"title", "topic"}, "club": set(), "topic": set(), "settings": set(), "loanRules": set(),
 }
 
 
@@ -243,6 +243,17 @@ class CmsService:
         config_v = bump_config_version(self.publisher)
         audit(self.store, {"actorUid": actor, "action": "settings.save", "target": "config/app", "summary": f"configV={config_v}"})
         return {"configV": config_v, "config": doc}
+
+    def save_loan_rules(self, value: dict, actor: str) -> dict:
+        """config/rules: read directly by the renew and reminder code, so no config version bump."""
+        issues = validate(SPECS["loanRules"], value, Ctx(now=self.now()))
+        if issues:
+            raise ContentInvalid(issues)
+        doc = {f["key"]: value[f["key"]] for f in SPECS["loanRules"].fields}
+        self.store.set("config", "rules", doc, merge=True)
+        audit(self.store, {"actorUid": actor, "action": "loanRules.save", "target": "config/rules",
+                           "summary": ",".join(f"{k}={v}" for k, v in doc.items())})
+        return {"rules": doc}
 
     # ---- title topics (human edits always win over the tagger) ----
     def set_title_topics(self, title_id: str, add: list[str], remove: list[str], actor: str) -> list[dict]:

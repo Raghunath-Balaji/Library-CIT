@@ -4,6 +4,7 @@ import { articleSpec, eventSpec, podcastSpec } from './posts';
 import { clubSpec } from './club';
 import { reelSpec } from './reel';
 import { roadmapSpec } from './roadmap';
+import { loanRulesSpec } from './loanRules';
 import { settingsSpec } from './settings';
 import { titleContentSpec } from './titleContent';
 import { weeklyIssueSpec } from './weeklyIssue';
@@ -19,11 +20,12 @@ export const SPECS: Record<ContentType, ContentSpec> = {
   reel: reelSpec,
   roadmap: roadmapSpec,
   weeklyIssue: weeklyIssueSpec,
-  settings: settingsSpec
+  settings: settingsSpec,
+  loanRules: loanRulesSpec
 };
 
 export const CONTENT_TYPES: ContentType[] = [
-  'club', 'topic', 'article', 'podcast', 'event', 'titleContent', 'reel', 'roadmap', 'weeklyIssue', 'settings'
+  'club', 'topic', 'article', 'podcast', 'event', 'titleContent', 'reel', 'roadmap', 'weeklyIssue', 'settings', 'loanRules'
 ];
 
 export const POST_TYPES: ContentType[] = ['article', 'podcast', 'event'];

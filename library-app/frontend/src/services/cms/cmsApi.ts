@@ -59,6 +59,7 @@ export const cmsApi = {
   rebuild: (name: string) => post<{ v: number; changed: boolean }>(`/packs/${seg(name)}/rebuild`),
   publishPending: () => post<{ published: { name: string; v: number }[] }>('/packs/publish-pending'),
   saveSettings: (value: Record<string, unknown>) => post<{ configV: number }>('/settings', { value }),
+  saveLoanRules: (value: Record<string, unknown>) => post<{ rules: Record<string, number> }>('/loan-rules', { value }),
   setTitleTopics: (titleId: string, add: string[], remove: string[]) =>
     post<{ topics: { slug: string; source: string }[] }>(`/titles/${seg(titleId)}/topics`, { add, remove }),
   setRole: (body: { email?: string; uid?: string; role: string; clubId?: string }) => post<Record<string, unknown>>('/roles', body)

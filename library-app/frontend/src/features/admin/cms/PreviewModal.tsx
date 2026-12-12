@@ -81,7 +81,8 @@ export const PREVIEWS: Record<ContentType, React.ComponentType<{ value: V }>> = 
       ))}
     </View>
   ),
-  settings: ({ value }) => <Body>{JSON.stringify(value)}</Body>
+  settings: ({ value }) => <Body>{JSON.stringify(value)}</Body>,
+  loanRules: ({ value }) => <Body>{JSON.stringify(value)}</Body>
 };
 
 export interface PreviewModalProps {
