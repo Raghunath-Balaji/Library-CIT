@@ -11,6 +11,8 @@ jest.mock('firebase/firestore', () => ({ doc: jest.fn(), getDoc: jest.fn() }));
 jest.mock('../../../hooks/useCatalog', () => ({ useCatalog: () => ({ catalog: null, loading: false, error: null }) }));
 
 // jest cannot run import(): the lazy wrapper is swapped for the same screen rendered directly (same limitation as lazyBoundaries).
+// V6 screens are lazy (tested in features/hub/__tests__); here they are empty stand-ins.
+jest.mock('../../hub/lazyScreens', () => ({ lazyScreen: () => () => null }));
 jest.mock('../lanes/placeholder', () => ({
   placeholder: (phase: string, name: string) => () => {
     const { ComingIn } = require('../ComingIn');
@@ -32,8 +34,6 @@ describe('explore lanes', () => {
   it.each([
     ['open-reels', 'V7'],
     ['open-roadmaps', 'V8'],
-    ['open-clubs', 'V6'],
-    ['open-techweekly', 'V6'],
     ['open-requests', 'V8'],
     ['open-assistant', 'V9']
   ])('%s opens the placeholder "Coming in phase %s"', async (id, phase) => {

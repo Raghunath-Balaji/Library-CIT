@@ -58,6 +58,15 @@ def check_rows(rows_by_type: dict[str, list[dict]]) -> list[str]:
     return problems
 
 
+def _override(old: list[dict], new: list[dict], type_: str) -> list[dict]:
+    """Rows of a later directory replace earlier rows with the same natural key (lane seeds supersede the generic fixtures)."""
+    from app.cms.importers import natural_key
+
+    keys = {natural_key(type_, r) for r in new if isinstance(r, dict)} - {""}
+    kept = [r for r in old if not (isinstance(r, dict) and natural_key(type_, r) in keys)]
+    return kept + list(new)
+
+
 def load_content(service: CmsService, dirs: list[Path] | None = None, *, apply: bool, require_mock: bool = True,
                  actor: str = "samples", mode: str = "publish") -> dict:
     """Dry run (apply False) validates and counts, writing nothing. Apply imports and publishes. Non-mock rows are skipped."""
@@ -65,7 +74,7 @@ def load_content(service: CmsService, dirs: list[Path] | None = None, *, apply: 
     for d in (DEFAULT_DIRS if dirs is None else dirs):
         if Path(d).is_dir():
             for t, rows in read_seed_dir(Path(d)).items():
-                merged.setdefault(t, []).extend(rows)
+                merged[t] = _override(merged.get(t, []), rows, t)
     report: dict[str, dict] = {}
     for type_ in [t for t in ORDER if t in merged] + [t for t in merged if t not in ORDER]:
         rows = merged[type_]

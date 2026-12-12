@@ -145,3 +145,7 @@ Remote push does not work in Expo Go. Steps for the owner:
 ## Nightly stats (V10)
 
 Scheduler job `library-nightly` calls `POST /internal/jobs/nightly`: writes `userStats/{uid}` for every student with loans and `leaderboards/month-YYYY-MM` (opted-in students only; name, department, count and XP).
+
+## Tech Weekly (V6)
+
+The weekly draft job builds a DRAFT `weeklyIssues/{yyyy-ww}` with `candidates`; an admin publishes it in Content, Tech Weekly. Live news sources are off by default (offline fixtures). The note writer is a mock until a model is bound; no key is needed for the mock. It is triggered by `POST /internal/jobs/weekly` (the reserved `library-weekly` scheduler job, Monday 06:00 IST; still within the 3-job budget).
