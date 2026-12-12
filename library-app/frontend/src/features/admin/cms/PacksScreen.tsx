@@ -65,7 +65,7 @@ export const PacksScreen: React.FC = () => {
               <View key={h.v} className="flex-row items-center justify-between mt-2">
                 <Text className="text-xs text-slate-600">{`v${h.v}${(h as { publishedAt?: string }).publishedAt ? `, ${(h as { publishedAt?: string }).publishedAt}` : ''}`}</Text>
                 {confirm?.name === name && confirm.v === h.v ? (
-                  <Pressable testID={`confirm-rollback-${name}-${h.v}`} onPress={() => { setConfirm(null); void run(async () => { const r = await cmsApi.rollback(name, h.v); return `${name} is back on the content of v${h.v} (published as v${r.v}).`; }); }} className="px-3 py-1.5 rounded-full bg-red-600">
+                  <Pressable testID={`confirm-rollback-${name}-${h.v}`} onPress={() => { setConfirm(null); void run(async () => { const r = await cmsApi.rollback(name, h.v); return `${name} is back on v${r.v}.`; }); }} className="px-3 py-1.5 rounded-full bg-red-600">
                     <Text className="text-xs font-bold text-white">{`Yes, roll back to v${h.v}`}</Text>
                   </Pressable>
                 ) : (
