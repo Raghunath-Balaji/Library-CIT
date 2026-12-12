@@ -90,3 +90,13 @@ def test_books_split_owner_history_into_custody():
     assert "history" not in db.docs[("books", "LIB1:CS01-1")]
     c = db.docs[("bookCustody", "LIB1:CS01-1")]
     assert c["currentOwner"] == {"studentId": "S"} and c["history"] == [{"loanId": "L"}] and c["uid"] is None
+
+
+def test_editor_and_club_owner_claims():
+    m, a, db = load(), FakeAuth(), FakeDb()
+    accts = m.parse_dev_accounts()
+    assert len(accts) == 5
+    m.seed(a, db, accts, [])
+    assert a.claims[a.users["editor@college.edu"].uid] == {"role": "editor"}
+    assert a.claims[a.users["club@college.edu"].uid] == {"role": "club_owner", "clubId": "sample-tech-circle"}
+    assert all(d["role"] == "student" for (c, _), d in db.docs.items() if c == "users")

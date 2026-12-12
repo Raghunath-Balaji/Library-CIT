@@ -42,5 +42,30 @@ export const SEEDED_ACCOUNTS: StoredAccount[] = [
       role: 'admin',
       createdAt: '2026-08-15T08:00:00.000Z'
     }
+  },
+  {
+    password: 'editor123',
+    profile: {
+      uid: 'uid-edt-0001',
+      email: 'editor@college.edu',
+      name: 'Meera (Editor)',
+      studentId: 'STAFF-002',
+      department: 'Central Library',
+      role: 'editor',
+      createdAt: '2026-08-15T08:30:00.000Z'
+    }
+  },
+  {
+    password: 'club123',
+    profile: {
+      uid: 'uid-clb-0001',
+      email: 'club@college.edu',
+      name: 'Karthik (Tech Circle owner)',
+      studentId: 'STU-9930',
+      department: 'Computer Science & Eng',
+      role: 'club_owner',
+      clubId: 'sample-tech-circle',
+      createdAt: '2026-09-10T08:30:00.000Z'
+    }
   }
 ];

@@ -8,7 +8,7 @@
 
 Refuses to run unless both emulator host variables are set, so it can never touch production.
 Accounts come from frontend/src/services/devAccounts.ts (single source). Users are created email-verified;
-only the admin account gets the `role: admin` claim. Profile docs always say role 'student' (the claim rules).
+admin, editor and club_owner accounts get their role claim (club_owner also `clubId`). Profile docs always say role 'student' (the claim rules).
 """
 import json
 import os
@@ -38,6 +38,15 @@ def parse_dev_accounts() -> list[dict]:
     return out
 
 
+def claims_for(a: dict) -> dict:
+    """Admin and editor get the role claim, a club owner also its club; students get none."""
+    if a["role"] in ("admin", "editor"):
+        return {"role": a["role"]}
+    if a["role"] == "club_owner":
+        return {"role": "club_owner", "clubId": a["clubId"]}
+    return {}
+
+
 def seed(auth_mod, db, accounts: list[dict], books: list[dict]) -> None:
     """`db` needs one method: set(collection, doc_id, data)."""
     for a in accounts:
@@ -49,7 +58,7 @@ def seed(auth_mod, db, accounts: list[dict], books: list[dict]) -> None:
                 display_name=a.get("name"),
             )
         auth_mod.update_user(user.uid, email_verified=True)
-        auth_mod.set_custom_user_claims(user.uid, {"role": "admin"} if a["role"] == "admin" else {})
+        auth_mod.set_custom_user_claims(user.uid, claims_for(a))
         db.set(
             "users", user.uid,
             {k: a[k] for k in ("email", "name", "studentId", "department", "createdAt") if k in a}
