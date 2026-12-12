@@ -33,13 +33,18 @@ describe('explore lanes', () => {
 
   it.each([
     ['open-reels', 'V7'],
-    ['open-roadmaps', 'V8'],
-    ['open-requests', 'V8'],
     ['open-assistant', 'V9']
   ])('%s opens the placeholder "Coming in phase %s"', async (id, phase) => {
     await render(<ExploreStack onExit={jest.fn()} onShowOnMap={jest.fn()} />);
     await fireEvent.press(screen.getByTestId(id));
     expect(await screen.findByText(`Coming in phase ${phase}`)).toBeTruthy();
+  });
+
+  it('V8 routes are lazy real screens, not placeholders (jest cannot run import(), so this checks the source)', () => {
+    const src = read('lanes/v8.ts');
+    expect(src).toMatch(/React\.lazy\(\(\) => import\('\.\.\/\.\.\/roadmaps\/RoadmapsHost'\)/);
+    expect(src).toMatch(/React\.lazy\(\(\) => import\('\.\.\/\.\.\/requests\/MyRequestsScreen'\)/);
+    expect(src).not.toMatch(/placeholder\(/);
   });
 
   it('every explore route key has a console registry row (drift guard)', () => {

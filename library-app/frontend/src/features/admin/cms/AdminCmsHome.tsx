@@ -15,6 +15,9 @@ import { TeamScreen } from './TeamScreen';
 import { PacksScreen } from './PacksScreen';
 // --- V6 --- Tech Weekly editor
 import { TechWeeklyEditor } from './TechWeeklyEditor';
+// --- V8 begin ---
+import { V8_SCREENS, V8_TITLES, V8Links } from './v8';
+// --- V8 end ---
 
 type Counts = { draft: number; published: number; needs_review: number };
 
@@ -93,6 +96,9 @@ const HomeScreen: React.FC = () => {
           {isAdmin ? <Link id="link-settings" label="Settings" onPress={() => stack.push('settings')} /> : null}
           {isAdmin ? <Link id="link-team" label="Team and club accounts" onPress={() => stack.push('team')} /> : null}
           {isAdmin ? <Link id="link-packs" label="Published versions and rollback" onPress={() => stack.push('packs')} /> : null}
+          {/* --- V8 begin --- */}
+          <V8Links />
+          {/* --- V8 end --- */}
         </View>
       ) : null}
 
@@ -144,12 +150,18 @@ export const SCREENS: Record<string, React.ComponentType<any>> = {
   settings: SettingsScreen,
   team: TeamScreen,
   packs: PacksScreen,
-  techWeekly: TechWeeklyEditor // --- V6 ---
+  techWeekly: TechWeeklyEditor, // --- V6 ---
+  // --- V8 begin ---
+  ...V8_SCREENS
+  // --- V8 end ---
 };
 const TITLES: Record<string, string> = {
   home: 'Content and settings', list: 'Content', editor: 'Edit', import: 'Bulk import',
   titleTopics: 'Topics of a book', settings: 'Settings', team: 'Team', packs: 'Published versions',
-  techWeekly: 'Tech Weekly editor' // --- V6 ---
+  techWeekly: 'Tech Weekly editor', // --- V6 ---
+  // --- V8 begin ---
+  ...V8_TITLES
+  // --- V8 end ---
 };
 
 export interface AdminCmsHomeProps extends CmsSession {
