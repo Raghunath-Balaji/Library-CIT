@@ -16,6 +16,9 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.auth import CurrentUser, require_admin
 from app.cms.deps import get_optional_cms_service, get_store
+from app.samples.clear import clear_samples
+from app.samples.content import SeedError
+from app.samples.steps import STEPS, StepContext, run_step
 from app.ops.deps import get_notifier, get_now
 from app.ops.service import publish_due_step, run_morning, run_nightly_stats
 from app.settings import Settings, get_settings
@@ -79,3 +82,24 @@ def run_job(name: str, store=Depends(get_store), notifier=Depends(get_notifier),
     if name == "publish-due":
         return {"publishDue": publish_due_step(cms)}
     raise HTTPException(status_code=404, detail="unknown_job")
+
+
+def get_auth_mod():
+    """Seam: None means 'use the Admin SDK against the Auth emulator' (tests inject a fake)."""
+    return None
+
+
+@router.post("/samples/step/{name}")
+def sample_step(name: str, store=Depends(get_store), cms=Depends(get_optional_cms_service), now: datetime = Depends(get_now),
+                auth_mod=Depends(get_auth_mod)):
+    if name not in STEPS:
+        raise HTTPException(status_code=404, detail="unknown_step")
+    try:
+        return {"step": name, "result": run_step(name, StepContext(store, cms.publisher if cms else None, auth_mod, now))}
+    except SeedError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+
+
+@router.post("/samples/clear")
+def sample_clear(store=Depends(get_store), cms=Depends(get_optional_cms_service)):
+    return clear_samples(store, cms)
