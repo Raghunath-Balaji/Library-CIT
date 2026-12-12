@@ -123,6 +123,13 @@ What it does: admins, editors and club owners manage clubs, articles, podcasts, 
 - Email is off until `BREVO_API_KEY` and `MAIL_SENDER` (a verified sender) are set on Cloud Run; keep the key in Secret Manager.
 - Loans approved before V11 have no `dueAt`; the server falls back to the `dueDate` display string, so they still renew and remind.
 
+## Push notifications (V11, client)
+
+Remote push does not work in Expo Go. Steps for the owner:
+1. `eas login`, then `eas init` in `frontend/` (creates the EAS project and adds `extra.eas.projectId` to the app config; until then the app skips registration with status `no_project_id`).
+2. Android: add Firebase `google-services.json` for FCM and upload the FCM key to EAS credentials. iOS needs an Apple Developer account.
+3. `eas build --profile development --platform android`, install it on a phone, sign in as a student and allow notifications. The token is saved on `users/{uid}.pushTokens` (max 5).
+
 ## Nightly stats (V10)
 
 Scheduler job `nightly` at 02:00 IST (`0 2 * * *`, `Asia/Kolkata`, same OIDC service account) calls `POST /internal/jobs/nightly`: writes `userStats/{uid}` for every student with loans and `leaderboards/month-YYYY-MM` (opted-in students only; name, department, count and XP).
