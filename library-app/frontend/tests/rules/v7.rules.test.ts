@@ -59,3 +59,19 @@ describe('config/ambient (the registered ambient loops)', () => {
     await assertFails(get('anon', 'config/ambient'));
   });
 });
+
+describe('reels collection (CMS drafts and published cards are never student-readable)', () => {
+  const CARD = { id: 'r1', type: 'hook', headline: 'h', topics: ['linux'], status: 'draft', version: 1, isMock: true };
+  it('editor and admin write, students and club owners cannot read or write', async () => {
+    await assertSucceeds(set('editor', 'reels/r1', CARD));
+    await assertSucceeds(get('admin', 'reels/r1'));
+    for (const who of ['alice', 'bob', 'clubOwner', 'anon'] as Who[]) {
+      await assertFails(get(who, 'reels/r1'));
+      await assertFails(set(who, 'reels/r2', { ...CARD, id: 'r2' }));
+    }
+  });
+  it('activity of one student stays invisible to the editor', async () => {
+    await set('alice', `users/${UID.alice}/private/activity`, ACTIVITY);
+    await assertFails(get('editor', `users/${UID.alice}/private/activity`));
+  });
+});

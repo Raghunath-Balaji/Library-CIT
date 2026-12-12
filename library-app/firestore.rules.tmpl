@@ -209,6 +209,11 @@ service cloud.firestore {
     // --- V6 begin --- (append-only: lane V6 adds its match blocks here)
     // --- V6 end ---
     // --- V7 begin --- (append-only: lane V7 adds its match blocks here)
+    // V7 needs no new match block, on purpose (every path it uses is already covered and tested):
+    //   users/{u}/private/activity and /prefs  -> the owner-only `private/{d}` block under `users`
+    //   config/ambient (registered loops)      -> `config/{d}`: read authed, write admin only
+    //   reels (cards, drafts, scheduling)      -> `reels/{x}`: editors and admins only, never students; students read the published `reels` pack
+    //   Storage `ambient/**`                   -> storage.rules.tmpl (admin write, audio/mp4 under 300 KB)
     // --- V7 end ---
     // --- V8 begin --- (append-only: lane V8 adds its match blocks here)
     // --- V8 end ---
