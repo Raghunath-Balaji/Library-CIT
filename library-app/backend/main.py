@@ -40,6 +40,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         app.include_router(dev_mock_router, prefix="/api")
 
+        # Emulator-only console helpers: the routes do not exist unless APP_ENV=dev (and still need the emulator env var).
+        from app.api.v1.dev import router as dev_router
+
+        app.include_router(dev_router, prefix="/v1/dev")
+
     return app
 
 
