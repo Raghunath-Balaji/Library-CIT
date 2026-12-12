@@ -1,6 +1,6 @@
 # V9 Assistant v3: a small local bot trained on the published packs (no API key, no LLM)
 
-Date: 2026-12-12. Status: design for owner review, replaces the V9 parts of `03-integration-v2-MASTER.md`
+Date: 2026-12-12. Status: design for owner review; **sections 1 and 4.4 are revised by section 10 (fine-tuned small transformer instead of pure-Python LR; the owner overrode that choice)**, replaces the V9 parts of `03-integration-v2-MASTER.md`
 (section 9 "V9 Assistant v2", rows C14 and the Haiku/Opus line of HANDOFF section 6). Branch `claude/v9-local-bot`,
 built on `sanjay-code/v9a` (corpus, BM25, IndexHolder already done and tested). Paths are relative to `library-app/`.
 
@@ -307,3 +307,34 @@ ran, and on any LLM error the service falls back to `LocalModel`. The golden gat
 2. General-knowledge questions: is "decline, but quote the matching chapter note or summary sentence with the book named"
    acceptable, replacing the earlier labelled general-explanation box?
 3. Daily limit: raise from 20 to 100 questions per student per day now that a question costs only CPU?
+
+## 10. Revision: fine-tuned model (owner decision, replaces the logistic-regression choice in sections 1 and 4.4)
+
+Owner requirement: "a strong NLP model trained over the book RAG data; use a lightweight NLP model and fine-tune it". Everything else in
+this design stays: extractive templates only, thresholds, guard, no stored questions, in-memory counters and rate limit, the API contract.
+
+- **Base model:** `sentence-transformers/all-MiniLM-L6-v2` (22.7 M parameters, 384-d, 6 layers). Fine-tuned on CPU, `max_seq_len` 64.
+- **One encoder, two heads, trained together** (`backend/scripts/assistant/train.py`, one step = one intent batch + one contrastive batch):
+  (a) a 16-way intent classifier head on the mean-pooled, L2-normalised embedding of the entity-masked utterance (training rows: seed
+  phrasings x entities from the packs, golden questions excluded, about 1.7k rows); (b) multiple-negatives ranking loss, query to passage, with
+  queries generated from the packs (title lookups, typo variants, topic requests, `hook` and key topics to the summary, chapter titles to contents
+  and chapter notes, stage and roadmap names) and passages from `passage_text(doc)` (about 2.4k pairs). Total about 4.1k rows, 3 epochs,
+  time-boxed (default 25 min). Temperature scaling of the head is fitted on a held-out 8% of the intent rows.
+- **Serving:** the encoder is exported to ONNX (`export_onnx.py`), int8 dynamically quantised, and run with `onnxruntime` + `tokenizers` + `numpy`
+  only (no torch, no transformers). Serve-time requirements add only those three packages (`backend/requirements.txt`); training and export
+  packages live in `backend/requirements-train.txt`.
+- **Retrieval:** the same encoder is the dense retriever. `DenseHybridRetriever` fuses BM25 and cosine ranks with reciprocal rank fusion (k = 60);
+  document vectors are precomputed at build time (`doc_vectors.npz`, keyed by doc id plus a hash of the passage text), so a pack publish only
+  re-embeds new or edited docs at index build (capped at 400, the rest stay BM25-only until the next model build). This is what
+  `ASSISTANT_EMBEDDINGS` was reserved for; the fine-tuned path is selected by the presence of the model files, `ASSISTANT_NEURAL=0` forces the baseline.
+- **Artifacts, not in git:** `model.int8.onnx` (about 23 MB), `tokenizer.json`, `intent_head.npz`, `doc_vectors.npz`, `meta.json` are written to
+  `backend/models/` (gitignored) by `backend/scripts/assistant/build_model.sh` and published to Cloud Storage (`infra/README.md`, "Local assistant (V9)").
+- **Always-available baseline:** if the files are absent or fail to load, `build_index` falls back to BM25 plus the pure-Python softmax-LR intent
+  classifier of section 1 (retained exactly as designed, trained at index build). CI and unit tests run on that path plus a deterministic
+  `StubEncoder` that exercises the dense path without weights. `model` in the response is `local-1` (baseline) or `local-ft-1` (fine-tuned).
+- **What is measured and reported:** see `ledgers/V9.md`. Fine-tuned numbers come only from `scripts/assistant/eval.py` run against real weights;
+  they are never filled in by hand.
+
+Owner answers to the three open questions in section 9 are still pending. Defaults applied (as recommended above): the LibrarianModal answer card
+is behind `EXPO_PUBLIC_ASSISTANT_IN_MODAL`, default off; general-knowledge questions decline but quote the matching library sentence with the book
+named; the daily limit is 100 questions per student.

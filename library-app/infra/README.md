@@ -145,3 +145,14 @@ Remote push does not work in Expo Go. Steps for the owner:
 ## Nightly stats (V10)
 
 Scheduler job `library-nightly` calls `POST /internal/jobs/nightly`: writes `userStats/{uid}` for every student with loans and `leaderboards/month-YYYY-MM` (opted-in students only; name, department, count and XP).
+
+## Local assistant (V9): model build and publishing
+
+The assistant needs no secret and no paid API. Without model files it runs the baseline (BM25 + pure-Python intent classifier); with them it uses the fine-tuned MiniLM (ONNX int8) for intent and dense retrieval.
+
+1. Build (any machine with 4 CPU cores, about 25 minutes, network access to huggingface.co for the base weights): `pip install -r backend/requirements-train.txt`, then `PYTHON=<venv python> backend/scripts/assistant/build_model.sh`. It trains, exports, quantises, precomputes document vectors and prints the measured eval. Output: `backend/models/assistant-v1/` (gitignored, about 23 MB ONNX + 4 MB vectors).
+2. Publish to Cloud Storage (serve-time files only): `build_model.sh --publish gs://<project>-assistant/assistant-v1` (files: `model.int8.onnx`, `tokenizer.json`, `intent_head.npz`, `doc_vectors.npz`, `meta.json`, `eval.json`). Use a private bucket in the API's region; the Cloud Run service account needs `roles/storage.objectViewer` on it.
+3. Deploy: either copy the folder into the image before `docker build` (`gsutil cp -r gs://<project>-assistant/assistant-v1 backend/models/`, simplest, +27 MB image) or mount the bucket read-only with a Cloud Storage volume and set `ASSISTANT_MODEL_DIR` to the mount path. The API reads the files once at index build; no per-question storage access.
+4. Env: `ASSISTANT_MODEL_DIR` (default `backend/models/assistant-v1`), `ASSISTANT_NEURAL=0` forces the baseline (rollback switch, no redeploy of weights). Keep Cloud Run at 1 vCPU, max instances 1 (in-memory rate limit); memory 512 MB is enough for the quantised model.
+5. Cost: zero Firestore reads or writes per question; the index rebuilds from the published packs (already cached for students). Re-run the build when the pack content changes a lot; small publishes re-embed new documents at index build (up to 400).
+
