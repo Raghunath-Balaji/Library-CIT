@@ -6,6 +6,26 @@ from typing import Iterable
 BATCH = 400
 
 
+class _FsTx:
+    def __init__(self, client, tx) -> None:
+        self._c, self._tx = client, tx
+
+    def get(self, col, id):
+        snap = self._c.collection(col).document(id).get(transaction=self._tx)
+        return snap.to_dict() if snap.exists else None
+
+    def list(self, col, *, where=()):
+        from google.cloud.firestore_v1.base_query import FieldFilter
+
+        q = self._c.collection(col)
+        for f, op, v in where:
+            q = q.where(filter=FieldFilter(f, op, v))
+        return [{"id": d.id, **d.to_dict()} for d in q.stream(transaction=self._tx)]
+
+    def set(self, col, id, data, merge=False):
+        self._tx.set(self._c.collection(col).document(id), data, merge=merge)
+
+
 class FirestoreStore:
     def __init__(self, project: str, emulator: bool) -> None:
         from google.cloud import firestore
@@ -17,6 +37,14 @@ class FirestoreStore:
         else:
             self.client = firestore.Client(project=project)
         self._fs = firestore
+
+    def transaction(self, fn):
+        """Firestore transaction: `fn` may run again on contention, so keep it free of side effects other than tx writes."""
+        @self._fs.transactional
+        def run(tx):
+            return fn(_FsTx(self.client, tx))
+
+        return run(self.client.transaction())
 
     def get(self, col, id):
         snap = self.client.collection(col).document(id).get()

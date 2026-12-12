@@ -194,3 +194,35 @@ def test_dead_push_tokens_are_pruned():
     n = StoreNotifier(s, lambda: "2026-12-12T04:00:00+00:00", "", "", httpx.Client(transport=httpx.MockTransport(handler)))
     n.send("u1", "due_soon", "t", "b", "L1", False)
     assert s.get("users", "u1")["pushTokens"] == ["good"]
+
+
+# ---- renew is one store transaction ----
+def test_memory_transaction_applies_all_or_nothing():
+    s = MemoryStore()
+    s.set("a", "x", {"v": 1})
+
+    def ok(tx):
+        assert tx.get("a", "x") == {"v": 1}
+        tx.set("a", "x", {"w": 2}, merge=True)
+        tx.set("a", "y", {"v": 3})
+        return "done"
+
+    assert s.transaction(ok) == "done"
+    assert s.get("a", "x") == {"v": 1, "w": 2} and s.get("a", "y") == {"v": 3}
+
+    def boom(tx):
+        tx.set("a", "z", {"v": 9})
+        raise RuntimeError("no")
+
+    with pytest.raises(RuntimeError):
+        s.transaction(boom)
+    assert s.get("a", "z") is None
+
+
+def test_renew_failure_writes_nothing():
+    s, n = seeded(), Rec()
+    s.set("loans", "L1", loan(renewals=1))
+    before = s.writes
+    with pytest.raises(RenewError):
+        renew_loan(s, n, "u1", "L1", NOW)
+    assert s.writes == before and n.sent == []

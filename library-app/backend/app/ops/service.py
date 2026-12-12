@@ -12,32 +12,38 @@ def load_rules(store) -> OpsRules:
 
 
 def renew_loan(store, notifier: Notifier, uid: str, loan_id: str, now: datetime) -> dict:
-    """Renew once. Raises RenewError; returns the new due date."""
-    loan = store.get("loans", loan_id)
-    if loan is None:
-        raise RenewError("not_found")
-    rules, today = load_rules(store), ist_today(now)
-    book_id = loan.get("bookId")
-    pending = [
-        r for r in store.list("activeRequests", where=[("bookId", "==", book_id), ("status", "==", "pending")])
-        if r.get("type") == "borrow" and r.get("studentUid") != uid
-    ]
-    old_due = loan_due(loan)
-    patch = plan_renewal(loan, uid, today, rules, bool(pending))
-    store.set("loans", loan_id, patch, merge=True)
-    store.set("books", book_id, {"unavailableUntil": patch["dueDate"]}, merge=True)
-    if loan.get("requestId"):
-        store.set("activeRequests", loan["requestId"], {"dueDate": patch["dueDate"]}, merge=True)
-    book = store.get("books", book_id) or {}
-    dept, tid = book.get("availDept"), book.get("titleId")
-    if dept and tid and old_due:
-        av = store.get("availability", dept) or {}
-        if (av.get("backOn") or {}).get(tid) == old_due.isoformat():
-            store.set("availability", dept, {"backOn": {**av["backOn"], tid: patch["dueAt"]}}, merge=True)
-    store.set("auditLog", f"renew-{loan_id}-{patch['renewals']}", {
-        "actorUid": uid, "action": "loan.renew", "target": loan_id, "at": now.isoformat(),
-        "before": {"dueAt": old_due.isoformat() if old_due else None}, "after": {"dueAt": patch["dueAt"]},
-    })
+    """Renew once, inside one store transaction (two simultaneous renewals: one wins). Raises RenewError."""
+    today = ist_today(now)
+
+    def body(tx) -> tuple[dict, dict]:
+        loan = tx.get("loans", loan_id)
+        if loan is None:
+            raise RenewError("not_found")
+        rules = OpsRules.from_doc(tx.get("config", "rules"))
+        book_id = loan.get("bookId")
+        pending = [
+            r for r in tx.list("activeRequests", where=[("bookId", "==", book_id), ("status", "==", "pending")])
+            if r.get("type") == "borrow" and r.get("studentUid") != uid
+        ]
+        book = (tx.get("books", book_id) if book_id else None) or {}
+        dept, tid = book.get("availDept"), book.get("titleId")
+        av = (tx.get("availability", dept) if dept and tid else None) or {}
+        old_due = loan_due(loan)
+        patch = plan_renewal(loan, uid, today, rules, bool(pending))
+        tx.set("loans", loan_id, patch, merge=True)
+        if book_id:
+            tx.set("books", book_id, {"unavailableUntil": patch["dueDate"]}, merge=True)
+        if loan.get("requestId"):
+            tx.set("activeRequests", loan["requestId"], {"dueDate": patch["dueDate"]}, merge=True)
+        if old_due and (av.get("backOn") or {}).get(tid) == old_due.isoformat():
+            tx.set("availability", dept, {"backOn": {**av["backOn"], tid: patch["dueAt"]}}, merge=True)
+        tx.set("auditLog", f"renew-{loan_id}-{patch['renewals']}", {
+            "actorUid": uid, "action": "loan.renew", "target": loan_id, "at": now.isoformat(),
+            "before": {"dueAt": old_due.isoformat() if old_due else None}, "after": {"dueAt": patch["dueAt"]},
+        })
+        return loan, patch
+
+    loan, patch = store.transaction(body)
     notifier.send(uid, "renewed", "Loan renewed", f"\"{loan.get('bookTitle', 'Your book')}\" is now due {patch['dueDate']}.", loan_id, False)
     return {"dueAt": patch["dueAt"], "dueDate": patch["dueDate"], "renewals": patch["renewals"]}
 

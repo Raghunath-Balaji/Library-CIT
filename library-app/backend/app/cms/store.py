@@ -2,14 +2,25 @@
 from __future__ import annotations
 
 import copy
-from typing import Any, Iterable, Protocol
+import threading
+from typing import Any, Callable, Iterable, Protocol, TypeVar
 
 Where = tuple[str, str, Any]
 Op = tuple[str, str, dict, bool]  # (collection, id, data, merge)
 BATCH = 400
+T = TypeVar("T")
+
+
+class StoreTx(Protocol):
+    """Handle passed to `CmsStore.transaction`. Do all reads first; writes apply together when the function returns."""
+
+    def get(self, col: str, id: str) -> dict | None: ...
+    def list(self, col: str, *, where: Iterable[Where] = ()) -> list[dict]: ...
+    def set(self, col: str, id: str, data: dict, merge: bool = False) -> None: ...
 
 
 class CmsStore(Protocol):
+    def transaction(self, fn: Callable[[StoreTx], T]) -> T: ...
     def get(self, col: str, id: str) -> dict | None: ...
     def get_many(self, col: str, ids: Iterable[str]) -> dict[str, dict]: ...
     def set(self, col: str, id: str, data: dict, merge: bool = False) -> None: ...
@@ -33,6 +44,20 @@ def _match(doc: dict, w: Where) -> bool:
     raise ValueError(f"unsupported operator {op}")
 
 
+class _MemoryTx:
+    def __init__(self, store: "MemoryStore") -> None:
+        self._store, self.ops = store, []
+
+    def get(self, col, id):
+        return self._store.get(col, id)
+
+    def list(self, col, *, where=()):
+        return self._store.list(col, where=where)
+
+    def set(self, col, id, data, merge=False):
+        self.ops.append((col, id, copy.deepcopy(data), merge))
+
+
 class MemoryStore:
     """In-memory CmsStore. Counts writes and commits so tests can assert 'nothing was written'."""
 
@@ -40,6 +65,16 @@ class MemoryStore:
         self.data: dict[str, dict[str, dict]] = {}
         self.writes = 0
         self.commits = 0
+        self._tx_lock = threading.RLock()
+
+    def transaction(self, fn):
+        """Serialised (one at a time) and all-or-nothing: writes are buffered and dropped if `fn` raises."""
+        with self._tx_lock:
+            tx = _MemoryTx(self)
+            out = fn(tx)
+            for col, id, data, merge in tx.ops:
+                self.set(col, id, data, merge)
+            return out
 
     def get(self, col, id):
         d = self.data.get(col, {}).get(id)
