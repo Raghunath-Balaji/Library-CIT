@@ -30,7 +30,7 @@ def dummy(rows=None, order=99, kind="dummy"):
 def test_register_sorted_and_builds_stamped_docs():
     register_kind(dummy())
     register_kind(dummy(kind="alpha", order=5))
-    assert [k.kind for k in all_kinds()] == ["alpha", "dummy"]
+    assert [k.kind for k in all_kinds() if k.kind in ("alpha", "dummy")] == ["alpha", "dummy"]
     docs, problems = build_search_docs(Src())
     assert problems == [] and {d["kind"] for d in docs} == {"alpha", "dummy"} and len(docs) == 4
 
@@ -70,6 +70,6 @@ def test_builder_reads_the_pack_source():
 
 
 def test_lane_stubs_load_and_missing_lane_module_is_ignored():
-    assert all_kinds() == []  # v6..v8 stubs are empty, v9 module does not exist: neither is an error
+    assert {k.kind for k in all_kinds()} == {"stage"}  # V8 registers "stage"; the v9 module does not exist: not an error
     assert validate_doc("x", doc("a")) == []
     assert "app.packs.kinds.v9" in sk.LANE_MODULES
