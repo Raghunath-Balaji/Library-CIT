@@ -32,7 +32,6 @@ describe('explore lanes', () => {
   });
 
   it.each([
-    ['open-reels', 'V7'],
     ['open-assistant', 'V9']
   ])('%s opens the placeholder "Coming in phase %s"', async (id, phase) => {
     await render(<ExploreStack onExit={jest.fn()} onShowOnMap={jest.fn()} />);

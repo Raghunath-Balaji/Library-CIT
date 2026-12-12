@@ -157,3 +157,11 @@ The weekly draft job builds a DRAFT `weeklyIssues/{yyyy-ww}` with `candidates`; 
 - Student progress is in `users/{uid}/private/roadmapProgress`. No new scheduler job and no new secret.
 - Deploy order: `firebase deploy --only firestore:rules,firestore:indexes` (new rule `requestVoters`, new index `bookRequests (status, voteCount desc)`; the "most wanted" list fails until the index is built), then the API, then the app. With max instances above 1 the rate limiter and voter ledger use transactions, but keep the API at 1 instance until the manifest lock is a transaction (see V4 risks).
 - Emulator check: `cd frontend && npm run test:rules`; run it on its own (do not wrap it in another `emulators:exec` on the same port).
+
+## Reels and ambient sound (V7)
+
+- Students read the published `reels` pack (rebuilt by "Publish all pending", like the other packs) plus three small documents: `config/app` (session size, sessions per day, quiet hours), `users/{uid}/private/activity` and `private/prefs`. No new Firestore collection, rule, index or scheduler job.
+- Healthy-use limits come from Content, Settings: `reelSessionSize` (default 10), `reelSessionsPerDay` (3), `quietHours` (22:00 to 07:00). Quiet hours and the daily limit show "Back tomorrow"; sound is forced off in quiet hours. XP never comes from viewing a reel.
+- Ambient loops: four generated CC0 loops (about 101 KB each, `seed/content/v7/ambient/`, regenerate with `scripts/audio/gen_ambient.py`). On the emulator run `python backend/scripts/seed_ambient.py` once (it needs `FIRESTORE_EMULATOR_HOST` and `FIREBASE_STORAGE_EMULATOR_HOST` and refuses anything else); it uploads them to Storage `ambient/` and writes `config/ambient`. The Storage rule allows only admins to write `audio/mp4` under 300 KB. The app downloads a loop only on the first unmute.
+- `expo-audio` is a native module: it works in a development or production build, not in Expo Go on every platform. Untested on a device.
+- Before the first real release: delete `seed/content/v0-standins` once the V6 and V8 seeds are merged, and load the mock reels only on the emulator. "Remove sample content" archives them in one click.

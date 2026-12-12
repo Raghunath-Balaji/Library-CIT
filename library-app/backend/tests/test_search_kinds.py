@@ -30,7 +30,7 @@ def dummy(rows=None, order=99, kind="dummy"):
 def test_register_sorted_and_builds_stamped_docs():
     register_kind(dummy())
     register_kind(dummy(kind="alpha", order=5))
-    assert [k.kind for k in all_kinds() if k.kind in ("alpha", "dummy")] == ["alpha", "dummy"]
+    assert [k.kind for k in all_kinds() if k.kind in ("alpha", "dummy")] == ["alpha", "dummy"]  # lane kinds may sit in between
     docs, problems = build_search_docs(Src())
     assert problems == [] and {"alpha", "dummy"} <= {d["kind"] for d in docs} and len([d for d in docs if d["kind"] in ("alpha", "dummy")]) == 4
 

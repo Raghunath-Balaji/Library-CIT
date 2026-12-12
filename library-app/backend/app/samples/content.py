@@ -14,8 +14,8 @@ from app.cms.service import CmsService
 
 STEM_TYPE = {"clubs": "club", "topics": "topic", "articles": "article", "podcasts": "podcast", "events": "event",
              "reels": "reel", "roadmaps": "roadmap"}
-# Import order: referenced things first (clubs and topics before posts; everything before issues).
-ORDER = ("topic", "club", "article", "podcast", "event", "reel", "roadmap", "weeklyIssue", "titleContent")
+# Import order: referenced things first (clubs and topics before posts; reels last, since their buttons point at posts, stages and issues).
+ORDER = ("topic", "club", "article", "podcast", "event", "roadmap", "weeklyIssue", "titleContent", "reel")
 SEED_ROOT = Path(__file__).resolve().parents[3] / "seed"
 DEFAULT_DIRS = [SEED_ROOT / "fixtures" / "cms-content", *sorted(p for p in (SEED_ROOT / "content").glob("*") if p.is_dir())]
 
