@@ -43,3 +43,14 @@ def get_cms_service(store: CmsStore = Depends(get_store), publisher: Publisher =
     from app.cms.service import CmsService
 
     return CmsService(store, publisher)
+
+
+def get_optional_cms_service(settings: Settings = Depends(get_settings), store: CmsStore = Depends(get_store)):
+    """CMS service for scheduler jobs; None when no packs bucket is configured (reminders must still run)."""
+    from app.cms.service import CmsService
+
+    try:
+        publisher = Publisher(store, get_pack_storage(settings))
+    except HTTPException:
+        return None
+    return CmsService(store, publisher)

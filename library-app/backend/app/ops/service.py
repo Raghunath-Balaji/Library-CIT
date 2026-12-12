@@ -42,6 +42,17 @@ def renew_loan(store, notifier: Notifier, uid: str, loan_id: str, now: datetime)
     return {"dueAt": patch["dueAt"], "dueDate": patch["dueDate"], "renewals": patch["renewals"]}
 
 
+def publish_due_step(cms) -> dict:
+    """Scheduled CMS publishing, shared by the morning and nightly jobs. Never raises: reminders and stats must still run."""
+    if cms is None:
+        return {"skipped": "storage_not_configured"}
+    try:
+        done = cms.publish_due(actor="scheduler")
+    except Exception as exc:  # noqa: BLE001 - a publishing fault must not block the rest of the job
+        return {"error": type(exc).__name__}
+    return {"published": [o.id for o in done if o.ok], "failed": [o.id for o in done if not o.ok]}
+
+
 def run_morning(store, notifier: Notifier, now: datetime) -> dict:
     """Due reminders and overdue alerts. Each loan is flagged after its notice, so a rerun sends nothing new."""
     rules, today = load_rules(store), ist_today(now)

@@ -18,13 +18,25 @@ gcloud run deploy library-api \
 
 ## Cloud Scheduler -> `/internal/*`
 
+The budget is exactly three Cloud Scheduler jobs. All use the same OIDC settings (`--oidc-service-account-email <SCHEDULER_SA_EMAIL> --oidc-token-audience <INTERNAL_AUDIENCE>`, `--time-zone "Asia/Kolkata"`, `--http-method POST`):
+
+| Job | Schedule (IST) | Route | What it runs |
+|---|---|---|---|
+| `library-morning` | `0 9 * * *` | `/internal/jobs/morning` | due-soon reminders, overdue notices, scheduled CMS publishing (publish-due) |
+| `library-nightly` | `0 2 * * *` | `/internal/jobs/nightly` | `userStats` and monthly leaderboard, scheduled CMS publishing (publish-due). Later phases add the shelf model, the Monday Tech Weekly draft and the Sunday recap here. |
+| `library-weekly` | reserved | `/internal/jobs/weekly` (not built yet) | the third budget slot; leave uncreated until a phase needs it. Do not add a fourth job. |
+
+Publishing is folded into morning and nightly (idempotent, so running it twice a day is safe); there is no separate publish-due job. `POST /internal/jobs/publish-due` and the admin button (`POST /v1/admin/content/run-due`) remain for manual runs. If the packs bucket is not configured the publish step reports `{"skipped": "storage_not_configured"}` and the rest of the job still runs.
+
 ```
-gcloud scheduler jobs create http library-nightly \
-  --schedule "0 2 * * *" --time-zone "Asia/Kolkata" \
-  --uri https://<service-url>/internal/ping --http-method POST \
+gcloud scheduler jobs create http library-morning \
+  --schedule "0 9 * * *" --time-zone "Asia/Kolkata" \
+  --uri https://<service-url>/internal/jobs/morning --http-method POST \
   --oidc-service-account-email <SCHEDULER_SA_EMAIL> \
   --oidc-token-audience <INTERNAL_AUDIENCE>
 ```
+
+Create `library-nightly` the same way with `--schedule "0 2 * * *"` and `/internal/jobs/nightly`.
 
 `INTERNAL_AUDIENCE` must equal the audience above; the app only accepts tokens issued for `SCHEDULER_SA_EMAIL`.
 
@@ -107,7 +119,7 @@ What it does: admins, editors and club owners manage clubs, articles, podcasts, 
 
 1. Roles: claims are `admin`, `editor` or `club_owner` (the last one also needs a `clubId` claim). An admin grants them from Content, Team (or `POST /v1/admin/roles` with `{"email": "...", "role": "editor"}` or `{"email": "...", "role": "club_owner", "clubId": "<club id>"}`). The person must have signed in once; the new role applies at their next sign-in (the app forces a token refresh). Nobody can change their own role.
 2. Packs bucket: set `PACKS_BUCKET=<bucket>` on Cloud Run. Without it the content routes answer 503 `storage_not_configured` (or `store_not_configured` when no project is set); the Storage emulator is used when `FIREBASE_STORAGE_EMULATOR_HOST` is set.
-3. Scheduler: two jobs call `POST https://<service-url>/internal/jobs/publish-due` with the same OIDC settings as the nightly job, one `morning` (for example `30 6 * * *`, Asia/Kolkata) and one `nightly` (for example `5 2 * * *`). They publish content whose "Publish at" time has passed and rebuild the packs it touches. The jobs are idempotent.
+3. Scheduler: scheduled publishing runs inside the `library-morning` and `library-nightly` jobs (see "Cloud Scheduler" above). It publishes content whose "Publish at" time has passed and rebuilds the packs it touches. Idempotent.
 4. Order of deploy: (a) `firebase deploy --only firestore:rules,firestore:indexes` (the rules gained editor and club-owner blocks and the indexes gained two `posts` indexes), (b) the API, (c) the app release. Deploying the app before the rules lets the content screens open but every save is refused.
 5. First content: Content, Bulk import. Upload the register (diff first, then apply), `data/books.json` (verified entries publish, partial and unverified go to "To review"), then the topic list from `seed/topics/topics.csv` and run `python backend/scripts/tag_titles.py --source firestore --apply` (emulator only unless the explicit project flags are passed). Tagging marks the catalog pack as waiting; publish it with "Publish all pending".
 6. The catalog pack is rebuilt only by "Publish all pending", the Packs screen, or the end of an import, never on each edit, so editing never costs a 4,000-title read. A rebuild reads every title once (about 4,200 documents).
@@ -118,7 +130,7 @@ What it does: admins, editors and club owners manage clubs, articles, podcasts, 
 ## Library ops (V11): renewals, reminders, email
 
 - `POST /v1/loans/{id}/renew` (student ID token): one renewal of `renewalDays` (default 14), refused once overdue or when another student has a pending request for the copy.
-- Scheduler job `morning` at 09:00 IST (`0 9 * * *`, `Asia/Kolkata`, OIDC as the scheduler service account) calls `POST /internal/jobs/morning`: due-soon reminders and overdue notices. Every loan is flagged after its notice, so a rerun sends nothing new.
+- Scheduler job `library-morning` calls `POST /internal/jobs/morning`: due-soon reminders and overdue notices. Every loan is flagged after its notice, so a rerun sends nothing new.
 - Tunables live in the Firestore doc `config/rules` (`loanDays`, `renewalDays`, `maxRenewals`, `reminderLeadDays`, `overdueRepeatDays`, `overdueMaxNotices`); defaults apply when it is missing.
 - Email is off until `BREVO_API_KEY` and `MAIL_SENDER` (a verified sender) are set on Cloud Run; keep the key in Secret Manager.
 - Loans approved before V11 have no `dueAt`; the server falls back to the `dueDate` display string, so they still renew and remind.
@@ -132,4 +144,4 @@ Remote push does not work in Expo Go. Steps for the owner:
 
 ## Nightly stats (V10)
 
-Scheduler job `nightly` at 02:00 IST (`0 2 * * *`, `Asia/Kolkata`, same OIDC service account) calls `POST /internal/jobs/nightly`: writes `userStats/{uid}` for every student with loans and `leaderboards/month-YYYY-MM` (opted-in students only; name, department, count and XP).
+Scheduler job `library-nightly` calls `POST /internal/jobs/nightly`: writes `userStats/{uid}` for every student with loans and `leaderboards/month-YYYY-MM` (opted-in students only; name, department, count and XP).
