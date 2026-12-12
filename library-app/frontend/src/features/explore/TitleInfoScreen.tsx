@@ -2,6 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, Pressable, Text, View } from 'react-native';
 import { useCatalog } from '../../hooks/useCatalog';
 import { availableFor } from '../../services/availabilityRepository';
+import { getTitleContent, getTopicNames, TitleContent } from '../../services/contentRepository';
+
+const COVERAGE_TEXT: Record<'catalog' | 'summary', string> = {
+  catalog: 'Catalog details only. The summary and chapter list have not been imported for this book yet.',
+  summary: 'Contents list not yet imported.'
+};
 
 export interface TitleInfoProps {
   id: string;
@@ -13,6 +19,17 @@ export const TitleInfoScreen: React.FC<TitleInfoProps> = ({ id, onShowOnMap }) =
   const { catalog } = useCatalog();
   const title = catalog?.getTitle(id);
   const [live, setLive] = useState<{ available: number; backOn?: string } | null>(null);
+  const [content, setContent] = useState<TitleContent | null>(null);
+  const [topicNames, setTopicNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let on = true;
+    getTitleContent(id)
+      .then((c) => on && setContent(c))
+      .catch(() => on && setContent({ chapters: [], coverage: 'catalog' }));
+    getTopicNames().then((n) => on && setTopicNames(n)).catch(() => undefined);
+    return () => { on = false; };
+  }, [id]);
 
   useEffect(() => {
     if (!catalog || !title) return;
@@ -44,8 +61,32 @@ export const TitleInfoScreen: React.FC<TitleInfoProps> = ({ id, onShowOnMap }) =
         <View className="flex-row flex-wrap mt-4">
           {title.topics.map((s) => (
             <View key={s} className="px-2 py-0.5 mr-2 mb-2 rounded-full bg-sky-50 border border-sky-200">
-              <Text className="text-xs text-sky-700">{s.replace(/-/g, ' ')}</Text>
+              <Text className="text-xs text-sky-700">{topicNames[s] ?? s.replace(/-/g, ' ')}</Text>
             </View>
+          ))}
+        </View>
+      ) : null}
+      {content?.hook ? <Text className="text-sm italic text-slate-700 mt-2">{content.hook}</Text> : null}
+      {content?.summary ? <Text className="text-sm text-slate-800 mt-3">{content.summary}</Text> : null}
+      {content?.bestFor || content?.difficulty ? (
+        <Text className="text-xs text-slate-500 mt-2">
+          {[content.difficulty, content.bestFor && `Best for: ${content.bestFor}`].filter(Boolean).join(' · ')}
+        </Text>
+      ) : null}
+      {content?.keyTopics && content.keyTopics.length > 0 ? (
+        <View className="flex-row flex-wrap mt-3">
+          {content.keyTopics.map((k) => (
+            <View key={k} className="px-2 py-0.5 mr-2 mb-2 rounded-full bg-slate-50 border border-slate-200">
+              <Text className="text-xs text-slate-700">{k}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {content && content.chapters.length > 0 ? (
+        <View className="mt-3">
+          <Text className="text-sm font-bold text-slate-900">Chapters</Text>
+          {content.chapters.map((c, i) => (
+            <Text key={`${i}-${c}`} className="text-sm text-slate-700 mt-1">{c}</Text>
           ))}
         </View>
       ) : null}
@@ -54,8 +95,8 @@ export const TitleInfoScreen: React.FC<TitleInfoProps> = ({ id, onShowOnMap }) =
           <Text className="text-white font-bold">Show on map</Text>
         </Pressable>
       ) : null}
-      {!title.hasContent ? (
-        <Text className="text-xs text-slate-400 mt-4">Summary and chapters are not published for this book yet.</Text>
+      {content && content.coverage !== 'full' ? (
+        <Text testID="coverage" className="text-xs text-slate-400 mt-4">{COVERAGE_TEXT[content.coverage]}</Text>
       ) : null}
     </ScrollView>
   );
