@@ -13,7 +13,9 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
-from .corpus import Corpus, build_corpus
+from .corpus import Corpus, Doc, build_corpus
+from .lexicon import Lexicon
+from .model import LocalModel, ModelPort, train_baseline
 from .retrieve import Retriever, make_retriever
 
 log = logging.getLogger("assistant")
@@ -85,9 +87,18 @@ class AssistantIndex:
     retriever: Retriever
     signature: tuple = ()
     skipped: list[str] = field(default_factory=list)
+    lexicon: Lexicon | None = None
+    model: ModelPort | None = None
+    train_stats: dict = field(default_factory=dict)
+    title_docs: dict[str, list[Doc]] = field(default_factory=dict)
+    post_docs: dict[str, list[Doc]] = field(default_factory=dict)
+    doc_by_id: dict[str, Doc] = field(default_factory=dict)
+    dense: dict = field(default_factory=dict)
 
 
-def build_index(reader: PackReader, sig: tuple) -> AssistantIndex:
+def build_index(reader: PackReader, sig: tuple, exclude: frozenset[str] = frozenset(), neural=None) -> AssistantIndex:
+    """`neural`: optional factory (corpus, lexicon, bm25) -> (model, retriever, stats) for the fine-tuned path.
+    Any failure there falls back to BM25 plus the pure-Python baseline."""
     packs: dict[str, dict] = {}
     skipped: list[str] = []
     for name, v in sig:
@@ -97,12 +108,33 @@ def build_index(reader: PackReader, sig: tuple) -> AssistantIndex:
             skipped.append(name)
             log.warning("assistant pack skipped name=%s error=%s", name, type(exc).__name__)
     corpus = build_corpus(packs)
-    return AssistantIndex(corpus, make_retriever(corpus), sig, skipped)
+    retriever = make_retriever(corpus)
+    lex = Lexicon(corpus)
+    model, stats = None, {}
+    if neural is not None:
+        try:
+            model, retriever, stats = neural(corpus, lex, retriever)
+        except Exception as exc:  # noqa: BLE001 - missing or broken weights must never take the assistant down
+            log.warning("assistant neural path unavailable error=%s", type(exc).__name__)
+            model, stats = None, {"neuralError": type(exc).__name__}
+    if model is None:
+        clf, base = train_baseline(corpus, lex, exclude)
+        model, stats = LocalModel(clf), {**stats, **base, "model": "local-1"}
+    ix = AssistantIndex(corpus, retriever, sig, skipped, lex, model, stats)
+    for d in corpus.docs:
+        ix.doc_by_id[d.id] = d
+        if d.title_id:
+            ix.title_docs.setdefault(d.title_id, []).append(d)
+        if d.kind == "post":
+            ix.post_docs.setdefault(d.meta.get("post"), []).append(d)
+    return ix
 
 
 class IndexHolder:
-    def __init__(self, reader: PackReader, ttl_s: float = 60.0, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, reader: PackReader, ttl_s: float = 60.0, clock: Callable[[], float] = time.monotonic,
+                 exclude: frozenset[str] = frozenset(), neural=None) -> None:
         self.reader, self.ttl, self.clock = reader, ttl_s, clock
+        self.exclude, self.neural = exclude, neural
         self._index: AssistantIndex | None = None
         self._checked = -1e18
         self._lock = threading.Lock()
@@ -122,7 +154,7 @@ class IndexHolder:
             self._checked = now
             if self._index is None or sig != self._index.signature:
                 t0 = time.perf_counter()
-                self._index = build_index(self.reader, sig)
+                self._index = build_index(self.reader, sig, self.exclude, self.neural)
                 self._builds += 1
                 self._build_ms = int((time.perf_counter() - t0) * 1000)
                 log.info("assistant index built docs=%d ms=%d", len(self._index.corpus.docs), self._build_ms)
@@ -132,4 +164,5 @@ class IndexHolder:
         idx = self._index
         return {"builds": self._builds, "buildMs": self._build_ms, "docs": len(idx.corpus.docs) if idx else 0,
                 "titles": len(idx.corpus.titles) if idx else 0,
-                "packs": [f"{n} v{v}" for n, v in idx.signature] if idx else [], "skipped": idx.skipped if idx else []}
+                "packs": [f"{n} v{v}" for n, v in idx.signature] if idx else [], "skipped": idx.skipped if idx else [],
+                "model": getattr(idx.model, "name", None) if idx else None, "train": idx.train_stats if idx else {}}
