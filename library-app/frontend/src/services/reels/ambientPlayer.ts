@@ -6,7 +6,12 @@ import type { AmbientPlayer } from './ambient';
  */
 export function createExpoAmbientPlayer(): AmbientPlayer {
   let player: { loop: boolean; volume: number; play(): void; pause(): void; remove(): void; replace(s: unknown): void } | null = null;
-  const audio = () => require('expo-audio') as typeof import('expo-audio');
+  // Local shape of the two expo-audio calls used, so type-checking does not depend on the package being installed.
+  type AudioModule = {
+    setAudioModeAsync(m: { playsInSilentMode: boolean; shouldPlayInBackground: boolean }): Promise<void>;
+    createAudioPlayer(src: { uri: string }): unknown;
+  };
+  const audio = () => require('expo-audio') as AudioModule;
   return {
     async load(src) {
       const mod = audio();
