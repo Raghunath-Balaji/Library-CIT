@@ -46,4 +46,4 @@ def roadmaps_rows(docs: Iterable[dict]) -> list[dict]:
 
 
 def weekly_rows(issue: dict | None) -> list[dict]:
-    return [strip(issue)] if issue and issue.get("status") == "published" else []
+    return [strip(issue, drop=("candidates", "candidatesAt"))] if issue and issue.get("status") == "published" else []

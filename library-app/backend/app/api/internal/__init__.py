@@ -34,6 +34,14 @@ def nightly(_: dict = Depends(require_google_oidc), store=Depends(get_store), no
     return {**run_nightly_stats(store, now), "publishDue": publish_due_step(cms)}
 
 # --- V6 begin --- (append-only: lane V6 adds its scheduler hooks here and nowhere else)
+@router.post("/jobs/weekly")  # reserved `library-weekly` scheduler job (Monday 06:00): drafts Tech Weekly candidates, never publishes
+def weekly(_: dict = Depends(require_google_oidc), store=Depends(get_store), now: datetime = Depends(get_now)):
+    from app.jobs.news_sources import default_sources
+    from app.jobs.tech_weekly import MockModel, run_draft
+
+    return {"techWeekly": run_draft(store, default_sources(), MockModel(), now)}
+
+
 # --- V6 end ---
 
 # --- V7 begin --- (append-only: lane V7 adds its scheduler hooks here and nowhere else)
