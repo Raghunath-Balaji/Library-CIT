@@ -19,7 +19,10 @@ import time
 import zlib
 from pathlib import Path
 
-import numpy as np
+try:  # optional extra (requirements-model.txt): without it the service runs the BM25 + intent-classifier baseline
+    import numpy as np
+except ImportError:  # pragma: no cover - exercised by tests/test_v9_no_model_deps.py
+    np = None  # type: ignore[assignment]
 
 from .corpus import Corpus, Doc
 from .intents import INTENTS
@@ -198,6 +201,8 @@ def _train_stub_head(corpus: Corpus, lex: Lexicon, enc: StubEncoder) -> IntentHe
 
 def neural_factory(env=None):
     """Returns a build_index `neural` factory, or None when the fine-tuned model is not available."""
+    if np is None:
+        return None
     env = os.environ if env is None else env
     mode = env.get("ASSISTANT_NEURAL", "auto")
     if mode == "0":

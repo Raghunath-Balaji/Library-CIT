@@ -87,6 +87,7 @@ def test_injection_article_is_neutralised(holder):
 
 
 def test_stub_neural_path_wiring():
+    pytest.importorskip("numpy")  # optional extra
     from app.assistant.neural import neural_factory
     from app.assistant.retrieve import Bm25Retriever  # noqa: F401
 

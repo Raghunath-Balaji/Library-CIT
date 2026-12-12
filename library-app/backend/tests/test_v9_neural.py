@@ -1,6 +1,7 @@
 """Fine-tuned path plumbing with the deterministic stub encoder; the real-weights test runs only when the model folder exists."""
-import numpy as np
 import pytest
+
+np = pytest.importorskip('numpy')  # optional extra (requirements-model.txt)
 
 from app.assistant.corpus import build_corpus
 from app.assistant.neural import DEFAULT_DIR, FILES, StubEncoder, build_neural, doc_matrix, neural_factory
