@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 
 export interface UserStats {
@@ -41,4 +41,18 @@ export async function getLeaderboardOptIn(): Promise<boolean> {
 
 export async function setLeaderboardOptIn(on: boolean): Promise<void> {
   await setDoc(doc(db, 'users', requireUid(), 'private', 'prefs'), { leaderboardOptIn: on }, { merge: true });
+}
+
+export interface NotificationPrefs { push: boolean; email: boolean }
+
+/** Both channels are on until the student turns one off (matches the server, which treats a missing key as on). */
+export async function getNotificationPrefs(): Promise<NotificationPrefs> {
+  const snap = await getDoc(doc(db, 'users', requireUid()));
+  const p = (snap.exists() ? (snap.data() as { notificationPrefs?: Partial<NotificationPrefs> }).notificationPrefs : undefined) ?? {};
+  return { push: p.push !== false, email: p.email !== false };
+}
+
+/** Writes only `notificationPrefs` (the rules allow that key on the student's own user doc). */
+export async function setNotificationPrefs(prefs: NotificationPrefs): Promise<void> {
+  await updateDoc(doc(db, 'users', requireUid()), { notificationPrefs: { push: prefs.push, email: prefs.email } });
 }

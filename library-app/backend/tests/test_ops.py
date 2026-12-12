@@ -232,3 +232,19 @@ def test_rules_doc_out_of_range_values_fall_back_to_defaults():
     r = OpsRules.from_doc({"loanDays": 0, "renewalDays": 400, "maxRenewals": 9, "reminderLeadDays": 3, "overdueMaxNotices": -1})
     assert (r.loanDays, r.renewalDays, r.maxRenewals) == (14, 14, 1)
     assert r.reminderLeadDays == 3 and r.overdueMaxNotices == 5
+
+
+@pytest.mark.parametrize("prefs,push,email", [(None, True, True), ({"push": False}, False, True),
+                                              ({"email": False}, True, False), ({"push": False, "email": False}, False, False)])
+def test_notifier_honours_notification_prefs(prefs, push, email):
+    s, calls = MemoryStore(), []
+    s.set("users", "u1", {"email": "a@college.edu", "pushTokens": ["ExponentPushToken[a]"], **({"notificationPrefs": prefs} if prefs else {})})
+
+    def handler(req):
+        calls.append(req.url.host)
+        return httpx.Response(200, json={"data": []})
+
+    n = StoreNotifier(s, lambda: "2026-12-12T04:00:00+00:00", "key", "lib@college.edu", httpx.Client(transport=httpx.MockTransport(handler)))
+    n.send("u1", "overdue", "Overdue", "body", "L1", True)
+    assert len(s.list("notifications")) == 1  # the in-app notice is never switched off
+    assert ("exp.host" in calls) is push and ("api.brevo.com" in calls) is email

@@ -4,8 +4,11 @@ import {
   getLeaderboard,
   getLeaderboardOptIn,
   getMyStats,
+  getNotificationPrefs,
+  NotificationPrefs,
   LeaderboardEntry,
   setLeaderboardOptIn,
+  setNotificationPrefs,
   UserStats,
   xpForNextLevel
 } from '../../services/statsRepository';
@@ -14,15 +17,17 @@ export const DashboardScreen: React.FC = () => {
   const [stats, setStats] = useState<UserStats | null>(null);
   const [board, setBoard] = useState<LeaderboardEntry[]>([]);
   const [optIn, setOptIn] = useState(false);
+  const [prefs, setPrefs] = useState<NotificationPrefs>({ push: true, email: true });
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const load = useCallback(async () => {
     setState('loading');
     try {
-      const [s, b, o] = await Promise.all([getMyStats(), getLeaderboard(), getLeaderboardOptIn()]);
+      const [s, b, o, p] = await Promise.all([getMyStats(), getLeaderboard(), getLeaderboardOptIn(), getNotificationPrefs()]);
       setStats(s);
       setBoard(b);
       setOptIn(o);
+      setPrefs(p);
       setState('ready');
     } catch {
       setState('error');
@@ -36,6 +41,17 @@ export const DashboardScreen: React.FC = () => {
       await setLeaderboardOptIn(v);
     } catch {
       setOptIn(!v);
+    }
+  };
+
+  const togglePref = async (key: keyof NotificationPrefs, v: boolean) => {
+    const before = prefs;
+    const next = { ...prefs, [key]: v };
+    setPrefs(next);
+    try {
+      await setNotificationPrefs(next);
+    } catch {
+      setPrefs(before);
     }
   };
 
@@ -91,6 +107,15 @@ export const DashboardScreen: React.FC = () => {
         <Switch testID="optin" value={optIn} onValueChange={toggle} />
       </View>
       <Text className="text-xs text-slate-400">Off by default. Only your name and department are shown.</Text>
+      <View className="flex-row items-center justify-between mt-4">
+        <Text className="text-sm font-bold text-slate-900">Push notifications</Text>
+        <Switch testID="pref-push" value={prefs.push} onValueChange={(v) => togglePref('push', v)} />
+      </View>
+      <View className="flex-row items-center justify-between mt-2">
+        <Text className="text-sm font-bold text-slate-900">Email reminders</Text>
+        <Switch testID="pref-email" value={prefs.email} onValueChange={(v) => togglePref('email', v)} />
+      </View>
+      <Text className="text-xs text-slate-400">Due-date reminders and overdue notices. They always appear under Notices.</Text>
       <Text className="text-sm font-bold text-slate-900 mt-4">This month's top readers</Text>
       {board.length === 0 ? <Text className="text-sm text-slate-500">Nobody on the board yet.</Text> : board.map((e, i) => (
         <Text key={e.uid} className="text-sm text-slate-700 mt-1">{i + 1}. {e.name} {e.dept ? `(${e.dept})` : ''} · {e.count} book(s)</Text>

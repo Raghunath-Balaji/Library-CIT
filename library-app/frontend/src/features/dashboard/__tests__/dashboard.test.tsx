@@ -7,7 +7,8 @@ jest.mock('../../../config/firebase', () => ({ db: {}, auth: {} }));
 jest.mock('firebase/firestore', () => ({}));
 jest.mock('../../../services/statsRepository', () => ({
   ...jest.requireActual('../../../services/statsRepository'),
-  getMyStats: jest.fn(), getLeaderboard: jest.fn(), getLeaderboardOptIn: jest.fn(), setLeaderboardOptIn: jest.fn()
+  getMyStats: jest.fn(), getLeaderboard: jest.fn(), getLeaderboardOptIn: jest.fn(), setLeaderboardOptIn: jest.fn(),
+  getNotificationPrefs: jest.fn(), setNotificationPrefs: jest.fn()
 }));
 const m = repo as jest.Mocked<typeof repo>;
 
@@ -19,6 +20,8 @@ beforeEach(() => {
   m.getLeaderboard.mockResolvedValue([{ uid: 'u', name: 'Asha', dept: 'CSE', count: 3, xp: 90 }]);
   m.getLeaderboardOptIn.mockResolvedValue(false);
   m.setLeaderboardOptIn.mockResolvedValue();
+  m.getNotificationPrefs.mockResolvedValue({ push: true, email: true });
+  m.setNotificationPrefs.mockResolvedValue();
 });
 
 it('shows level, streak, badges and board; opt-in toggle saves', async () => {
@@ -46,4 +49,24 @@ it('no stats yet and error with retry', async () => {
   m.getMyStats.mockRejectedValueOnce(new Error('x'));
   await render(<DashboardScreen />);
   expect(await screen.findByText('Could not load your stats.')).toBeTruthy();
+});
+
+describe('notification preferences', () => {
+  it('shows both switches on by default and saves the merged value when one is turned off', async () => {
+    await render(<DashboardScreen />);
+    await screen.findByText('Level 2');
+    expect(screen.getByTestId('pref-push').props.value).toBe(true);
+    expect(screen.getByTestId('pref-email').props.value).toBe(true);
+    await fireEvent(screen.getByTestId('pref-email'), 'valueChange', false);
+    expect(m.setNotificationPrefs).toHaveBeenCalledWith({ push: true, email: false });
+    expect(screen.getByTestId('pref-email').props.value).toBe(false);
+  });
+
+  it('rolls the switch back when saving fails', async () => {
+    m.setNotificationPrefs.mockRejectedValue(new Error('x'));
+    await render(<DashboardScreen />);
+    await screen.findByText('Level 2');
+    await fireEvent(screen.getByTestId('pref-push'), 'valueChange', false);
+    await waitFor(() => expect(screen.getByTestId('pref-push').props.value).toBe(true));
+  });
 });
