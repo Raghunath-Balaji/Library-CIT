@@ -211,6 +211,10 @@ service cloud.firestore {
     // --- V7 begin --- (append-only: lane V7 adds its match blocks here)
     // --- V7 end ---
     // --- V8 begin --- (append-only: lane V8 adds its match blocks here)
+    // Server-only ledger of who voted on a book request (the API counts votes from it, so deleting the student-readable
+    // bookRequests/{id}/votes/{uid} receipt cannot buy a second vote). Roadmap progress and custom stages live in
+    // users/{uid}/private/roadmapProgress (owner-only by the users block); suggestions are written by the API only.
+    match /requestVoters/{x} { allow read, write: if false; }
     // --- V8 end ---
     // --- V9 begin --- (append-only: lane V9 adds its match blocks here)
     // --- V9 end ---

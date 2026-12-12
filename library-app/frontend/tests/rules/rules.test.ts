@@ -30,7 +30,7 @@ const COVERED = new Set([
   'meta', 'config', 'availability', 'shelves',
   'titles', 'titleContent', 'topics', 'clubs', 'posts', 'reels', 'roadmaps', 'weeklyIssues',
   'reshelveTasks', 'placementRuns', 'shelfModel', 'locationEvents',
-  'feedback', 'bookRequests', 'userRoadmaps',
+  'feedback', 'bookRequests', 'userRoadmaps', 'requestVoters',
   'userStats', 'leaderboards', 'usage', 'rateLimits', 'insights', 'auditLog', 'notifications', 'mailLog'
 ]);
 
@@ -650,6 +650,41 @@ describe('userRoadmaps', () => {
     await put(P, { stageProgress: {}, customStages: [] });
     await assertFails(get('bob', P));
     await assertFails(set('bob', P, { customStages: [] }));
+  });
+});
+
+describe('V8: requestVoters (server-only vote ledger)', () => {
+  it('nobody reads or writes it from a client, not even an admin', async () => {
+    await put('requestVoters/b1', { uids: { [UID.alice]: 'now' } });
+    for (const who of ['alice', 'bob', 'admin'] as Who[]) {
+      await assertFails(get(who, 'requestVoters/b1'));
+      await assertFails(set(who, 'requestVoters/b1', { uids: {} }));
+      await assertFails(del(who, 'requestVoters/b1'));
+    }
+  });
+});
+
+describe('V8: roadmap progress at users/{uid}/private/roadmapProgress', () => {
+  const P = `users/${UID.alice}/private/roadmapProgress`;
+  it('the owner merge-writes and reads a stage status', async () => {
+    await assertSucceeds(set('alice', P, { roadmaps: { devops: { progress: { git: 'done' }, lastActiveAt: 'now' } } }));
+    await assertSucceeds(get('alice', P));
+  });
+  it('another student and an admin can neither read nor write it', async () => {
+    await put(P, { roadmaps: {} });
+    for (const who of ['bob', 'admin'] as Who[]) {
+      await assertFails(get(who, P));
+      await assertFails(set(who, P, { roadmaps: { devops: { progress: { git: 'done' } } } }));
+    }
+  });
+});
+
+describe('V8: a vote receipt does not change the count (bookRequests)', () => {
+  it('a student cannot raise voteCount of a request, only the API can', async () => {
+    await put('bookRequests/b9', { title: 'T', requestedBy: UID.alice, voteCount: 1, status: 'open' });
+    await assertFails(upd('bob', 'bookRequests/b9', { voteCount: 99 }));
+    await assertFails(upd('alice', 'bookRequests/b9', { voteCount: 99 }));
+    await assertFails(upd('admin', 'bookRequests/b9', { voteCount: 99 }));
   });
 });
 
