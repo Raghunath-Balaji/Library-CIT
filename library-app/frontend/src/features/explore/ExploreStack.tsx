@@ -1,9 +1,16 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+import { Text } from 'react-native';
 import { SimpleStack } from '../nav/SimpleStack';
 import { ExploreHome } from './ExploreHome';
-import { DashboardScreen } from '../dashboard/DashboardScreen';
+import { LazyDashboardScreen } from '../lazy';
 import { SearchScreen } from './SearchScreen';
 import { TitleInfoScreen } from './TitleInfoScreen';
+
+const DashboardScreen: React.FC = () => (
+  <Suspense fallback={<Text className="p-4 text-slate-500">Loading...</Text>}>
+    <LazyDashboardScreen />
+  </Suspense>
+);
 
 export interface ExploreStackProps {
   onExit: () => void;

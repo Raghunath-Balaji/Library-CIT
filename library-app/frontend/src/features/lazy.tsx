@@ -1,0 +1,14 @@
+import React from 'react';
+import type { ExploreStackProps } from './explore/ExploreStack';
+import type { NotificationsScreenProps } from './notifications/NotificationsScreen';
+
+/** Student feature screens load on first open, so the map's entry chunk stays small. Tests mock this module. */
+export const LazyExploreStack: React.LazyExoticComponent<React.FC<ExploreStackProps>> = React.lazy(() =>
+  import('./explore/ExploreStack').then((m) => ({ default: m.ExploreStack }))
+);
+export const LazyNotificationsScreen: React.LazyExoticComponent<React.FC<NotificationsScreenProps>> = React.lazy(() =>
+  import('./notifications/NotificationsScreen').then((m) => ({ default: m.NotificationsScreen }))
+);
+export const LazyDashboardScreen: React.LazyExoticComponent<React.FC> = React.lazy(() =>
+  import('./dashboard/DashboardScreen').then((m) => ({ default: m.DashboardScreen }))
+);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { View, ActivityIndicator, Pressable, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Map3DView } from '../components/Map3DView';
@@ -9,10 +9,9 @@ import { CollectionsScreen } from './CollectionsScreen';
 import { QRScannerScreen } from './QRScannerScreen';
 import { ProfileScreen } from './ProfileScreen';
 import { BookDetailModal } from '../components/BookDetailModal';
-import { NotificationsScreen } from '../features/notifications/NotificationsScreen';
 import { useNotifications } from '../hooks/useNotifications';
 import { registerPushForCurrentUser } from '../services/pushRuntime';
-import { ExploreStack } from '../features/explore/ExploreStack';
+import { LazyExploreStack, LazyNotificationsScreen } from '../features/lazy';
 import { LibraryApiService } from '../services/api';
 import { catalogToBooks } from '../services/catalogRepository';
 import { useCatalog } from '../hooks/useCatalog';
@@ -141,28 +140,32 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
       {/* ========================================================= */}
       {noticesOpen ? (
         <View className="absolute inset-0 bg-white">
-          <NotificationsScreen
-            items={notices.items}
-            loading={notices.loading}
-            error={notices.error}
-            onRead={notices.markRead}
-            onRefresh={notices.reload}
-            onClose={() => setNoticesOpen(false)}
-          />
+          <Suspense fallback={<Text className="p-4 text-slate-500">Loading...</Text>}>
+            <LazyNotificationsScreen
+              items={notices.items}
+              loading={notices.loading}
+              error={notices.error}
+              onRead={notices.markRead}
+              onRefresh={notices.reload}
+              onClose={() => setNoticesOpen(false)}
+            />
+          </Suspense>
         </View>
       ) : null}
 
       {exploreOpen ? (
         <View className="absolute inset-0 bg-white">
-          <ExploreStack
-            onExit={() => setExploreOpen(false)}
-            onShowOnMap={(section) => {
-              const item = layout?.items.find((i) => i.type === 'shelf' && i.shelfId === section);
-              setExploreOpen(false);
-              setCurrentTab('home');
-              if (item) handleShelfSelect(item);
-            }}
-          />
+          <Suspense fallback={<Text className="p-4 text-slate-500">Loading...</Text>}>
+            <LazyExploreStack
+              onExit={() => setExploreOpen(false)}
+              onShowOnMap={(section) => {
+                const item = layout?.items.find((i) => i.type === 'shelf' && i.shelfId === section);
+                setExploreOpen(false);
+                setCurrentTab('home');
+                if (item) handleShelfSelect(item);
+              }}
+            />
+          </Suspense>
         </View>
       ) : null}
 
