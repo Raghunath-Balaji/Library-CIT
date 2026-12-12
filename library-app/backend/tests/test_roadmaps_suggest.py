@@ -124,7 +124,7 @@ def coverage_map(real):
 def test_design_8_5_gaps_are_none(real):
     m = coverage_map(real)
     for key in [("devops", "git"), ("devops", "kubernetes"), ("devops", "iac"), ("ai-engineer", "llm-apps"),
-                ("full-stack", "frontend-framework")]:
+                ("full-stack", "react")]:
         assert m[key].coverage == "none" and m[key].suggested == [], key
 
 
@@ -154,3 +154,19 @@ def test_custom_stage_linux_gets_library_books(real):
     assert "linux-unix" in topics
     r = suggest_stage({"title": "Linux", "description": "", "topics": topics}, real, NOW, topics=topics)
     assert r.suggested and r.coverage in ("dated", "good", "thin")
+
+
+# ---- seed integrity (CI fails on an unknown Title_ID or topic) ----
+def test_mock_roadmaps_link_only_real_title_ids_and_known_topics():
+    import csv
+    ids = {r["Title_ID"] for r in csv.DictReader(open(REPO / "data" / "titles.csv", encoding="utf-8"))}
+    slugs = {r["slug"] for r in csv.DictReader(open(VOCAB, encoding="utf-8"))}
+    rms = json.loads(ROADMAPS.read_text())
+    assert [r["slug"] for r in rms] == ["ai-engineer", "devops", "full-stack"]
+    for rm in rms:
+        assert rm["isMock"] is True and 3 <= len(rm["stages"]) <= 15
+        for s in rm["stages"]:
+            assert set(s.get("pinnedTitleIds", [])) <= ids, (rm["slug"], s["id"])
+            assert set(s["topics"]) <= slugs, (rm["slug"], s["id"])
+    topics = json.loads((ROADMAPS.parent / "topics.json").read_text())
+    assert {t["slug"] for t in topics} <= slugs and all(t["isMock"] and t["freeResources"] for t in topics)

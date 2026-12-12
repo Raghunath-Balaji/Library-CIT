@@ -20,7 +20,11 @@
      "Write and debug small Python programs",
      "Use lists, dictionaries and functions"
     ],
-    "estHours": 30
+    "estHours": 30,
+    "pinnedTitleIds": [
+     "T1589",
+     "T1200"
+    ]
    },
    {
     "id": "maths-for-ml",
@@ -35,7 +39,12 @@
      "Work with vectors and matrices",
      "Explain probability and statistics for ML"
     ],
-    "estHours": 50
+    "estHours": 50,
+    "pinnedTitleIds": [
+     "T3411",
+     "T3489",
+     "T1521"
+    ]
    },
    {
     "id": "data-structures-algorithms",
@@ -49,7 +58,11 @@
      "Pick a data structure for a problem",
      "Analyse running time"
     ],
-    "estHours": 50
+    "estHours": 50,
+    "pinnedTitleIds": [
+     "T0900",
+     "T1155"
+    ]
    },
    {
     "id": "classical-ai",
@@ -61,7 +74,10 @@
     "outcomes": [
      "Explain search and reasoning"
     ],
-    "estHours": 30
+    "estHours": 30,
+    "pinnedTitleIds": [
+     "T0635"
+    ]
    },
    {
     "id": "machine-learning",
@@ -74,7 +90,11 @@
      "Train and evaluate a classifier",
      "Avoid overfitting"
     ],
-    "estHours": 60
+    "estHours": 60,
+    "pinnedTitleIds": [
+     "T1218",
+     "T1214"
+    ]
    },
    {
     "id": "deep-learning",
@@ -87,7 +107,11 @@
     "outcomes": [
      "Train a small neural network"
     ],
-    "estHours": 60
+    "estHours": 60,
+    "pinnedTitleIds": [
+     "T0944",
+     "T1192"
+    ]
    },
    {
     "id": "nlp",
@@ -99,7 +123,10 @@
     "outcomes": [
      "Build a text classifier"
     ],
-    "estHours": 40
+    "estHours": 40,
+    "pinnedTitleIds": [
+     "T1277"
+    ]
    },
    {
     "id": "llm-apps",
@@ -138,7 +165,10 @@
     "outcomes": [
      "Containerise a model"
     ],
-    "estHours": 20
+    "estHours": 20,
+    "pinnedTitleIds": [
+     "T1560"
+    ]
    }
   ]
  },
@@ -174,7 +204,12 @@
       "url": "https://linuxjourney.com"
      }
     ],
-    "estHours": 30
+    "estHours": 30,
+    "pinnedTitleIds": [
+     "T1203",
+     "T0583",
+     "T0569"
+    ]
    },
    {
     "id": "networking",
@@ -187,7 +222,11 @@
     "outcomes": [
      "Explain how a request travels across a network"
     ],
-    "estHours": 30
+    "estHours": 30,
+    "pinnedTitleIds": [
+     "T1643",
+     "T0798"
+    ]
    },
    {
     "id": "os-concepts",
@@ -199,7 +238,10 @@
     "outcomes": [
      "Explain processes and memory management"
     ],
-    "estHours": 30
+    "estHours": 30,
+    "pinnedTitleIds": [
+     "T1326"
+    ]
    },
    {
     "id": "git",
@@ -234,7 +276,10 @@
     "outcomes": [
      "Automate a repetitive task"
     ],
-    "estHours": 20
+    "estHours": 20,
+    "pinnedTitleIds": [
+     "T1589"
+    ]
    },
    {
     "id": "containers",
@@ -246,7 +291,10 @@
     "outcomes": [
      "Containerise an app with Docker"
     ],
-    "estHours": 15
+    "estHours": 15,
+    "pinnedTitleIds": [
+     "T1560"
+    ]
    },
    {
     "id": "kubernetes",
@@ -280,7 +328,10 @@
     "outcomes": [
      "Build a pipeline that tests and deploys"
     ],
-    "estHours": 20
+    "estHours": 20,
+    "pinnedTitleIds": [
+     "T0967"
+    ]
    },
    {
     "id": "cloud",
@@ -292,7 +343,11 @@
     "outcomes": [
      "Deploy to a public cloud"
     ],
-    "estHours": 30
+    "estHours": 30,
+    "pinnedTitleIds": [
+     "T0975",
+     "T0730"
+    ]
    },
    {
     "id": "iac",
@@ -339,7 +394,11 @@
     "outcomes": [
      "Build a responsive page"
     ],
-    "estHours": 20
+    "estHours": 20,
+    "pinnedTitleIds": [
+     "T1077",
+     "T1079"
+    ]
    },
    {
     "id": "javascript",
@@ -351,7 +410,11 @@
     "outcomes": [
      "Add behaviour to a page"
     ],
-    "estHours": 40
+    "estHours": 40,
+    "pinnedTitleIds": [
+     "T1229",
+     "T1181"
+    ]
    },
    {
     "id": "backend",
@@ -365,7 +428,12 @@
     "outcomes": [
      "Build a REST API"
     ],
-    "estHours": 40
+    "estHours": 40,
+    "pinnedTitleIds": [
+     "T1360",
+     "T1287",
+     "T1557"
+    ]
    },
    {
     "id": "databases",
@@ -378,17 +446,36 @@
     "outcomes": [
      "Design a schema and write queries"
     ],
-    "estHours": 30
+    "estHours": 30,
+    "pinnedTitleIds": [
+     "T0934",
+     "T1275"
+    ]
    },
    {
     "id": "frontend-framework",
-    "title": "Frontend framework",
-    "description": "Build single page apps with React, Angular or Vue.",
+    "title": "Frontend frameworks: Angular",
+    "description": "Single page apps with Angular and TypeScript.",
     "topics": [
      "frontend-frameworks"
     ],
     "outcomes": [
      "Build a single page app"
+    ],
+    "estHours": 40,
+    "pinnedTitleIds": [
+     "T1311"
+    ]
+   },
+   {
+    "id": "react",
+    "title": "React",
+    "description": "Components, hooks and state in React.",
+    "topics": [
+     "frontend-frameworks"
+    ],
+    "outcomes": [
+     "Build a component-based UI with React"
     ],
     "freeResources": [
      {
@@ -400,7 +487,7 @@
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries"
      }
     ],
-    "estHours": 40
+    "estHours": 30
    },
    {
     "id": "web-security",
@@ -413,7 +500,10 @@
     "outcomes": [
      "Prevent the common web attacks"
     ],
-    "estHours": 20
+    "estHours": 20,
+    "pinnedTitleIds": [
+     "T0859"
+    ]
    },
    {
     "id": "software-engineering",
@@ -425,7 +515,11 @@
     "outcomes": [
      "Plan and test a small project"
     ],
-    "estHours": 30
+    "estHours": 30,
+    "pinnedTitleIds": [
+     "T1507",
+     "T1492"
+    ]
    },
    {
     "id": "deploy",
@@ -438,7 +532,10 @@
     "outcomes": [
      "Ship an app to production"
     ],
-    "estHours": 20
+    "estHours": 20,
+    "pinnedTitleIds": [
+     "T1560"
+    ]
    }
   ]
  }
