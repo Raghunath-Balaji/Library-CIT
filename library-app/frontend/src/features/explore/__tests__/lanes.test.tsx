@@ -34,8 +34,7 @@ describe('explore lanes', () => {
     ['open-roadmaps', 'V8'],
     ['open-clubs', 'V6'],
     ['open-techweekly', 'V6'],
-    ['open-requests', 'V8'],
-    ['open-assistant', 'V9']
+    ['open-requests', 'V8']
   ])('%s opens the placeholder "Coming in phase %s"', async (id, phase) => {
     await render(<ExploreStack onExit={jest.fn()} onShowOnMap={jest.fn()} />);
     await fireEvent.press(screen.getByTestId(id));
@@ -49,6 +48,7 @@ describe('explore lanes', () => {
     }
   });
 
+  // open-assistant is a real screen since V9 (see features/assistant/__tests__)
   it('the placeholder loads ComingIn lazily', () => {
     expect(read('lanes/placeholder.tsx')).toMatch(/React\.lazy\(\(\) => import\('\.\.\/ComingIn'\)/);
   });

@@ -23,7 +23,7 @@ describe('console registry', () => {
   });
   it('lists exactly the seven unbuilt features', () => {
     const names = ALL_FEATURES.filter((r) => r.status === 'not built').map((r) => r.name).sort();
-    expect(names).toEqual(['Assistant', 'Book requests', 'Clubs', 'Reels', 'Reviews moderation', 'Roadmaps', 'Tech Weekly']);
+    expect(names).toEqual(['Book requests', 'Clubs', 'Reels', 'Reviews moderation', 'Roadmaps', 'Tech Weekly']);
   });
   it('has at least 8 built or partial rows with a target', () => {
     expect(ALL_FEATURES.filter((r) => r.status !== 'not built' && r.target).length).toBeGreaterThanOrEqual(8);
