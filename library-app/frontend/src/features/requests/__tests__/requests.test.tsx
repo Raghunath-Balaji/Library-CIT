@@ -11,11 +11,11 @@ jest.mock('../../../services/requestRepository', () => ({
   listMyRequests: jest.fn(), listTopRequests: jest.fn(), voteRequest: jest.fn(), createRequest: jest.fn()
 }));
 const m = repo as jest.Mocked<typeof repo>;
-const req = (id: string, extra: Partial<repo.BookRequest> = {}): repo.BookRequest => ({ id, title: `Book ${id}`, status: 'open', voteCount: 1, requestedBy: 'x', ...extra });
+const req = (id: string, extra: Partial<repo.BookRequest> = {}): repo.BookRequest => ({ id, title: `Book ${id}`, status: 'open', voteCount: 1, ...extra });
 
 beforeEach(() => {
   jest.clearAllMocks();
-  m.listMyRequests.mockResolvedValue([req('a', { status: 'ordered', adminNote: 'Ordered for January', requestedBy: 'u1' })]);
+  m.listMyRequests.mockResolvedValue([req('a', { status: 'ordered', adminNote: 'Ordered for January' })]);
   m.listTopRequests.mockResolvedValue([req('a', { voteCount: 4 }), req('b', { voteCount: 3, author: 'Some Author' })]);
 });
 

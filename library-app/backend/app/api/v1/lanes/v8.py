@@ -73,6 +73,12 @@ def create_request(body: RequestBody, user: CurrentUser = Depends(require_user),
         return _err(exc)
 
 
+@router.get("/requests/mine")
+def my_requests(user: CurrentUser = Depends(require_user), svc=Depends(get_cms_service)):
+    """The caller's own requests. The requester is kept server-side only, so this is the only way to list them."""
+    return {"requests": requests_mod.my_requests(svc.store, user.uid)}
+
+
 @router.post("/requests/{request_id}/vote")
 def vote_request(request_id: str, user: CurrentUser = Depends(require_user), svc=Depends(get_cms_service),
                  now: datetime = Depends(get_now)):

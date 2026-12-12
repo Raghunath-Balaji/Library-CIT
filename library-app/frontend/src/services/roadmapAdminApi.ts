@@ -32,8 +32,7 @@ export async function listAllRequests(): Promise<BookRequest[]> {
       topic: typeof v.topic === 'string' ? v.topic : undefined,
       status: STATUSES.includes(v.status) ? v.status : 'open',
       voteCount: Number(v.voteCount ?? 0),
-      adminNote: typeof v.adminNote === 'string' ? v.adminNote : undefined,
-      requestedBy: String(v.requestedBy ?? '')
+      adminNote: typeof v.adminNote === 'string' ? v.adminNote : undefined
     };
   });
 }

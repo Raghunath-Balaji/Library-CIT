@@ -12,6 +12,7 @@ from app.roadmaps.service import cached_corpus
 
 Err = CustomStageError  # (code, http status, **extra): shared by the lane routes
 STATUSES = ("open", "ordered", "arrived", "declined")
+OWNERS = "requestOwners"  # server-only {uid, status, createdAt} per request: no student-readable doc names the requester
 MAX_OPEN_PER_USER = 20
 PER_DAY, PER_MINUTE, VOTES_PER_MINUTE = 5, 3, 30
 _BAD = re.compile(r"[<>\x00-\x1f\x7f]")
@@ -80,7 +81,7 @@ def create_request(store, publisher, uid: str, body: dict, now: datetime) -> dic
             count = same[0].get("voteCount", 0)
         return {"id": rid, "duplicate": True, "voteCount": count}
 
-    mine = store.list("bookRequests", where=[("requestedBy", "==", uid), ("status", "==", "open")])
+    mine = store.list(OWNERS, where=[("uid", "==", uid), ("status", "==", "open")])  # server-only: students cannot read it
     if len(mine) >= MAX_OPEN_PER_USER:
         raise Err("too_many_open_requests", 409, max=MAX_OPEN_PER_USER)
     try:
@@ -89,12 +90,20 @@ def create_request(store, publisher, uid: str, body: dict, now: datetime) -> dic
     except ratelimit.RateLimited as exc:
         raise Err("rate_limited", 429, retryAfter=exc.retry_after) from exc
     rid = uuid.uuid4().hex[:12]
-    doc = {"title": title, "normTitle": key, "requestedBy": uid, "voteCount": 0, "status": "open", "createdAt": iso,
+    doc = {"title": title, "normTitle": key, "voteCount": 0, "status": "open", "createdAt": iso,
            **({"author": author} if author else {}), **({"topic": topic} if topic else {}),
            **({"roadmapStageRef": ref} if ref else {})}
+    store.set(OWNERS, rid, {"uid": uid, "status": "open", "createdAt": iso})  # who asked lives only here
     store.set("bookRequests", rid, doc)
     count = store.transaction(lambda t: _cast_vote(t, rid, uid, iso))  # the requester's own vote
     return {"id": rid, "duplicate": False, "voteCount": count}
+
+
+def my_requests(store, uid: str, limit: int = 30) -> list[dict]:
+    """The caller's own requests (any status), newest first, in the student-readable shape (no requester field)."""
+    owned = sorted(store.list(OWNERS, where=[("uid", "==", uid)]), key=lambda o: o.get("createdAt", ""), reverse=True)[:limit]
+    docs = store.get_many("bookRequests", [o["id"] for o in owned])
+    return [{"id": o["id"], **docs[o["id"]]} for o in owned if o["id"] in docs]
 
 
 def vote(store, uid: str, request_id: str, now: datetime) -> dict:
@@ -115,5 +124,7 @@ def set_status(store, actor: str, request_id: str, status, note, now: datetime) 
         raise Err("request_not_found", 404)
     patch = {"status": status, **({"adminNote": note} if note else {})}
     store.set("bookRequests", request_id, patch, merge=True)
+    if store.get(OWNERS, request_id) is not None:
+        store.set(OWNERS, request_id, {"status": status}, merge=True)
     audit(store, {"actorUid": actor, "action": "request.status", "target": f"bookRequests/{request_id}", "summary": status})
     return {"id": request_id, **patch}

@@ -153,10 +153,24 @@ The weekly draft job builds a DRAFT `weeklyIssues/{yyyy-ww}` with `candidates`; 
 ## Roadmaps and book requests (V8)
 
 - Roadmaps are authored in Content, Roadmaps (V4 editor) and reach students through the `roadmaps` pack. Suggestions and coverage are computed by the server: the nightly job recomputes them, and Content, Insights has "Recompute book suggestions now" (needs the `catalog` pack published). Publish pending packs afterwards.
-- Student routes (ID token): `POST /v1/roadmaps/custom-stage` (6 a minute, 30 a day, 5 per roadmap), `POST /v1/requests` (3 a minute, 5 a day, 20 open; a repeat title counts as a vote; a held title is refused), `POST /v1/requests/{id}/vote` (once per student, counted from the server-only `requestVoters` ledger), `POST /v1/insights/misses` (3 batches a day, no user ids stored). Admin: `POST /v1/admin/requests/{id}/status`, `GET /v1/admin/insights`, `POST /v1/admin/roadmaps/recompute`. The limiter writes `rateLimits/*`.
+- Student routes (ID token): `POST /v1/roadmaps/custom-stage` (6 a minute, 30 a day, 5 per roadmap), `POST /v1/requests` (3 a minute, 5 a day, 20 open; a repeat title counts as a vote; a held title is refused), `GET /v1/requests/mine` (the caller's own requests; the requester is stored only in the server-only `requestOwners/{id}` doc `{uid, status, createdAt}`, never in the student-readable `bookRequests` doc, and the leaderboard entries carry no uid), `POST /v1/requests/{id}/vote` (once per student, counted from the server-only `requestVoters` ledger), `POST /v1/insights/misses` (3 batches a day, no user ids stored). Admin: `POST /v1/admin/requests/{id}/status`, `GET /v1/admin/insights`, `POST /v1/admin/roadmaps/recompute`. The limiter writes `rateLimits/*`.
 - Student progress is in `users/{uid}/private/roadmapProgress`. No new scheduler job and no new secret.
-- Deploy order: `firebase deploy --only firestore:rules,firestore:indexes` (new rule `requestVoters`, new index `bookRequests (status, voteCount desc)`; the "most wanted" list fails until the index is built), then the API, then the app. With max instances above 1 the rate limiter and voter ledger use transactions, but keep the API at 1 instance until the manifest lock is a transaction (see V4 risks).
+- Deploy order: `firebase deploy --only firestore:rules,firestore:indexes` (new rules `requestVoters` and `requestOwners`, new index `bookRequests (status, voteCount desc)`; the "most wanted" list fails until the index is built), then the API, then the app. With max instances above 1 the rate limiter and voter ledger use transactions, but keep the API at 1 instance until the manifest lock is a transaction (see V4 risks).
 - Emulator check: `cd frontend && npm run test:rules`; run it on its own (do not wrap it in another `emulators:exec` on the same port).
+
+**One-off migration (requester privacy).** Docs written before this change still carry `requestedBy` in `bookRequests` and `uid` in `leaderboards/*.entries`; students can read both until they are cleaned. Only emulator data exists so far, so run it there (and once on prod if real docs ever exist, before deploying the rules). With `FIRESTORE_EMULATOR_HOST` set, from `backend/`:
+
+```python
+from firebase_admin import firestore, initialize_app
+initialize_app(); db = firestore.client()
+for d in db.collection("bookRequests").stream():
+    v = d.to_dict()
+    if "requestedBy" in v:
+        db.collection("requestOwners").document(d.id).set({"uid": v["requestedBy"], "status": v.get("status", "open"), "createdAt": v.get("createdAt", "")})
+        d.reference.update({"requestedBy": firestore.DELETE_FIELD})
+for d in db.collection("leaderboards").stream():  # the nightly job rewrites the month doc without uid anyway
+    d.reference.set({"entries": [{k: e[k] for k in ("name", "dept", "count", "xp")} for e in d.to_dict().get("entries", [])], "updatedAt": d.to_dict().get("updatedAt")})
+```
 
 ## Reels and ambient sound (V7)
 
@@ -172,7 +186,7 @@ The assistant needs no secret and no paid API. Without model files it runs the b
 
 1. Build (any machine with 4 CPU cores, about 25 minutes, network access to huggingface.co for the base weights): `pip install -r backend/requirements-train.txt`, then `PYTHON=<venv python> backend/scripts/assistant/build_model.sh`. It trains, exports, quantises, precomputes document vectors and prints the measured eval. Output: `backend/models/assistant-v1/` (gitignored, about 23 MB ONNX + 4 MB vectors).
 2. Publish to Cloud Storage (serve-time files only): `build_model.sh --publish gs://<project>-assistant/assistant-v1` (files: `model.int8.onnx`, `tokenizer.json`, `intent_head.npz`, `doc_vectors.npz`, `meta.json`, `eval.json`). Use a private bucket in the API's region; the Cloud Run service account needs `roles/storage.objectViewer` on it.
-3. Deploy: either copy the folder into the image before `docker build` (`gsutil cp -r gs://<project>-assistant/assistant-v1 backend/models/`, simplest, +27 MB image) or mount the bucket read-only with a Cloud Storage volume and set `ASSISTANT_MODEL_DIR` to the mount path. The API reads the files once at index build; no per-question storage access.
+3. Deploy: the default API image installs only `backend/requirements.txt` and runs the baseline. The model image also installs `backend/requirements-model.txt` (onnxruntime, tokenizers, numpy: about 140 MB, measured 74 + 12 + 57 MB) with `docker build --build-arg WITH_MODEL=1 backend/`; without those packages (or without the weights) the app imports nothing from them and falls back to BM25 + the intent classifier. Then either copy the folder into the image before `docker build` (`gsutil cp -r gs://<project>-assistant/assistant-v1 backend/models/`, simplest, +27 MB image) or mount the bucket read-only with a Cloud Storage volume and set `ASSISTANT_MODEL_DIR` to the mount path. The API reads the files once at index build; no per-question storage access.
 4. Env: `ASSISTANT_MODEL_DIR` (default `backend/models/assistant-v1`), `ASSISTANT_NEURAL=0` forces the baseline (rollback switch, no redeploy of weights). Keep Cloud Run at 1 vCPU, max instances 1 (in-memory rate limit); memory 512 MB is enough for the quantised model.
 5. Cost: zero Firestore reads or writes per question; the index rebuilds from the published packs (already cached for students). Re-run the build when the pack content changes a lot; small publishes re-embed new documents at index build (up to 400).
 

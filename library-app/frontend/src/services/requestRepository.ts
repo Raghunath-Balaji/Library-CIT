@@ -1,5 +1,5 @@
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
-import { auth, db } from '../config/firebase';
+import { db } from '../config/firebase';
 import { apiFetch } from './apiClient';
 
 export type RequestStatus = 'open' | 'ordered' | 'arrived' | 'declined';
@@ -11,7 +11,6 @@ export interface BookRequest {
   status: RequestStatus;
   voteCount: number;
   adminNote?: string;
-  requestedBy: string;
 }
 export interface NewRequest { title: string; author?: string; topic?: string; roadmapStageRef?: string }
 
@@ -26,8 +25,7 @@ function decode(id: string, v: Record<string, any>): BookRequest {
     topic: typeof v.topic === 'string' ? v.topic : undefined,
     status: STATUSES.includes(v.status) ? v.status : 'open',
     voteCount: Number(v.voteCount ?? 0),
-    adminNote: typeof v.adminNote === 'string' ? v.adminNote : undefined,
-    requestedBy: String(v.requestedBy ?? '')
+    adminNote: typeof v.adminNote === 'string' ? v.adminNote : undefined
   };
 }
 
@@ -37,12 +35,10 @@ export async function listTopRequests(): Promise<BookRequest[]> {
   return snap.docs.map((d) => decode(d.id, d.data() as Record<string, any>));
 }
 
-/** The student's own requests, any status (one equality query, newest first is not needed at this size). */
+/** The student's own requests, any status, newest first. Served by the API: no student-readable doc names the requester. */
 export async function listMyRequests(): Promise<BookRequest[]> {
-  const uid = auth.currentUser?.uid;
-  if (!uid) throw new Error('Please sign in again.');
-  const snap = await getDocs(query(collection(db, 'bookRequests'), where('requestedBy', '==', uid), limit(PAGE)));
-  return snap.docs.map((d) => decode(d.id, d.data() as Record<string, any>));
+  const r = await apiFetch<{ requests: Record<string, any>[] }>('/v1/requests/mine');
+  return (r.requests ?? []).map((d) => decode(String(d.id), d));
 }
 
 const post = <T>(path: string, body?: unknown) =>

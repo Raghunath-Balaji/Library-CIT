@@ -16,7 +16,7 @@ jest.mock('../../../../../services/roadmapAdminApi', () => ({
 jest.mock('../../../../../services/cms/cmsRepository', () => ({ cmsRepository: { counts: jest.fn().mockResolvedValue({ draft: 0, published: 0, needs_review: 0 }) } }));
 jest.mock('../../../../../services/cms/cmsApi', () => ({ cmsApi: { packStatus: jest.fn().mockResolvedValue({ packs: {}, dirty: [] }) } }));
 
-const req = (id: string, o: Record<string, unknown> = {}) => ({ id, title: `Book ${id}`, status: 'open', voteCount: 2, requestedBy: 'u', ...o });
+const req = (id: string, o: Record<string, unknown> = {}) => ({ id, title: `Book ${id}`, status: 'open', voteCount: 2, ...o });
 const INSIGHTS = {
   weeks: ['2026-W50'], misses: [{ term: 'rust', count: 7 }], notHeld: [{ term: 'kubernetes', count: 3 }],
   roadmapGaps: [{ roadmap: 'DevOps', roadmapId: 'devops', stage: 'Git', stageId: 'git', coverage: 'none', topics: ['git'] }],

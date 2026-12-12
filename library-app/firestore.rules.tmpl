@@ -220,6 +220,8 @@ service cloud.firestore {
     // bookRequests/{id}/votes/{uid} receipt cannot buy a second vote). Roadmap progress and custom stages live in
     // users/{uid}/private/roadmapProgress (owner-only by the users block); suggestions are written by the API only.
     match /requestVoters/{x} { allow read, write: if false; }
+    // Who asked for each book ({uid, status, createdAt}). The student-readable bookRequests doc never names the requester.
+    match /requestOwners/{x} { allow read, write: if false; }
     // --- V8 end ---
     // --- V9 begin --- (append-only: lane V9 adds its match blocks here)
     // --- V9 end ---

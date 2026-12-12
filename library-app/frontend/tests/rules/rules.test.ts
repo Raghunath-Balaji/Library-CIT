@@ -30,7 +30,7 @@ const COVERED = new Set([
   'meta', 'config', 'availability', 'shelves',
   'titles', 'titleContent', 'topics', 'clubs', 'posts', 'reels', 'roadmaps', 'weeklyIssues',
   'reshelveTasks', 'placementRuns', 'shelfModel', 'locationEvents',
-  'feedback', 'bookRequests', 'userRoadmaps', 'requestVoters',
+  'feedback', 'bookRequests', 'userRoadmaps', 'requestVoters', 'requestOwners',
   'userStats', 'leaderboards', 'usage', 'rateLimits', 'insights', 'auditLog', 'notifications', 'mailLog'
 ]);
 
@@ -660,6 +660,21 @@ describe('V8: requestVoters (server-only vote ledger)', () => {
       await assertFails(set(who, 'requestVoters/b1', { uids: {} }));
       await assertFails(del(who, 'requestVoters/b1'));
     }
+  });
+});
+
+describe('requestOwners (server-only requester ledger)', () => {
+  it('nobody reads or writes it from a client, not even an admin or the requester', async () => {
+    await put('requestOwners/b1', { uid: UID.alice, status: 'open' });
+    for (const who of ['alice', 'bob', 'admin'] as Who[]) {
+      await assertFails(get(who, 'requestOwners/b1'));
+      await assertFails(set(who, 'requestOwners/b1', { uid: UID.bob }));
+      await assertFails(del(who, 'requestOwners/b1'));
+    }
+  });
+  it('a student cannot find a requester by querying bookRequests on requestedBy (the field is never stored)', async () => {
+    await put('bookRequests/b1', { title: 'T', normTitle: 't', voteCount: 1, status: 'open' });
+    await assertSucceeds(get('bob', 'bookRequests/b1'));
   });
 });
 

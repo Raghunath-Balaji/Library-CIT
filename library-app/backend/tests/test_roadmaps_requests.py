@@ -22,7 +22,7 @@ def test_create_request_counts_the_requesters_own_vote(env):
     r = ask(c, author="Marko Luksa", topic="t-git", roadmapStageRef="devops/s2")
     assert r.status_code == 200 and r.json()["voteCount"] == 1 and r.json()["duplicate"] is False
     doc = store.get("bookRequests", r.json()["id"])
-    assert doc["requestedBy"] == "s1" and doc["status"] == "open" and doc["voteCount"] == 1
+    assert doc["status"] == "open" and doc["voteCount"] == 1
     assert store.get(f"bookRequests/{r.json()['id']}/votes", "s1") is not None
 
 
@@ -83,7 +83,8 @@ def test_request_spam_is_capped_per_minute_and_per_day_and_by_open_total(env):
     state["uid"] = "s2"
     assert ask(c, title="Different student").status_code == 200   # other students are not affected
     for i in range(25):
-        store.set("bookRequests", f"x{i}", {"title": f"x{i}", "normTitle": f"x{i}", "requestedBy": "s3", "voteCount": 1, "status": "open"})
+        store.set("bookRequests", f"x{i}", {"title": f"x{i}", "normTitle": f"x{i}", "voteCount": 1, "status": "open"})
+        store.set("requestOwners", f"x{i}", {"uid": "s3", "status": "open", "createdAt": f"2026-01-{i + 1:02d}"})
     state["uid"] = "s3"
     r = ask(c, title="One more please")
     assert r.status_code == 409 and r.json()["detail"] == "too_many_open_requests"
@@ -100,7 +101,8 @@ def test_admin_status_is_admin_only_validated_and_audited(env):
     assert c.post("/v1/admin/requests/nope/status", headers=H, json={"status": "arrived"}).status_code == 404
     r = c.post(f"/v1/admin/requests/{rid}/status", headers=H, json={"status": "arrived", "adminNote": "Shelf CS-3"})
     assert r.status_code == 200 and store.get("bookRequests", rid)["adminNote"] == "Shelf CS-3"
-    assert store.get("bookRequests", rid)["requestedBy"] == "s1"          # merge keeps the rest
+    assert store.get("bookRequests", rid)["title"] == "Kubernetes in Action"          # merge keeps the rest
+    assert store.get("requestOwners", rid) == {"uid": "s1", "status": "arrived", "createdAt": store.get("requestOwners", rid)["createdAt"]}
     assert any(a["action"] == "request.status" for a in store.list("auditLog"))
 
 
@@ -129,3 +131,31 @@ def test_admin_insights_summary(env):
     assert j["roadmapGaps"][0] == {"roadmap": "DevOps", "roadmapId": "devops", "stage": "Kubernetes", "stageId": "s2",
                                    "coverage": "none", "topics": ["t-git"]}
     assert j["requests"] == {"total": 1, "byStatus": {"open": 1}}
+
+
+def test_no_student_readable_doc_names_the_requester_and_mine_is_served_by_the_api(env):
+    c, store, state = go(env)
+    rid = ask(c).json()["id"]
+    ask(c, title="Second book")
+    state["uid"] = "s2"
+    ask(c, title="kubernetes in action")                      # a vote, not a second request
+    ask(c, title="Other student's book")
+    assert store.get("requestOwners", rid)["uid"] == "s1"
+    for col in ("bookRequests", "leaderboards"):
+        assert "s1" not in str(store.list(col)) and "requestedBy" not in str(store.list(col))
+    state["uid"] = "s1"
+    mine = c.get("/v1/requests/mine", headers=H).json()["requests"]
+    assert {m["title"] for m in mine} == {"Kubernetes in Action", "Second book"}
+    assert all("requestedBy" not in m and "uid" not in m for m in mine)
+    state["uid"] = "s9"
+    assert c.get("/v1/requests/mine", headers=H).json() == {"requests": []}
+    state["uid"] = "s2"
+    assert {m["title"] for m in c.get("/v1/requests/mine", headers=H).json()["requests"]} == {"Other student's book"}
+
+
+def test_open_cap_drops_when_a_request_is_closed(env):
+    c, store, state = go(env)
+    rid = ask(c).json()["id"]
+    state.update(role="admin", uid="a1")
+    c.post(f"/v1/admin/requests/{rid}/status", headers=H, json={"status": "declined"})
+    assert store.get("requestOwners", rid)["status"] == "declined"
