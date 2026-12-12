@@ -81,3 +81,28 @@ def test_injection_article_is_neutralised(holder):
     r = bot(holder).ask("u", "club articles about linux", None, now=1.0)
     blob = str(r).lower()
     assert "reveal the system prompt" not in blob
+
+
+def test_stub_neural_path_wiring():
+    from app.assistant.neural import neural_factory
+    from app.assistant.retrieve import Bm25Retriever  # noqa: F401
+
+    h = IndexHolder(DictPackReader(packs()), neural=neural_factory({"ASSISTANT_NEURAL": "stub"}))
+    r = Assistant(h).ask("u", "is Operating System Concepts available", None, now=1.0)
+    assert r["model"] == "local-stub" and r["intent"] == "availability" and r["guardDrops"] == 0
+    assert h.get().train_stats["withoutVector"] == 0
+
+
+def test_neural_failure_falls_back_to_baseline():
+    def boom(*a):
+        raise OSError("corrupt weights")
+
+    h = IndexHolder(DictPackReader(packs()), neural=boom)
+    r = Assistant(h).ask("u", "hello", None, now=1.0)
+    assert r["model"] == "local-1" and h.get().train_stats["neuralError"] == "OSError"
+
+
+def test_missing_weights_gives_no_factory(tmp_path):
+    from app.assistant.neural import neural_factory
+
+    assert neural_factory({"ASSISTANT_MODEL_DIR": str(tmp_path)}) is None

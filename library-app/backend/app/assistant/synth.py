@@ -55,7 +55,7 @@ def _typo(text: str, rng: random.Random) -> str:
 
 
 def generate(corpus: Corpus, lexicon: Lexicon, exclude: set[str] | frozenset[str] = frozenset(), seed: int = 9,
-             cap: int = CAP) -> list[tuple[str, str]]:
+             cap: int = CAP, max_fills: int = MAX_FILLS) -> list[tuple[str, str]]:
     rng = random.Random(seed)
     pools = _pools(corpus, lexicon, rng)
     per_intent = cap // len(INTENTS)
@@ -66,7 +66,7 @@ def generate(corpus: Corpus, lexicon: Lexicon, exclude: set[str] | frozenset[str
         if not slots:
             fills = [tpl]
         else:
-            for _ in range(MAX_FILLS):
+            for _ in range(max_fills):
                 fills.append(_PH.sub(lambda m: rng.choice(pools[m.group(1)]), tpl))
         by_intent[intent].append(fills)
     out: list[tuple[str, str]] = []
@@ -74,7 +74,7 @@ def generate(corpus: Corpus, lexicon: Lexicon, exclude: set[str] | frozenset[str
     for intent in INTENTS:
         rows: list[tuple[str, str]] = []
         depth = 0
-        while len(rows) < per_intent and depth < MAX_FILLS:
+        while len(rows) < per_intent and depth < max_fills:
             for fills in by_intent[intent]:
                 if depth < len(fills) and len(rows) < per_intent:
                     raw = fold(fills[depth])
