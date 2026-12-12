@@ -51,6 +51,8 @@ Real catalog data: `data/CIT_Library_Organized.xlsx` (4,223 titles, 22,840 copie
 | V9 | Assistant v2 (cheap model first, escalate on hard questions, citation guard, no chat storage) | TODO |
 | V10 | Fun dashboard (XP, weekly streaks, badges, recap, opt-in top-readers board) | MERGED, loans-only subset (integration phase). Level, streak, badges, last-week recap, opt-in board, nightly stats job, push/email preference switches. Missing: XP from reviews, stages and reels, streak freeze, goals, recap push, polyglot by topic. See `ledgers/V10.md`. |
 | V11 | Library ops: renew once, due and overdue reminders, push, email | MERGED (integration phase). Renew is one Firestore transaction (concurrent-renew emulator test), loan rules editable in Content, Settings, morning/nightly scheduler jobs (3 budgeted jobs, publish-due folded in), in-app notices, push token registration, push/email switches. Not done: `eas init` + FCM + dev build, Brevo account, deploying the `notifications(uid, createdAt desc)` index, deep link on push tap. See `ledgers/V11.md` and `ledgers/INTEGRATION.md`. |
+| Test console + sample data | One dev-only screen to try every feature on emulator data | DONE (see `ledgers/CONSOLE.md`). Opened by one "Try features" button on the student map and one "Test console" row in the admin profile tab, only when `EXPO_PUBLIC_TEST_CONSOLE=true` in a development/preview `__DEV__` build (`app.config.ts` refuses to build production with it). Identity switcher (5 seeded accounts), load/clear sample data (real catalog, placement, books.json summaries, mock CMS content, demo loans in every state), run morning/nightly/publish-due, registry-generated feature list with Open buttons, health checks. Backend routes `/v1/dev/*` exist only with `APP_ENV=dev` + emulator + admin. |
+| Scaffold for parallel lanes | Rows, placeholder routes, search-kind registries, seed folder, marked sections | DONE. See section 7a. ExploreHome has rows for Reels, Roadmaps, Clubs, Tech Weekly, My requests, Ask the librarian that open "Coming in phase X" screens. |
 | Later | ISBN auto-fill and covers, review helpful-votes and moderation, digital PDFs/e-books, optional embeddings | TODO |
 
 Critical path: V1 > V2 > (V3 || V4) > V5 > (V6 || V7 || V8) > V9 > V10. Full scope, data model and
@@ -65,8 +67,8 @@ docs/handoff/
   design/01-core-architecture.md  first architecture (rules, identity, backend)
   design/02-knowledge-hub.md      knowledge hub vision (reels, roadmaps, search, assistant...)
   design/03-integration-v2-MASTER.md   FINAL merged design and phase list  <- read this
-  plans/P0.md, V1.md, V2.md, V3.md, V4.md, INTEGRATION.md    the task-by-task plans that were executed (use as the template)
-  ledgers/V1.md, V2.md, V3.md, V4.md, V5.md, V10.md, V11.md, INTEGRATION.md     what was actually done per task, rulings, measured numbers, caveats
+  plans/P0.md, V1.md, V2.md, V3.md, V4.md, INTEGRATION.md, CONSOLE.md    the task-by-task plans that were executed (use as the template)
+  ledgers/V1.md, V2.md, V3.md, V4.md, V5.md, V10.md, V11.md, INTEGRATION.md, CONSOLE.md     what was actually done per task, rulings, measured numbers, caveats
   projection.md                   timeline, human-only work, running cost, risks, what to cut
 frontend/                         Expo app (src/screens, src/components, src/services, src/config, src/types)
 backend/                          FastAPI (app/), scripts/ (import_catalog, seed_placement, set_admin, seed_emulator), tests/
@@ -92,6 +94,35 @@ npm run test:import:emulator   # needs PYTHON=<path to a venv python> if `python
 
 From `library-app/backend`: `pytest` (a Python venv with `requirements.txt` plus test deps; emulator-marked tests are skipped unless run through `test:import:emulator`).
 The emulators need Java and a one-time jar download. CI is `.github/workflows/library-app-ci.yml` at the repo root (it has never run on GitHub yet).
+
+## 5a. How to try everything (test console, emulator data only)
+
+Four terminals, all from `library-app/` (use your venv python where `python` is not on PATH, e.g. `PYTHON=/path/to/venv/bin/python`):
+
+```
+# 1. emulators (needs Java); first build the rules once
+cd frontend && COLLEGE_DOMAIN=college.edu npm run rules:build
+npx firebase emulators:start --only firestore,auth,storage --project demo-library
+
+# 2. load the sample data once (about 2 minutes: accounts, real catalog, placement, summaries, mock content, packs, demo loans)
+cd frontend && npm run seed:samples
+
+# 3. the API in dev mode (the console routes exist only with APP_ENV=dev and the emulator variables)
+cd backend && APP_ENV=dev COLLEGE_DOMAIN=college.edu GCLOUD_PROJECT=demo-library FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 \
+  FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 PACKS_BUCKET=demo-library.appspot.com \
+  python -m uvicorn main:app --port 8000
+
+# 4. the app on the web
+cd frontend && EXPO_PUBLIC_APP_ENV=development EXPO_PUBLIC_ALLOW_DEV_QUICK_LOGIN=true EXPO_PUBLIC_TEST_CONSOLE=true \
+  EXPO_PUBLIC_USE_EMULATORS=true EXPO_PUBLIC_COLLEGE_DOMAIN=college.edu EXPO_PUBLIC_BACKEND_URL=http://localhost:8000 npx expo start --web
+```
+
+Log in with the Sign In tab (email, password): student `raghu@college.edu` / `student123`, second student `ananya@college.edu` / `student123`,
+admin `librarian@college.edu` / `admin123`, editor `editor@college.edu` / `editor123`, club owner `club@college.edu` / `club123` (club `sample-tech-circle`).
+Students open the console with "Try features" (top right under Explore); the admin opens "Test console" in the Profile tab. In the console: switch identity,
+Load or Clear sample data (admin only), run the morning job (sends the due-soon and overdue notices of the demo loans) and the nightly job (stats), open any feature, run the health checks.
+Editors and club owners land on the content screens (no console there): log out to switch again. The loader can be re-run any time (`npm run seed:samples`, or `-- --steps loans`, or `-- --clear`) and is idempotent; Clear removes only data tagged sample.
+Mock content for later phases is added in `seed/content/` (section 7a) and appears in the console loader automatically.
 
 ## 6. Design decisions you must not undo
 
