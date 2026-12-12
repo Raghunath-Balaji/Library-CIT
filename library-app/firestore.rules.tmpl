@@ -185,8 +185,8 @@ service cloud.firestore {
     }
     match /bookRequests/{b} {
       allow read: if authed();
-      allow create: if authed() && request.resource.data.requestedBy == me()
-        && request.resource.data.voteCount == 0 && request.resource.data.status == 'open';
+      // Created only by POST /v1/requests (title checks, rate and open caps, dedupe), never from the client.
+      allow create: if false;
       allow update: if isAdmin() && onlyKeys(['status', 'adminNote']);
       match /votes/{u} {
         allow read: if authed() && u == me();

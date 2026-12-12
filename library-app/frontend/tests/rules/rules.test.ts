@@ -615,9 +615,11 @@ describe('feedback', () => {
 
 describe('bookRequests', () => {
   const br = (over: object = {}) => ({ title: 'Rust', requestedBy: UID.alice, voteCount: 0, status: 'open', ...over });
-  it('students read; create own open request with zero votes', async () => {
-    await assertSucceeds(set('alice', 'bookRequests/b1', br()));
+  it('students read; nobody creates from the client (API-only writes bypass no caps)', async () => {
+    await put('bookRequests/b1', br());
     await assertSucceeds(get('bob', 'bookRequests/b1'));
+    await assertFails(set('alice', 'bookRequests/b9', br()));
+    await assertFails(set('admin', 'bookRequests/b9', br()));
   });
   it('student cannot pre-load votes, set status, or create for another uid', async () => {
     await assertFails(set('alice', 'bookRequests/b2', br({ voteCount: 50 })));
