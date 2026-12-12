@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useStack } from '../nav/SimpleStack';
+import { LANE_ROWS } from './lanes';
 
 export const ExploreHome: React.FC = () => {
   const stack = useStack();
@@ -14,7 +15,12 @@ export const ExploreHome: React.FC = () => {
         <Text className="text-base font-bold text-slate-900">My dashboard</Text>
         <Text className="text-xs text-slate-500 mt-1">Level, streak, badges and top readers.</Text>
       </Pressable>
-      <Text className="text-xs text-slate-400 mt-2">Reels, roadmaps, clubs and Tech Weekly will appear here.</Text>
+      {LANE_ROWS.map((r) => (
+        <Pressable key={r.key} testID={r.testID} onPress={() => stack.push(r.key)} className="p-4 rounded-2xl border border-slate-200 mb-3">
+          <Text className="text-base font-bold text-slate-900">{r.title}</Text>
+          <Text className="text-xs text-slate-500 mt-1">{r.subtitle}</Text>
+        </Pressable>
+      ))}
     </View>
   );
 };

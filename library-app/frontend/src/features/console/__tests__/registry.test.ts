@@ -15,6 +15,12 @@ describe('console registry', () => {
       expect(r.host).toBe(r.target!.startsWith('admin:') ? 'admin' : 'student');
     }
   });
+  it('not built rows have no screen of their own: only a placeholder target or none', () => {
+    for (const r of ALL_FEATURES.filter((x) => x.status === 'not built')) {
+      expect(r.howToTry).toMatch(/Not built yet/);
+      if (r.target) expect(r.target).toMatch(/^explore:/);
+    }
+  });
   it('lists exactly the seven unbuilt features', () => {
     const names = ALL_FEATURES.filter((r) => r.status === 'not built').map((r) => r.name).sort();
     expect(names).toEqual(['Assistant', 'Book requests', 'Clubs', 'Reels', 'Reviews moderation', 'Roadmaps', 'Tech Weekly']);

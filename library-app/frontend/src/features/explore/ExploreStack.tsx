@@ -5,6 +5,7 @@ import { ExploreHome } from './ExploreHome';
 import { LazyDashboardScreen } from '../lazy';
 import { SearchScreen } from './SearchScreen';
 import { TitleInfoScreen } from './TitleInfoScreen';
+import { LANE_ROUTES } from './lanes';
 
 const DashboardScreen: React.FC = () => (
   <Suspense fallback={<Text className="p-4 text-slate-500">Loading...</Text>}>
@@ -27,8 +28,20 @@ export const ExploreStack: React.FC<ExploreStackProps> = ({ onExit, onShowOnMap,
   return (
     <SimpleStack
       initial={initialRoute ?? { name: 'home' }}
-      screens={{ home: ExploreHome, search: SearchScreen, title: Title, dashboard: DashboardScreen }}
-      titles={{ home: 'Explore', search: 'Search', title: 'Book', dashboard: 'My dashboard' }}
+      screens={{
+        home: ExploreHome,
+        search: SearchScreen,
+        title: Title,
+        dashboard: DashboardScreen,
+        ...Object.fromEntries(Object.entries(LANE_ROUTES).map(([k, r]) => [k, r.screen]))
+      }}
+      titles={{
+        home: 'Explore',
+        search: 'Search',
+        title: 'Book',
+        dashboard: 'My dashboard',
+        ...Object.fromEntries(Object.entries(LANE_ROUTES).map(([k, r]) => [k, r.title]))
+      }}
       onExit={onExit}
     />
   );
