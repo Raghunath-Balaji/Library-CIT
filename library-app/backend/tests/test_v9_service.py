@@ -43,7 +43,10 @@ def test_rate_limit_per_minute_and_day(holder):
 def test_answers_and_counters(holder):
     b = bot(holder)
     r = b.ask("u", "is Operating System Concepts available", None, now=1.0)
-    assert r["intent"] == "availability" and "10 of 12" in r["answer"][0]["text"] and r["guardDrops"] == 0
+    assert r["intent"] == "availability" and r["guardDrops"] == 0
+    text = r["answer"][0]["text"]
+    assert "12 copies in the catalog" in text and "10 of them issuable" in text and "check live availability on the book page" in text
+    assert "lendable" not in text and "right now" not in text  # a static catalog count must not claim live state
     r = b.ask("u", "books on quantum knitting", None, now=2.0)
     assert r["notHeld"] and any(c["action"]["type"] == "request_book" and c["action"]["confirm"] for c in r["chips"])
     snap = b.counters.snapshot()
