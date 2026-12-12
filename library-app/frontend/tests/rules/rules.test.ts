@@ -641,17 +641,14 @@ describe('bookRequests', () => {
   });
 });
 
-describe('userRoadmaps', () => {
+describe('userRoadmaps (dead rule, closed)', () => {
   const P = `userRoadmaps/${UID.alice}/items/r1`;
-  it('owner writes with at most 5 custom stages', async () => {
-    await assertSucceeds(set('alice', P, { stageProgress: {}, customStages: [] }));
-    await assertFails(set('alice', P, { stageProgress: {}, customStages: [1, 2, 3, 4, 5, 6] }));
-    await assertSucceeds(get('alice', P));
-  });
-  it('another student and admin cannot access; others cannot write', async () => {
+  it('nobody reads or writes it, owner and admin included', async () => {
     await put(P, { stageProgress: {}, customStages: [] });
-    await assertFails(get('bob', P));
-    await assertFails(set('bob', P, { customStages: [] }));
+    for (const who of ['alice', 'bob', 'admin'] as Who[]) {
+      await assertFails(get(who, P));
+      await assertFails(set(who, P, { customStages: [] }));
+    }
   });
 });
 

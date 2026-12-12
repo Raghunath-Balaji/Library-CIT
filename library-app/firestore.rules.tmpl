@@ -193,9 +193,9 @@ service cloud.firestore {
         allow create, delete: if authed() && u == me();
       }
     }
+    // Dead since V8 (progress lives in users/{uid}/private/roadmapProgress). Closed, not removed, so the deny test stays.
     match /userRoadmaps/{u}/items/{r} {
-      allow read, delete: if authed() && u == me();
-      allow create, update: if authed() && u == me() && request.resource.data.customStages.size() <= 5;
+      allow read, write: if false;
     }
 
     // ---- server-written (Admin SDK bypasses rules) ----
