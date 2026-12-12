@@ -125,6 +125,32 @@ Commit message trailers used so far (follow the current session's attribution in
 
 Suggested split that worked well: an Opus agent for architecture, a Sonnet agent for plan then execution, one phase per agent, an independent Opus reviewer when a phase is large. Do not run two agents committing in the same working tree at once.
 
+## 7a. Parallel lane contract (V6 clubs and Tech Weekly, V7 reels, V8 roadmaps and requests, V9 assistant)
+
+The scaffold phase created every shared seam once, so lanes can be built in parallel (one git worktree and branch each, started from the
+same commit) without editing the same files. A lane edits only the files below that carry its own number, plus append-only edits in
+the marked sections of the shared files. A lane never edits another lane's files and never edits the aggregators.
+
+| Seam | Lane-owned file (replace its content freely) | Shared aggregator (never edited again) |
+|---|---|---|
+| Explore home rows and routes | `frontend/src/features/explore/lanes/vN.ts` (`LANE = { rows, routes }`; swap `placeholder(...)` for a `React.lazy` screen) | `lanes/index.ts`, `ExploreHome.tsx`, `ExploreStack.tsx` |
+| Test console feature rows | `frontend/src/features/console/registry/vN.ts` (flip `status`, `howToTry`, `target`) | `registry/index.ts` |
+| Client search kinds | `frontend/src/services/search/kinds/vN.ts` (`KINDS_VN`) | `kinds.ts`, `kinds/index.ts` |
+| Server search kinds (search pack builders) | `backend/app/packs/kinds/vN.py` (`KINDS = [SearchKindDef(...)]`) | `search_kinds.py` |
+| API routes | `backend/app/api/v1/lanes/vN.py` (`router`, full paths) | `lanes/__init__.py`, `v1/__init__.py` |
+| Mock content | `seed/content/vN/<type>.json` (every row `isMock: true`, real Title_IDs; see `seed/content/README.md`) | `backend/scripts/seed_content.py` |
+| Screens, services, backend packages | your own folders, for example `features/<area>/`, `services/<area>/`, `backend/app/<area>/` | none |
+| Tests and ledger | your own test files, `docs/handoff/plans/VN.md`, `ledgers/VN.md` | none |
+
+Shared files and how to touch them (append-only, inside your marked block, so the merge keeps both sides):
+
+- `backend/app/api/internal/__init__.py`: scheduler hooks go between `# --- VN begin ---` and `# --- VN end ---`.
+- `firestore.rules.tmpl`: match blocks go between `// --- VN begin ---` and `// --- VN end ---` (before the default deny; never edit existing blocks).
+- `firestore.indexes.json` and `frontend/package.json` (and its lock, V7 only for `expo-audio`): append entries only, never reorder or change existing ones.
+- `infra/README.md` and this file: add one section with your phase in its heading at the end; do not edit other sections (the status table row of your phase is the one allowed edit here).
+
+Working rules: the plan and ledger are your own; push only your own branch; use your own emulator ports (`firebase emulators:exec ... --project demo-vN` with a per-lane port override) so parallel emulator tests do not collide; the merge agent folds lanes back with `git merge --no-ff` in the order V6, V8, V7, V9a and runs every gate after each merge. `backend/tests/test_lane_contract.py` fails if a marked section disappears; the explore and registry tests fail if a route key has no console row.
+
 ## 8. Next steps, in order
 
 1. V4 is finished. What V5 (Explore, search, title info) consumes: the published `content` pack (summaries, key topics, difficulty by title id), the `chapters` pack (for chapter search), the `topics` pack (364 topics with aliases and free resources) and the `topics` column of the `catalog` pack (ordered slugs per title). The `search` pack and MiniSearch are V5 work (not built). The preview registry `PREVIEWS[type]` in `src/features/admin/cms/PreviewModal.tsx` falls back to a plain preview until the student components exist; register the real components there as V6 to V8 build them. Student-side reads of content packs need a `contentRepository` next to `catalogRepository` (same manifest, cache and decoder pattern).

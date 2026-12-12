@@ -59,7 +59,7 @@ def check_rows(rows_by_type: dict[str, list[dict]]) -> list[str]:
 
 
 def load_content(service: CmsService, dirs: list[Path] | None = None, *, apply: bool, require_mock: bool = True,
-                 actor: str = "samples") -> dict:
+                 actor: str = "samples", mode: str = "publish") -> dict:
     """Dry run (apply False) validates and counts, writing nothing. Apply imports and publishes. Non-mock rows are skipped."""
     merged: dict[str, list[dict]] = {}
     for d in (DEFAULT_DIRS if dirs is None else dirs):
@@ -72,7 +72,7 @@ def load_content(service: CmsService, dirs: list[Path] | None = None, *, apply: 
         usable = [r for r in rows if isinstance(r, dict) and (r.get("isMock") is True or not require_mock)]
         entry = {"rows": len(rows), "skippedNotMock": len(rows) - len(usable)}
         if apply:
-            res = import_items(service, type_, usable, mode="publish", actor=actor)
+            res = import_items(service, type_, usable, mode=mode, actor=actor)
             entry.update(created=len(res.created), updated=len(res.updated), unchanged=len(res.unchanged),
                          published=len(res.published), rejected=res.rejected, publishFailed=res.publish_failed)
         else:
@@ -93,3 +93,9 @@ def dry_rejects(service: CmsService, type_: str, rows: list[dict]) -> list[dict]
         if issues or not natural_key(type_, v):
             bad.append({"row": i, "key": natural_key(type_, v) or None, "issues": [list(x) for x in issues]})
     return bad
+
+
+def expand_dirs(root: Path) -> list[Path]:
+    """A seed root and its lane subfolders (seed/content/v6, v7, ...)."""
+    root = Path(root)
+    return [root, *sorted(p for p in root.iterdir() if p.is_dir())] if root.is_dir() else []
