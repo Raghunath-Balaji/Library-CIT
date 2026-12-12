@@ -145,3 +145,11 @@ Remote push does not work in Expo Go. Steps for the owner:
 ## Nightly stats (V10)
 
 Scheduler job `library-nightly` calls `POST /internal/jobs/nightly`: writes `userStats/{uid}` for every student with loans and `leaderboards/month-YYYY-MM` (opted-in students only; name, department, count and XP).
+
+## Roadmaps and book requests (V8)
+
+- Roadmaps are authored in Content, Roadmaps (V4 editor) and reach students through the `roadmaps` pack. Suggestions and coverage are computed by the server: the nightly job recomputes them, and Content, Insights has "Recompute book suggestions now" (needs the `catalog` pack published). Publish pending packs afterwards.
+- Student routes (ID token): `POST /v1/roadmaps/custom-stage` (6 a minute, 30 a day, 5 per roadmap), `POST /v1/requests` (3 a minute, 5 a day, 20 open; a repeat title counts as a vote; a held title is refused), `POST /v1/requests/{id}/vote` (once per student, counted from the server-only `requestVoters` ledger), `POST /v1/insights/misses` (3 batches a day, no user ids stored). Admin: `POST /v1/admin/requests/{id}/status`, `GET /v1/admin/insights`, `POST /v1/admin/roadmaps/recompute`. The limiter writes `rateLimits/*`.
+- Student progress is in `users/{uid}/private/roadmapProgress`. No new scheduler job and no new secret.
+- Deploy order: `firebase deploy --only firestore:rules,firestore:indexes` (new rule `requestVoters`, new index `bookRequests (status, voteCount desc)`; the "most wanted" list fails until the index is built), then the API, then the app. With max instances above 1 the rate limiter and voter ledger use transactions, but keep the API at 1 instance until the manifest lock is a transaction (see V4 risks).
+- Emulator check: `cd frontend && npm run test:rules`; run it on its own (do not wrap it in another `emulators:exec` on the same port).
