@@ -23,8 +23,8 @@ The budget is exactly three Cloud Scheduler jobs. All use the same OIDC settings
 | Job | Schedule (IST) | Route | What it runs |
 |---|---|---|---|
 | `library-morning` | `0 9 * * *` | `/internal/jobs/morning` | due-soon reminders, overdue notices, scheduled CMS publishing (publish-due) |
-| `library-nightly` | `0 2 * * *` | `/internal/jobs/nightly` | `userStats` and monthly leaderboard, scheduled CMS publishing (publish-due). Later phases add the shelf model, the Monday Tech Weekly draft and the Sunday recap here. |
-| `library-weekly` | reserved | `/internal/jobs/weekly` (not built yet) | the third budget slot; leave uncreated until a phase needs it. Do not add a fourth job. |
+| `library-nightly` | `0 2 * * *` | `/internal/jobs/nightly` | `userStats` and monthly leaderboard, scheduled CMS publishing (publish-due). The V8 roadmap recompute also rides on nightly. Later phases add the shelf model and the Sunday recap here. |
+| `library-weekly` | `0 6 * * 1` (Monday) | `/internal/jobs/weekly` | the Tech Weekly draft (V6, built; see "Tech Weekly (V6)" below). The third and last budget slot. Do not add a fourth job. |
 
 Publishing is folded into morning and nightly (idempotent, so running it twice a day is safe); there is no separate publish-due job. `POST /internal/jobs/publish-due` and the admin button (`POST /v1/admin/content/run-due`) remain for manual runs. If the packs bucket is not configured the publish step reports `{"skipped": "storage_not_configured"}` and the rest of the job still runs.
 
@@ -164,7 +164,7 @@ The weekly draft job builds a DRAFT `weeklyIssues/{yyyy-ww}` with `candidates`; 
 - Healthy-use limits come from Content, Settings: `reelSessionSize` (default 10), `reelSessionsPerDay` (3), `quietHours` (22:00 to 07:00). Quiet hours and the daily limit show "Back tomorrow"; sound is forced off in quiet hours. XP never comes from viewing a reel.
 - Ambient loops: four generated CC0 loops (about 101 KB each, `seed/content/v7/ambient/`, regenerate with `scripts/audio/gen_ambient.py`). On the emulator run `python backend/scripts/seed_ambient.py` once (it needs `FIRESTORE_EMULATOR_HOST` and `FIREBASE_STORAGE_EMULATOR_HOST` and refuses anything else); it uploads them to Storage `ambient/` and writes `config/ambient`. The Storage rule allows only admins to write `audio/mp4` under 300 KB. The app downloads a loop only on the first unmute.
 - `expo-audio` is a native module: it works in a development or production build, not in Expo Go on every platform. Untested on a device.
-- Before the first real release: delete `seed/content/v0-standins` once the V6 and V8 seeds are merged, and load the mock reels only on the emulator. "Remove sample content" archives them in one click.
+- Before the first real release: load the mock reels only on the emulator (`seed/content/v0-standins` is already gone). "Remove sample content" archives them in one click.
 
 ## Local assistant (V9): model build and publishing
 

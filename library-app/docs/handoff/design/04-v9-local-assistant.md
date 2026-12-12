@@ -153,7 +153,7 @@ Response:
 { "model": "local-1", "index": "catalog v12, content v7, ...", "intent": "availability", "confidence": 0.91,
   "fallback": false, "clarify": false,
   "answer": [
-    { "type": "text", "template": "availability.one", "text": "Operating System Concepts: 10 of 12 copies are lendable.", "cites": ["title:T0001"] },
+    { "type": "text", "template": "availability.one", "text": "Operating System Concepts: 12 copies in the catalog, 10 of them issuable. This is the catalog count, not live; check live availability on the book page.", "cites": ["title:T0001"] },
     { "type": "titles", "items": [ { "titleId": "T0001", "title": "Operating System Concepts", "authors": "Silberschatz A; Galvin P B",
         "section": "SH-CS-1", "callNo": "005.43 SIL", "coverage": "contents_list", "reason": null } ] },
     { "type": "quote", "docId": "chapterNote:T0001#8", "label": "From Operating System Concepts, chapter 8", "text": "..." },
