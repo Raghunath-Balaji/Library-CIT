@@ -31,14 +31,6 @@ describe('explore lanes', () => {
     expect(screen.getByTestId('open-search')).toBeTruthy();
   });
 
-  it.each([
-    ['open-assistant', 'V9']
-  ])('%s opens the placeholder "Coming in phase %s"', async (id, phase) => {
-    await render(<ExploreStack onExit={jest.fn()} onShowOnMap={jest.fn()} />);
-    await fireEvent.press(screen.getByTestId(id));
-    expect(await screen.findByText(`Coming in phase ${phase}`)).toBeTruthy();
-  });
-
   it('V8 routes are lazy real screens, not placeholders (jest cannot run import(), so this checks the source)', () => {
     const src = read('lanes/v8.ts');
     expect(src).toMatch(/React\.lazy\(\(\) => import\('\.\.\/\.\.\/roadmaps\/RoadmapsHost'\)/);
@@ -53,6 +45,7 @@ describe('explore lanes', () => {
     }
   });
 
+  // open-assistant is a real screen since V9 (see features/assistant/__tests__)
   it('the placeholder loads ComingIn lazily', () => {
     expect(read('lanes/placeholder.tsx')).toMatch(/React\.lazy\(\(\) => import\('\.\.\/ComingIn'\)/);
   });
