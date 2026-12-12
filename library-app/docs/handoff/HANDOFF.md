@@ -88,7 +88,7 @@ npm test                 # jest unit and snapshot tests (9 admin snapshots must 
 npm run typecheck        # tsc --noEmit
 npm run test:rules       # Firestore rules on the emulator
 npm run test:rules:storage
-npm run test:emulator    # lending / shelf / catalog transactions on the emulator (--runInBand)
+npm run test:emulator    # lending / shelf / catalog transactions + the read-budget gate (--runInBand). Needs PACK_PYTHON=<venv python> (or PYTHON); the read-budget suite FAILS, not skips, without it
 npm run test:import:emulator   # needs PYTHON=<path to a venv python> if `python` is not on PATH
 ```
 
