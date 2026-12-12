@@ -148,4 +148,4 @@ Scheduler job `library-nightly` calls `POST /internal/jobs/nightly`: writes `use
 
 ## Tech Weekly (V6)
 
-The weekly draft job builds a DRAFT `weeklyIssues/{yyyy-ww}` with `candidates`; an admin publishes it in Content, Tech Weekly. Live news sources are off by default (offline fixtures). The note writer is a mock until a model is bound; no key is needed for the mock. It runs inside the existing nightly job on Mondays (no fourth scheduler job).
+The weekly draft job builds a DRAFT `weeklyIssues/{yyyy-ww}` with `candidates`; an admin publishes it in Content, Tech Weekly. Live news sources are off by default (offline fixtures). The note writer is a mock until a model is bound; no key is needed for the mock. It is triggered by `POST /internal/jobs/weekly` (the reserved `library-weekly` scheduler job, Monday 06:00 IST; still within the 3-job budget).
