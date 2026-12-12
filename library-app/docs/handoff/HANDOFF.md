@@ -43,7 +43,7 @@ Real catalog data: `data/CIT_Library_Organized.xlsx` (4,223 titles, 22,840 copie
 | V1 | Firestore/Storage rules from one template, role custom claim, `set_admin.py`, borrower data moved to `bookCustody`, lending bug fixes, CI moved to repo root | DONE, pushed |
 | V2 | Real catalog import (accession-number copy ids), versioned gzipped packs + manifest, on-device cache, paged admin catalog, reviews moved to `titles/{id}/reviews`, printable QR label sheet | DONE, pushed |
 | V3 | Shelf memory and smart placement (allocator, first-placement CSV, reshelve/add-book integration, learned model, shelf audit) | DONE, pushed (14 tasks, HEAD 2eca5c0). Real-register placement on the emulator: 100% of 22,840 copies placed, but 14.1% spill to another section because the assumed 17-bay geometry is too small (suggested bays: ME 26, CE 23, EC 20, CS 13 each, PH 14, REF 11). Geometry and the department table are defaults awaiting the owner (`seed/shelf-config.json`). |
-| V4 | Admin content engine (generic CMS), books.json content import, topics and tagging, club accounts, settings | TODO (largest phase, critical path) |
+| V4 | Admin content engine (generic CMS), books.json content import, topics and tagging, club accounts, settings | DONE, pushed (19 tasks, HEAD recorded in `ledgers/V4.md`). One field-spec engine shared by TS and Python (same fixtures), roles `editor`/`club_owner`, publish/unpublish/schedule/rollback (last 5), CSV/JSON/books.json/register import, sample removal, 364-topic vocabulary with a rule tagger (file-only hook for a later model batch), settings, team, packs screens. Real data: catalog pack 461,551 B raw / 136,109 B gz (was 123,888 gz, +9.9% for the topics column), content 122,651 gz, chapters 16,859 gz, topics 6,467 gz; 115 of 116 books.json entries imported (49 published, 66 approved from review, 1 not in catalog); 3,683 of 4,223 titles tagged. App entry chunk +5,036 B (+0.22%), CMS screens are a separate 113,674 B lazy chunk. Only visible change: one "Content & settings" row in the admin profile tab (2 snapshots grew by that row, 0 deletions). |
 | V5 | Explore entry, search (on-device pack search), title info screen | TODO |
 | V6 | Club hub (articles, podcasts, events) and Tech Weekly (weekly draft, admin publishes), with mock seed | TODO |
 | V7 | Reels with soft ambient sound, with 5 to 10 mock reels | TODO |
@@ -65,14 +65,14 @@ docs/handoff/
   design/01-core-architecture.md  first architecture (rules, identity, backend)
   design/02-knowledge-hub.md      knowledge hub vision (reels, roadmaps, search, assistant...)
   design/03-integration-v2-MASTER.md   FINAL merged design and phase list  <- read this
-  plans/P0.md, V1.md, V2.md, V3.md     the task-by-task plans that were executed (use as the template)
-  ledgers/V1.md, V2.md, V3.md     what was actually done per task, rulings, measured numbers, caveats
+  plans/P0.md, V1.md, V2.md, V3.md, V4.md    the task-by-task plans that were executed (use as the template)
+  ledgers/V1.md, V2.md, V3.md, V4.md     what was actually done per task, rulings, measured numbers, caveats
   projection.md                   timeline, human-only work, running cost, risks, what to cut
 frontend/                         Expo app (src/screens, src/components, src/services, src/config, src/types)
 backend/                          FastAPI (app/), scripts/ (import_catalog, seed_placement, set_admin, seed_emulator), tests/
 functions/                        optional beforeUserCreated guard (Identity Platform)
 scripts/build-rules.cjs           renders firestore.rules / storage.rules from *.tmpl (generated files are gitignored)
-seed/                             editable seed config (shelf-config.json) and fixtures
+seed/                             editable seed config (shelf-config.json), topics/topics.csv (vocabulary), fixtures (cms-valid/invalid, cms-content mock seeds)
 infra/README.md                   deploy notes: Cloud Run, Scheduler, rules rollout, owner steps
 ```
 
@@ -127,14 +127,16 @@ Suggested split that worked well: an Opus agent for architecture, a Sonnet agent
 
 ## 8. Next steps, in order
 
-1. V3 is finished. Optional: get real shelf numbers from the owner, edit `seed/shelf-config.json`, re-run `seed_placement.py` (emulator only for now).
-2. V11 (renew, reminders, push, email) is small, depends only on V2, and the projection recommends it early. Note: push needs an EAS dev build (not Expo Go); email via Brevo free tier from the FastAPI service; exactly 3 Cloud Scheduler jobs are budgeted.
-3. V4 (admin CMS engine), then V5 (Explore + search), then V6/V7/V8 (club hub + Tech Weekly, reels, roadmaps) with the mock seed under `library-app/seed/content`, then V9, V10. Task lists must be written from `design/03-integration-v2-MASTER.md` section 9 (phases, file changes, dependencies).
-4. Mock content to ship through the same admin import path (not hard-coded): one tech club, 2 podcast episodes (links and notes), 4 articles, 10 reels built from `data/books.json` hooks/facts, a sample Tech Weekly issue, 3 roadmaps (AI Engineer, DevOps, Full-Stack) using real Title_IDs. CI should fail if a seed points to a title that does not exist.
+1. V4 is finished. What V5 (Explore, search, title info) consumes: the published `content` pack (summaries, key topics, difficulty by title id), the `chapters` pack (for chapter search), the `topics` pack (364 topics with aliases and free resources) and the `topics` column of the `catalog` pack (ordered slugs per title). The `search` pack and MiniSearch are V5 work (not built). The preview registry `PREVIEWS[type]` in `src/features/admin/cms/PreviewModal.tsx` falls back to a plain preview until the student components exist; register the real components there as V6 to V8 build them. Student-side reads of content packs need a `contentRepository` next to `catalogRepository` (same manifest, cache and decoder pattern).
+2. V11 (renew, reminders, push, email) is small, depends only on V2, and the projection recommends it early. Note: push needs an EAS dev build (not Expo Go); email via Brevo free tier from the FastAPI service; exactly 3 Cloud Scheduler jobs are budgeted (V4 already uses two: `morning` and `nightly` call `/internal/jobs/publish-due`; check the budget before adding V11 jobs).
+3. V5, then V6/V7/V8 (club hub + Tech Weekly, reels, roadmaps), then V9, V10. Their content is created through the V4 admin screens and bulk import (mock seeds are in `seed/fixtures/cms-content/`, all `isMock`, removable in one click). Task lists must be written from `design/03-integration-v2-MASTER.md` section 9.
+4. Open V4 follow-ups (see `ledgers/V4.md`, "Deferred minors"): ambient audio and image upload in the editor (URLs only today), book-requests and insights lists, the TechWeeklyEditor candidate picker, a user list in the Team screen, Android hardware back inside the content screens, native file picker never run on a device.
+5. Mock content to ship through the same admin import path: V4 added one club, topics, 2 articles, one podcast, one reel, one roadmap and a weekly issue. Still wanted: 10 reels built from `data/books.json` hooks/facts, 3 roadmaps (AI Engineer, DevOps, Full-Stack) using real Title_IDs. CI should fail if a seed points to a title that does not exist.
 
 ## 9. Known gaps and risks (be honest about these)
 
 - Nothing has run on a real Firebase project; everything ran on emulators. CI has never run on GitHub. Nothing was tested on a physical device (native gzip decoding of packs, label printing, the 3D map CDN load are unverified). Phase reviews were self-reviews, so an independent review before merging to main is recommended.
+- V4 risks: the manifest is updated read-modify-write guarded only by an in-process lock, so two Cloud Run instances publishing at the same moment could lose an update (keep max instances at 1 for the API until a transaction is added); the native file picker and the lazy chunk were never run on a device or in a browser; client reference checks read the 364 topic docs once per admin session.
 - Real Firestore needs the composite indexes in `firestore.indexes.json` deployed before paged queries work.
 - Before rules go live in production, the owner must run `backend/scripts/set_admin.py` for the existing admin, set the same college domain in `COLLEGE_DOMAIN`, `EXPO_PUBLIC_COLLEGE_DOMAIN` and Cloud Run, and decide about old loans (they lack `studentUid`). Order and rollback are in `infra/README.md`.
 - Only 116 of 4,222 titles have summaries. Reels, roadmaps and chapter search need about 600 to 1,000 summarised titles to feel real. The projection estimates about 35 USD with a cheap web-grounded model; never let an ungrounded model write chapter lists.
