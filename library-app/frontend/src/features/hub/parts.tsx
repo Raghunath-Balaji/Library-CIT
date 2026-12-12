@@ -15,9 +15,14 @@ export const Card: React.FC<{ testID?: string; title: string; sub?: string; samp
   </Pressable>
 );
 
-/** External https link; opens in the system browser or app. */
-export const ExtLink: React.FC<{ testID?: string; label: string; url: string }> = ({ testID, label, url }) => (
-  <Pressable testID={testID} onPress={() => Linking.openURL(url)} className="py-2">
-    <Text className="text-sm text-sky-700 underline">{label}</Text>
-  </Pressable>
-);
+const SAFE_URL = /^https?:\/\//i;
+
+/** External web link (https or http only); anything else (javascript:, data:, intent:) renders as plain text and never opens. */
+export const ExtLink: React.FC<{ testID?: string; label: string; url: string }> = ({ testID, label, url }) =>
+  typeof url === 'string' && SAFE_URL.test(url.trim()) ? (
+    <Pressable testID={testID} onPress={() => Linking.openURL(url.trim())} className="py-2">
+      <Text className="text-sm text-sky-700 underline">{label}</Text>
+    </Pressable>
+  ) : (
+    <Text testID={testID} className="text-sm text-slate-700 py-2">{label}</Text>
+  );

@@ -80,3 +80,17 @@ it('a club page without an id shows the club list', async () => {
   await stackOf(() => <ClubScreen />);
   expect(await screen.findByTestId('club-c1')).toBeTruthy();
 });
+
+describe('ExtLink scheme check', () => {
+  const { ExtLink } = require('../parts');
+  it.each(['javascript:alert(1)', 'data:text/html,x', 'intent://x#Intent;end', 'file:///etc/passwd', ''])('never opens %p and renders plain text', async (url) => {
+    await render(<ExtLink testID="x" label="Bad" url={url} />);
+    await fireEvent.press(screen.getByText('Bad'));
+    expect(open).not.toHaveBeenCalled();
+  });
+  it.each(['https://example.org/a', 'http://example.org/a'])('opens %s', async (url) => {
+    await render(<ExtLink label="Good" url={url} />);
+    await fireEvent.press(screen.getByText('Good'));
+    expect(open).toHaveBeenCalledWith(url);
+  });
+});
