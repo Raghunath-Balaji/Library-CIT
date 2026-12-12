@@ -15,16 +15,18 @@ const DashboardScreen: React.FC = () => (
 export interface ExploreStackProps {
   onExit: () => void;
   onShowOnMap: (section: string) => void;
+  /** Where to start (the test console deep-links here); default is the Explore home. */
+  initialRoute?: { name: string; params?: Record<string, any> };
 }
 
-export const ExploreStack: React.FC<ExploreStackProps> = ({ onExit, onShowOnMap }) => {
+export const ExploreStack: React.FC<ExploreStackProps> = ({ onExit, onShowOnMap, initialRoute }) => {
   const Title = React.useMemo(
     () => (p: { id: string }) => <TitleInfoScreen id={p.id} onShowOnMap={onShowOnMap} />,
     [onShowOnMap]
   );
   return (
     <SimpleStack
-      initial={{ name: 'home' }}
+      initial={initialRoute ?? { name: 'home' }}
       screens={{ home: ExploreHome, search: SearchScreen, title: Title, dashboard: DashboardScreen }}
       titles={{ home: 'Explore', search: 'Search', title: 'Book', dashboard: 'My dashboard' }}
       onExit={onExit}

@@ -18,6 +18,8 @@ interface AdminProfileTabProps {
   onOpenShelfTools?: () => void;
   /** When given, a "Content & settings" row (the content engine) is shown. */
   onOpenContent?: () => void;
+  /** When given (dev builds only), a "Test console" row is shown. */
+  onOpenConsole?: () => void;
   onSignOut: () => void;
 }
 
@@ -28,6 +30,7 @@ export const AdminProfileTab: React.FC<AdminProfileTabProps> = ({
   onOpenLabels,
   onOpenShelfTools,
   onOpenContent,
+  onOpenConsole,
   onSignOut
 }) => {
   return (
@@ -129,6 +132,20 @@ export const AdminProfileTab: React.FC<AdminProfileTabProps> = ({
             <View className="flex-row items-center">
               <TermsDocIcon color="#334155" />
               <Text className="text-sm font-bold text-slate-800 ml-3">Content & settings</Text>
+            </View>
+            <ChevronRightIcon color="#64748b" />
+          </Pressable>
+        ) : null}
+
+        {onOpenConsole ? (
+          <Pressable
+            onPress={onOpenConsole}
+            style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+            className="flex-row items-center justify-between py-3.5"
+          >
+            <View className="flex-row items-center">
+              <TermsDocIcon color="#334155" />
+              <Text className="text-sm font-bold text-slate-800 ml-3">Test console</Text>
             </View>
             <ChevronRightIcon color="#64748b" />
           </Pressable>

@@ -11,7 +11,10 @@ import { ProfileScreen } from './ProfileScreen';
 import { BookDetailModal } from '../components/BookDetailModal';
 import { useNotifications } from '../hooks/useNotifications';
 import { registerPushForCurrentUser } from '../services/pushRuntime';
-import { LazyExploreStack, LazyNotificationsScreen } from '../features/lazy';
+import { LazyExploreStack, LazyNotificationsScreen, LazyTestConsole } from '../features/lazy';
+import { APP_CONFIG } from '../config/env';
+import { AuthService } from '../services/authService';
+import type { ConsoleTarget } from '../features/console/types';
 import { LibraryApiService } from '../services/api';
 import { catalogToBooks } from '../services/catalogRepository';
 import { useCatalog } from '../hooks/useCatalog';
@@ -38,6 +41,8 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
   const [noticesOpen, setNoticesOpen] = useState(false);
   const notices = useNotifications(true);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [exploreInitial, setExploreInitial] = useState<{ name: string; params?: Record<string, any> } | undefined>(undefined);
+  const [consoleOpen, setConsoleOpen] = useState(false); // dev-only test console (APP_CONFIG.TEST_CONSOLE)
 
   // Virtual Librarian Modal State
   const [librarianModalVisible, setLibrarianModalVisible] = useState(false);
@@ -107,6 +112,15 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
             >
               <Text className="text-sm font-bold text-sky-700">Explore</Text>
             </Pressable>
+            {APP_CONFIG.TEST_CONSOLE ? (
+              <Pressable
+                testID="open-console"
+                onPress={() => setConsoleOpen(true)}
+                className="absolute top-24 right-4 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm"
+              >
+                <Text className="text-sm font-bold text-sky-700">Try features</Text>
+              </Pressable>
+            ) : null}
           </View>
         )}
 
@@ -157,12 +171,41 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
         <View className="absolute inset-0 bg-white">
           <Suspense fallback={<Text className="p-4 text-slate-500">Loading...</Text>}>
             <LazyExploreStack
-              onExit={() => setExploreOpen(false)}
+              initialRoute={exploreInitial}
+              onExit={() => {
+                setExploreOpen(false);
+                setExploreInitial(undefined);
+              }}
               onShowOnMap={(section) => {
                 const item = layout?.items.find((i) => i.type === 'shelf' && i.shelfId === section);
                 setExploreOpen(false);
                 setCurrentTab('home');
                 if (item) handleShelfSelect(item);
+              }}
+            />
+          </Suspense>
+        </View>
+      ) : null}
+
+      {APP_CONFIG.TEST_CONSOLE && consoleOpen && AuthService.getCurrentUser() ? (
+        <View className="absolute inset-0 bg-white">
+          <Suspense fallback={<Text className="p-4 text-slate-500">Loading...</Text>}>
+            <LazyTestConsole
+              user={AuthService.getCurrentUser()!}
+              host="student"
+              onClose={() => setConsoleOpen(false)}
+              onOpen={(target: ConsoleTarget) => {
+                setConsoleOpen(false);
+                if (target === 'notices') {
+                  setNoticesOpen(true);
+                  notices.reload();
+                } else if (target === 'collections') {
+                  setCurrentTab('collections');
+                } else if (target.startsWith('explore')) {
+                  const name = target === 'explore' ? 'home' : target.slice('explore:'.length);
+                  setExploreInitial({ name, params: name === 'title' ? { id: 'T1326' } : undefined });
+                  setExploreOpen(true);
+                }
               }}
             />
           </Suspense>

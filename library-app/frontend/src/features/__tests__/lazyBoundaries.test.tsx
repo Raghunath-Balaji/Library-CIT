@@ -1,13 +1,13 @@
 import fs from 'fs';
 import path from 'path';
-import { LazyDashboardScreen, LazyExploreStack, LazyNotificationsScreen } from '../lazy';
+import { LazyDashboardScreen, LazyExploreStack, LazyNotificationsScreen, LazyTestConsole } from '../lazy';
 
 const read = (rel: string) => fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8');
 const LAZY = Symbol.for('react.lazy');
 
 describe('lazy boundaries (students never download these until they open them)', () => {
   it('exports React.lazy components', () => {
-    for (const c of [LazyExploreStack, LazyNotificationsScreen, LazyDashboardScreen]) {
+    for (const c of [LazyExploreStack, LazyNotificationsScreen, LazyDashboardScreen, LazyTestConsole]) {
       expect((c as unknown as { $$typeof: symbol }).$$typeof).toBe(LAZY);
     }
   });

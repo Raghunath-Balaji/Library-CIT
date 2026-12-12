@@ -24,6 +24,8 @@ import { useShelfBooks } from '../../hooks/useShelfBooks';
 import { GuidedReshelveModal } from './GuidedReshelveModal';
 import { ReshelveTab } from './ReshelveTab';
 import { LazyAdminCmsHome } from '../../features/admin/cms';
+import { LazyTestConsole } from '../../features/lazy';
+import type { ConsoleTarget } from '../../features/console/types';
 
 interface AdminShellProps {
   onBack?: () => void;
@@ -80,6 +82,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onSignOut }) => {
   const [labelsModalVisible, setLabelsModalVisible] = useState(false);
   const [shelfToolsVisible, setShelfToolsVisible] = useState(false);
   const [cmsOpen, setCmsOpen] = useState(false);
+  const [consoleOpen, setConsoleOpen] = useState(false); // dev-only test console (APP_CONFIG.TEST_CONSOLE)
 
   // Book Audit History Modal
   const [auditModalVisible, setAuditModalVisible] = useState(false);
@@ -241,6 +244,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onSignOut }) => {
             onOpenLabels={() => setLabelsModalVisible(true)}
             onOpenShelfTools={SHELF_MEMORY_ON ? () => setShelfToolsVisible(true) : undefined}
             onOpenContent={SHELF_MEMORY_ON ? () => setCmsOpen(true) : undefined}
+            onOpenConsole={APP_CONFIG.TEST_CONSOLE ? () => setConsoleOpen(true) : undefined}
             onSignOut={() => (onSignOut ? onSignOut() : AuthService.signOut())}
           />
         )}
@@ -348,6 +352,24 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onSignOut }) => {
         <View className="absolute inset-0 bg-appBg" style={{ paddingTop: safeTopPadding }}>
           <React.Suspense fallback={<Text className="p-4 text-sm text-slate-500">Loading...</Text>}>
             <LazyAdminCmsHome uid={currentAdmin?.uid ?? ''} role="admin" onExit={() => setCmsOpen(false)} />
+          </React.Suspense>
+        </View>
+      ) : null}
+
+      {APP_CONFIG.TEST_CONSOLE && consoleOpen && currentAdmin ? (
+        <View className="absolute inset-0 bg-appBg">
+          <React.Suspense fallback={<Text className="p-4 text-sm text-slate-500">Loading...</Text>}>
+            <LazyTestConsole
+              user={currentAdmin}
+              host="admin"
+              onClose={() => setConsoleOpen(false)}
+              onOpen={(target: ConsoleTarget) => {
+                setConsoleOpen(false);
+                if (target === 'admin:cms') setCmsOpen(true);
+                else if (target === 'admin:shelf-tools') setShelfToolsVisible(true);
+                else if (target === 'admin:labels') setLabelsModalVisible(true);
+              }}
+            />
           </React.Suspense>
         </View>
       ) : null}
