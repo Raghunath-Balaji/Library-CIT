@@ -32,3 +32,15 @@ def nightly(_: dict = Depends(require_google_oidc), store=Depends(get_store), no
             cms=Depends(get_optional_cms_service)):
     # Shelf model, Monday Tech Weekly draft and Sunday recap hook in here in later phases.
     return {**run_nightly_stats(store, now), "publishDue": publish_due_step(cms)}
+
+# --- V6 begin --- (append-only: lane V6 adds its scheduler hooks here and nowhere else)
+# --- V6 end ---
+
+# --- V7 begin --- (append-only: lane V7 adds its scheduler hooks here and nowhere else)
+# --- V7 end ---
+
+# --- V8 begin --- (append-only: lane V8 adds its scheduler hooks here and nowhere else)
+# --- V8 end ---
+
+# --- V9 begin --- (append-only: lane V9 adds its scheduler hooks here and nowhere else)
+# --- V9 end ---

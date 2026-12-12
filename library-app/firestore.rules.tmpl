@@ -206,6 +206,15 @@ service cloud.firestore {
     match /insights/{x}      { allow read: if isAdmin(); allow write: if false; }
     match /auditLog/{x}      { allow read: if isAdmin(); allow write: if false; }
 
+    // --- V6 begin --- (append-only: lane V6 adds its match blocks here)
+    // --- V6 end ---
+    // --- V7 begin --- (append-only: lane V7 adds its match blocks here)
+    // --- V7 end ---
+    // --- V8 begin --- (append-only: lane V8 adds its match blocks here)
+    // --- V8 end ---
+    // --- V9 begin --- (append-only: lane V9 adds its match blocks here)
+    // --- V9 end ---
+
     // Default deny: anything not matched below is closed.
     match /{document=**} { allow read, write: if false; }
   }
