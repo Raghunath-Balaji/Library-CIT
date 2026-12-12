@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "devops",
+    "title": "DevOps",
+    "domain": "Infrastructure",
+    "level": "Intermediate",
+    "estWeeks": 20,
+    "order": 2,
+    "isMock": true,
+    "summary": "Stand-in so the reel that points at the DevOps Linux stage validates before lane V8 is merged. Lane V8's real DevOps roadmap replaces it.",
+    "stages": [
+      {"id": "linux-shell", "title": "Linux commands and the shell", "description": "Everyday Linux: shell commands, editors, file permissions and processes.", "topics": ["linux-unix"], "outcomes": ["Work fluently in a Linux shell"], "pinnedTitleIds": ["T1203"], "estHours": 30},
+      {"id": "networking", "title": "Networking", "description": "TCP/IP, routing, DNS and HTTP.", "topics": ["computer-networks"], "outcomes": ["Explain how a request travels across a network"], "pinnedTitleIds": ["T1643"], "estHours": 30},
+      {"id": "os-concepts", "title": "Operating system concepts", "description": "Processes, scheduling, memory and file systems.", "topics": ["operating-systems"], "outcomes": ["Explain processes and memory management"], "pinnedTitleIds": ["T1326"], "estHours": 30}
+    ]
+  }
+]
