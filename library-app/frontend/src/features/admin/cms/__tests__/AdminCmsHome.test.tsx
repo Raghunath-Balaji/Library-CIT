@@ -38,7 +38,7 @@ describe('AdminCmsHome', () => {
     const ui = await renderAt({ name: 'home' }, EDITOR);
     expect(ui.getByTestId('tile-reel')).toBeTruthy();
     expect(ui.getByTestId('link-import')).toBeTruthy();
-    for (const id of ['publish-pending', 'remove-samples', 'link-settings', 'link-team']) expect(ui.queryByTestId(id)).toBeNull();
+    for (const id of ['publish-pending', 'remove-samples', 'link-settings', 'link-team', 'link-packs']) expect(ui.queryByTestId(id)).toBeNull();
   });
 
   it('a club owner sees only the three post tiles and no pack or import controls, and makes no pack call', async () => {

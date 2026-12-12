@@ -9,6 +9,10 @@ import { CmsSession, CmsSessionProvider, errText, typesFor, useCmsSession } from
 import { ContentListScreen } from './ContentListScreen';
 import { ContentEditorScreen } from './ContentEditorScreen';
 import { BulkImportScreen } from './BulkImportScreen';
+import { TitleTopicsScreen } from './TitleTopicsScreen';
+import { SettingsScreen } from './SettingsScreen';
+import { TeamScreen } from './TeamScreen';
+import { PacksScreen } from './PacksScreen';
 
 type Counts = { draft: number; published: number; needs_review: number };
 
@@ -84,7 +88,7 @@ const HomeScreen: React.FC = () => {
           <Link id="link-topics" label="Topics of a book" onPress={() => stack.push('titleTopics')} />
           {isAdmin ? <Link id="link-settings" label="Settings" onPress={() => stack.push('settings')} /> : null}
           {isAdmin ? <Link id="link-team" label="Team and club accounts" onPress={() => stack.push('team')} /> : null}
-          <Link id="link-packs" label="Published versions and rollback" onPress={() => stack.push('packs')} />
+          {isAdmin ? <Link id="link-packs" label="Published versions and rollback" onPress={() => stack.push('packs')} /> : null}
         </View>
       ) : null}
 
@@ -131,9 +135,16 @@ export const SCREENS: Record<string, React.ComponentType<any>> = {
   home: HomeScreen,
   list: ContentListScreen,
   editor: ContentEditorScreen,
-  import: BulkImportScreen
+  import: BulkImportScreen,
+  titleTopics: TitleTopicsScreen,
+  settings: SettingsScreen,
+  team: TeamScreen,
+  packs: PacksScreen
 };
-const TITLES: Record<string, string> = { home: 'Content and settings', list: 'Content', editor: 'Edit', import: 'Bulk import' };
+const TITLES: Record<string, string> = {
+  home: 'Content and settings', list: 'Content', editor: 'Edit', import: 'Bulk import',
+  titleTopics: 'Topics of a book', settings: 'Settings', team: 'Team', packs: 'Published versions'
+};
 
 export interface AdminCmsHomeProps extends CmsSession {
   onExit: () => void;

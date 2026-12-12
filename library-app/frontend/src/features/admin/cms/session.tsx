@@ -35,7 +35,13 @@ export const errText = (e: unknown): string => {
     storage_not_configured: 'Pack storage is not set up on this server.',
     too_many_rows: 'That file has too many rows.',
     too_many_missing: 'Many copies in the register are missing from this file.',
-    doc_not_found: 'That item no longer exists.'
+    doc_not_found: 'That item no longer exists.',
+    version_not_in_history: 'That version is no longer kept.',
+    no_previous_version: 'There is no earlier version to go back to.',
+    cannot_change_own_role: 'You cannot change your own role.',
+    user_not_found: 'No account with that email has signed in yet.',
+    unknown_topic: 'That topic is not in the topic list.',
+    title_not_found: 'That book was not found.'
   };
   if (code && map[code]) return map[code];
   const msg = (e as Error)?.message;

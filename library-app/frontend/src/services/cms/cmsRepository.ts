@@ -120,6 +120,20 @@ export const cmsRepository = {
     return { draft: draft.data().count, published: published.data().count, needs_review: review.data().count };
   },
 
+  /** config/app as stored (nested), or null when it was never saved. */
+  async loadConfig(): Promise<Record<string, any> | null> {
+    const snap = await getDoc(doc(db, 'config', 'app'));
+    return snap.exists() ? (snap.data() as Record<string, any>) : null;
+  },
+
+  /** The catalog title doc (topics and topicsRemoved live there). */
+  async getTitle(titleId: string): Promise<{ topics: { slug: string; source: string }[]; topicsRemoved: string[] } | null> {
+    const snap = await getDoc(doc(db, 'titles', titleId));
+    if (!snap.exists()) return null;
+    const d = snap.data() as Record<string, any>;
+    return { topics: Array.isArray(d.topics) ? d.topics : [], topicsRemoved: Array.isArray(d.topicsRemoved) ? d.topicsRemoved : [] };
+  },
+
   /** Every doc id of a small collection (topics, clubs), read once per app session for reference checks and suggestions. */
   async allIds(col: 'topics' | 'clubs'): Promise<string[]> {
     const hit = idCache.get(col);
