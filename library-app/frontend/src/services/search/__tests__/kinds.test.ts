@@ -29,10 +29,11 @@ describe('search kind registry', () => {
     expect(g).toHaveLength(1);
     expect(g[0].docs.map((d) => d.id)).toEqual(['a', 'b']);
   });
-  it('lane stubs register nothing yet, and registering twice is safe', () => {
+  it('lane kinds register once, and registering twice is safe', () => {
     registerLaneKinds();
     registerLaneKinds();
-    expect(getSearchKinds()).toEqual([]);
+    const ids = getSearchKinds().map((k) => k.kind);
+    expect(new Set(ids).size).toBe(ids.length);
   });
   it('lane files do not import each other', () => {
     for (const v of [6, 7, 8, 9]) {

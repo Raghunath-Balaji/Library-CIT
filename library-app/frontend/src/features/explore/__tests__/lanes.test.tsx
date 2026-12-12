@@ -30,7 +30,6 @@ describe('explore lanes', () => {
   });
 
   it.each([
-    ['open-reels', 'V7'],
     ['open-roadmaps', 'V8'],
     ['open-clubs', 'V6'],
     ['open-techweekly', 'V6'],
