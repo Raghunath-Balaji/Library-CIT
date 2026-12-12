@@ -25,6 +25,16 @@ describe('assertSafeBuild', () => {
     expect(() => assertSafeBuild(env({ EXPO_PUBLIC_APP_ENV: 'production', EXPO_PUBLIC_ALLOW_DEV_QUICK_LOGIN: 'false' }))).not.toThrow();
     expect(() => assertSafeBuild(env({}))).not.toThrow();
   });
+
+  it('test console flag: throws for production or unset env', () => {
+    expect(() => assertSafeBuild(env({ EXPO_PUBLIC_APP_ENV: 'production', EXPO_PUBLIC_TEST_CONSOLE: 'true' }))).toThrow(/test console/i);
+    expect(() => assertSafeBuild(env({ EXPO_PUBLIC_TEST_CONSOLE: 'true' }))).toThrow(/test console/i);
+  });
+  it('test console flag: ok for development, and off or unset in production', () => {
+    expect(() => assertSafeBuild(env({ EXPO_PUBLIC_APP_ENV: 'development', EXPO_PUBLIC_TEST_CONSOLE: 'true' }))).not.toThrow();
+    expect(() => assertSafeBuild(env({ EXPO_PUBLIC_APP_ENV: 'production', EXPO_PUBLIC_TEST_CONSOLE: 'false' }))).not.toThrow();
+    expect(() => assertSafeBuild(env({ EXPO_PUBLIC_APP_ENV: 'production' }))).not.toThrow();
+  });
 });
 
 it('app.config parseAppEnv mirror matches the runtime parser', () => {

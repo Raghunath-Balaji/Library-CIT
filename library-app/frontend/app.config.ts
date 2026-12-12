@@ -10,6 +10,11 @@ export function parseAppEnv(raw: string | undefined): 'development' | 'preview' 
 
 /** Build-time guard: a production build must never ship with dev quick-login on. */
 export function assertSafeBuild(env: NodeJS.ProcessEnv): void {
+  if (env.EXPO_PUBLIC_TEST_CONSOLE === 'true' && parseAppEnv(env.EXPO_PUBLIC_APP_ENV) === 'production') {
+    throw new Error(
+      'Refusing to build: the test console (EXPO_PUBLIC_TEST_CONSOLE=true) is enabled while EXPO_PUBLIC_APP_ENV is production or unset.'
+    );
+  }
   if (env.EXPO_PUBLIC_ALLOW_DEV_QUICK_LOGIN !== 'true') return;
   const appEnv = parseAppEnv(env.EXPO_PUBLIC_APP_ENV);
   if (appEnv === 'production') {
