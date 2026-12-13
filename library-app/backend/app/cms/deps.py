@@ -19,7 +19,12 @@ def get_store(settings: Settings = Depends(get_settings)) -> CmsStore:
     return FirestoreStore(settings.gcp_project or os.environ.get("GCLOUD_PROJECT", "demo-library"), emulator)
 
 
-def get_pack_storage(settings: Settings = Depends(get_settings)) -> PackStorage:
+def get_pack_storage(settings: Settings = Depends(get_settings), store: CmsStore = Depends(get_store)) -> PackStorage:
+    if settings.edition != "full":
+        # Free edition: pack bytes live in Firestore documents; no Cloud Storage, no bucket.
+        from app.packs.firestore_storage import FirestorePackStorage
+
+        return FirestorePackStorage(store)
     if not settings.packs_bucket:
         raise HTTPException(status_code=503, detail="storage_not_configured")
     from google.cloud import storage as gcs
@@ -50,7 +55,7 @@ def get_optional_cms_service(settings: Settings = Depends(get_settings), store: 
     from app.cms.service import CmsService
 
     try:
-        publisher = Publisher(store, get_pack_storage(settings))
+        publisher = Publisher(store, get_pack_storage(settings, store))
     except HTTPException:
         return None
     return CmsService(store, publisher)
