@@ -6,7 +6,7 @@ from app.packs import content as C
 from app.packs.catalog import build_catalog_pack
 from app.packs.hub import hub_rows
 
-KNOWN = ("catalog", "content", "chapters", "topics", "hub", "reels", "roadmaps")
+KNOWN = ("catalog", "content", "chapters", "topics", "hub", "reels", "roadmaps", "assistant")
 
 
 class UnknownPack(Exception):
@@ -32,6 +32,10 @@ def build_named_pack(name: str, store: CmsStore) -> dict:
         return C.build_pack("reels", C.reels_rows(store.list("reels")))
     if name == "roadmaps":
         return C.build_pack("roadmaps", C.roadmaps_rows(store.list("roadmaps")))
+    if name == "assistant":  # free edition: the intent classifier's weights, trained from the other packs' documents
+        from app.assistant.packbuild import build_assistant_pack, source_packs
+
+        return build_assistant_pack(source_packs(store))
     if name.startswith("weekly-") and len(name) > 7:
         return C.build_pack("weekly", C.weekly_rows(store.get("weeklyIssues", name[7:])))
     raise UnknownPack(name)

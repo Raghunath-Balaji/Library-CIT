@@ -65,6 +65,7 @@ def test_publish_pending_with_suggestions_computes_after_publishing_and_is_idemp
     assert {s["id"]: s["coverage"] for s in store.get("roadmaps", "devops")["stages"]}["s2"] == "none"
     second = publish_pending_with_suggestions(pub, store, build, 2026)
     assert second["roadmaps"] == {"changed": 0} and second["published"] == []
+    assert first["assistant"] == {"changed": True} and second["assistant"] == {"changed": False}
 
 
 def test_publish_pending_with_suggestions_never_raises_from_the_recompute(monkeypatch):
@@ -75,7 +76,8 @@ def test_publish_pending_with_suggestions_never_raises_from_the_recompute(monkey
         raise RuntimeError("x")
 
     monkeypatch.setattr(svc, "recompute", boom)
-    assert publish_pending_with_suggestions(pub, store, lambda n: {"schema": 1, "kind": n, "rows": []}, 2026)["roadmaps"] == {"error": "RuntimeError"}
+    out = publish_pending_with_suggestions(pub, store, lambda n: {"schema": 1, "kind": n, "rows": []}, 2026)
+    assert out["roadmaps"] == {"error": "RuntimeError"} and out["assistant"] == {"changed": True}
 
 
 def test_recompute_is_idempotent_and_keeps_other_fields():

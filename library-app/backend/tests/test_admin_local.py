@@ -89,11 +89,11 @@ def test_publish_pending_puts_packs_in_firestore_and_a_second_run_is_a_no_op():
     AL.run_command("run-due", store, NOW)
     first = AL.run_command("publish-pending", store, NOW)
     assert first["published"] == [] or all(r["changed"] for r in first["published"])
-    assert first["roadmaps"] == {"skipped": "catalog_pack_missing"}  # no catalog pack in this store: nothing to suggest from
+    assert first["roadmaps"] == {"skipped": "catalog_pack_missing"} and first["assistant"] == {"changed": True}  # no catalog pack in this store: nothing to suggest from
     hub = store.get("meta", "manifest")["packs"]["hub"]
     assert hub["url"] == f"fs://packs/hub@v{hub['v']}" and store.get("packs", f"hub@v{hub['v']}")["nChunks"] == 0
     second = AL.run_command("publish-pending", store, NOW)
-    assert second == {"published": [], "roadmaps": {"skipped": "catalog_pack_missing"}}
+    assert second == {"published": [], "roadmaps": {"skipped": "catalog_pack_missing"}, "assistant": {"changed": False}}
     assert store.get("meta", "manifest")["packs"]["hub"]["v"] == hub["v"]
 
 

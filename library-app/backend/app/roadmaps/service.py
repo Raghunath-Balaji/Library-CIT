@@ -86,7 +86,12 @@ def publish_pending_with_suggestions(publisher, store, build, now_year: int, act
         step = {k: out[k] for k in ("skipped", "changed") if k in out}
     except Exception as exc:  # noqa: BLE001
         step = {"error": type(exc).__name__}
-    return {"published": published, "roadmaps": step}
+    try:  # the on-device assistant's weights follow the library's content (unchanged inputs publish nothing)
+        res = publisher.publish_pack("assistant", build("assistant"))
+        assistant = {"changed": bool(res["changed"] if isinstance(res, dict) else res.changed)}
+    except Exception as exc:  # noqa: BLE001
+        assistant = {"error": type(exc).__name__}
+    return {"published": published, "roadmaps": step, "assistant": assistant}
 
 
 # ---- corpus cache: the index is rebuilt only when a contributing pack version changes ----
