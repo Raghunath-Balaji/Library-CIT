@@ -234,11 +234,14 @@ class CmsService:
         doc = {
             "quietHours": {"start": v["quietStart"], "end": v["quietEnd"]},
             "reelSessionSize": v["reelSessionSize"], "reelSessionsPerDay": v["reelSessionsPerDay"],
-            "assistantDailyLimit": v["assistantDailyLimit"], "opusPerUserPerDay": v["opusPerUserPerDay"],
-            "assistantMonthlyBudgetUsd": v["assistantMonthlyBudgetUsd"],
-            "models": {"cheap": v["modelCheap"], "deep": v["modelDeep"]},
-            "xpWeeklyCap": v["xpWeeklyCap"], "ambientDefault": v["ambientDefault"],
+            "assistantDailyLimit": v["assistantDailyLimit"], "xpWeeklyCap": v["xpWeeklyCap"], "ambientDefault": v["ambientDefault"],
         }
+        # The paid-assistant fields exist only in the full edition spec; merge=True keeps whatever an earlier save stored.
+        for k in ("opusPerUserPerDay", "assistantMonthlyBudgetUsd"):
+            if k in v:
+                doc[k] = v[k]
+        if "modelCheap" in v and "modelDeep" in v:
+            doc["models"] = {"cheap": v["modelCheap"], "deep": v["modelDeep"]}
         self.store.set("config", "app", doc, merge=True)
         config_v = bump_config_version(self.publisher)
         audit(self.store, {"actorUid": actor, "action": "settings.save", "target": "config/app", "summary": f"configV={config_v}"})

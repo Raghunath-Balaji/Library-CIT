@@ -1,8 +1,12 @@
 import { ContentSpec, FieldSpec } from '../types';
+import { isFull } from '../../config/edition';
 
 const num = (key: string, label: string, min: number, max: number): FieldSpec => ({ key, label, kind: 'number', required: true, min, max });
 
-export const settingsSpec: ContentSpec = {
+/** Paid-assistant fields: models, per-user deep answers, monthly budget. Only the full edition has them (mirrored in backend/app/cms/specs.py). */
+export const PARKED_SETTINGS = ['opusPerUserPerDay', 'assistantMonthlyBudgetUsd', 'modelCheap', 'modelDeep'];
+
+const base: ContentSpec = {
   type: 'settings', label: 'Settings', collection: 'config', titleKey: 'quietStart', naturalKey: 'app',
   fields: [
     { key: 'quietStart', label: 'Quiet hours start (HH:MM)', kind: 'text', required: true, pattern: 'hhmm' },
@@ -18,3 +22,4 @@ export const settingsSpec: ContentSpec = {
     { key: 'ambientDefault', label: 'Default ambient sound', kind: 'select', required: true, options: ['soft-pad', 'rain-hush', 'warm-drone', 'night-bells'] }
   ]
 };
+export const settingsSpec: ContentSpec = isFull() ? base : { ...base, fields: base.fields.filter((f) => !PARKED_SETTINGS.includes(f.key)) };

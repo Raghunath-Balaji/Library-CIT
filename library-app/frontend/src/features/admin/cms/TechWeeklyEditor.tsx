@@ -11,6 +11,8 @@ import { CmsDoc, cmsRepository } from '../../../services/cms/cmsRepository';
 import { techWeeklyApi } from '../../../services/cms/techWeeklyApi';
 import { errText, useCmsSession } from './session';
 import { AdminServerNote, adminServerAvailable } from './adminServer';
+import { isFull } from '../../../config/edition';
+import { weekKey } from '../../../utils/stats';
 
 const Btn: React.FC<{ id: string; label: string; onPress: () => void; tone?: 'green' | 'slate' | 'red'; disabled?: boolean }> = ({ id, label, onPress, tone = 'slate', disabled }) => (
   <Pressable testID={id} disabled={disabled} onPress={onPress} className={`px-3 py-2 rounded-full mr-2 mb-2 ${disabled ? 'opacity-40' : ''} ${tone === 'green' ? 'bg-emerald-600' : tone === 'red' ? 'bg-red-600' : 'bg-slate-200'}`}>
@@ -76,6 +78,16 @@ export const TechWeeklyEditor: React.FC = () => {
       return `${r.week}: ${r.candidates} candidates (${r.status}). Nothing is published.`;
     });
 
+  // Free edition: no job drafts candidates (parked); the editor starts an empty issue for this week and the admin pastes the items.
+  const startIssue = () =>
+    run(async () => {
+      const id = weekKey(Date.now() + 5.5 * 3_600_000);
+      const have = (await refresh()).find((d) => d.id === id);
+      if (!have) await cmsRepository.saveDraft('weeklyIssue', id, { week: id, title: `Tech Weekly ${id}`, intro: '', items: [] }, { uid: session.uid });
+      await reopen(id);
+      return have ? `${id} already exists.` : `${id}: empty draft created. Add 5 to 12 items below.`;
+    });
+
   const value = () => (doc ? issueValue(doc, items, title, intro) : {});
   const check = (publishing: boolean) => {
     const found = validate(SPECS.weeklyIssue, value(), { publishing });
@@ -115,11 +127,12 @@ export const TechWeeklyEditor: React.FC = () => {
   return (
     <ScrollView className="flex-1 bg-appBg" contentContainerStyle={{ padding: 16, paddingBottom: 100 }}>
       <Text className="text-lg font-black text-slate-900 mb-1">Tech Weekly editor</Text>
-      <Text className="text-xs text-slate-500 mb-3">The job only drafts candidates. You choose the items and publish; nothing goes out on its own.</Text>
-      {isAdmin ? <Btn id="draft-week" label="Draft this week" onPress={() => void draft()} tone="green" /> : null}
+      <Text className="text-xs text-slate-500 mb-3">{isFull() ? 'The job only drafts candidates. You choose the items and publish; nothing goes out on its own.' : 'You paste the items and publish; nothing goes out on its own.'}</Text>
+      {isAdmin && isFull() ? <Btn id="draft-week" label="Draft this week" onPress={() => void draft()} tone="green" /> : null}
+      {isAdmin && !isFull() ? <Btn id="start-issue" label="Start this week's issue" onPress={() => void startIssue()} tone="green" /> : null}
 
       <Text className="text-xs font-bold text-slate-700 mt-2 mb-1">Weeks</Text>
-      {weeks.length === 0 ? <Text className="text-xs text-slate-500">No issues yet. Tap "Draft this week".</Text> : null}
+      {weeks.length === 0 ? <Text className="text-xs text-slate-500">{isFull() ? 'No issues yet. Tap "Draft this week".' : 'No issues yet. Tap "Start this week\'s issue".'}</Text> : null}
       {weeks.map((w) => (
         <Pressable key={w.id} testID={`week-${w.id}`} onPress={() => open(w)} className={`bg-white rounded-xl p-3 mb-2 ${doc?.id === w.id ? 'border border-sky-600' : ''}`}>
           <Text className="text-sm font-bold text-slate-900">{w.id}</Text>
@@ -148,7 +161,7 @@ export const TechWeeklyEditor: React.FC = () => {
           ))}
 
           <Text className="text-xs font-bold text-slate-700 mt-2 mb-1">Candidates</Text>
-          {candidates.length === 0 ? <Text className="text-xs text-slate-500 mb-2">None. Tap "Draft this week" to fetch some.</Text> : null}
+          {candidates.length === 0 ? <Text className="text-xs text-slate-500 mb-2">{isFull() ? 'None. Tap "Draft this week" to fetch some.' : 'None. Add items by hand below.'}</Text> : null}
           {candidates.map((c, i) => (
             <View key={c.url} testID={`candidate-${i}`} className="bg-white rounded-xl p-3 mb-2">
               <Text className="text-sm font-bold text-slate-900">{c.title}</Text>

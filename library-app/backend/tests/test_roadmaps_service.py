@@ -12,7 +12,7 @@ from app.cms.store import MemoryStore
 from app.ops.deps import get_notifier, get_now
 from app.packs.publisher import MemoryPackStorage, Publisher
 from app.roadmaps.ratelimit import RateLimited, hit
-from app.roadmaps.service import load_corpus, recompute, recompute_step
+from app.roadmaps.service import load_corpus, publish_pending_with_suggestions, recompute, recompute_step
 from main import create_app
 from tests.conftest import SA, make_settings
 from tests.test_roadmaps_suggest import TOPICS, pack
@@ -53,6 +53,29 @@ def test_recompute_writes_stage_fields_and_republishes_the_pack():
     from app.packs.publisher import Publisher  # the pack students read now carries coverage
     rows = json.loads(__import__("gzip").decompress(pub.storage.read("roadmaps", pub.manifest()["packs"]["roadmaps"]["v"])))["rows"]
     assert [r["slug"] for r in rows] == ["devops"] and rows[0]["stages"][1]["coverage"] == "none"
+
+
+def test_publish_pending_with_suggestions_computes_after_publishing_and_is_idempotent():
+    store, pub = setup()
+    from app.packs.rebuild import build_named_pack
+
+    build = lambda n: build_named_pack(n, store)  # noqa: E731
+    first = publish_pending_with_suggestions(pub, store, build, 2026)
+    assert first["roadmaps"] == {"changed": 2}
+    assert {s["id"]: s["coverage"] for s in store.get("roadmaps", "devops")["stages"]}["s2"] == "none"
+    second = publish_pending_with_suggestions(pub, store, build, 2026)
+    assert second["roadmaps"] == {"changed": 0} and second["published"] == []
+
+
+def test_publish_pending_with_suggestions_never_raises_from_the_recompute(monkeypatch):
+    store, pub = setup()
+    import app.roadmaps.service as svc
+
+    def boom(*a, **k):
+        raise RuntimeError("x")
+
+    monkeypatch.setattr(svc, "recompute", boom)
+    assert publish_pending_with_suggestions(pub, store, lambda n: {"schema": 1, "kind": n, "rows": []}, 2026)["roadmaps"] == {"error": "RuntimeError"}
 
 
 def test_recompute_is_idempotent_and_keeps_other_fields():

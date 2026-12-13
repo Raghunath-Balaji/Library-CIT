@@ -37,3 +37,24 @@ describe('Settings', () => {
     await waitFor(() => expect(ui.getByTestId('settings-message')).toBeTruthy());
   });
 });
+
+describeEdition('free', 'Settings without a paid assistant', () => {
+  it('does not show the model, deep-answer or budget fields and saves without them', async () => {
+    mockApi.saveSettings.mockResolvedValue({ configV: 5 });
+    mockRepo.loadConfig.mockResolvedValue({ reelSessionSize: 10, quietStart: '22:00', quietEnd: '07:00', models: { cheap: 'claude-haiku-5-5', deep: 'claude-opus-5-5' } });
+    const ui = await renderAt({ name: 'settings' }, ADMIN);
+    await ui.findByText('Settings');
+    expect(ui.queryByText(/Cheap model/)).toBeNull();
+    expect(ui.queryByText(/Deep model/)).toBeNull();
+    expect(ui.queryByText(/Assistant monthly budget/)).toBeNull();
+    expect(ui.getByText(/Reels per session/)).toBeTruthy();
+  });
+});
+
+describeEdition('full', 'Settings with the assistant models', () => {
+  it('shows the model fields', async () => {
+    const ui = await renderAt({ name: 'settings' }, ADMIN);
+    await ui.findByText('Settings');
+    expect(await ui.findByText(/Cheap model/)).toBeTruthy();
+  });
+});

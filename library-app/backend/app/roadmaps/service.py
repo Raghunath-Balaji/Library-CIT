@@ -77,6 +77,18 @@ def recompute_step(cms, now_year: int) -> dict:
     return {k: out[k] for k in ("skipped", "changed") if k in out}
 
 
+def publish_pending_with_suggestions(publisher, store, build, now_year: int, actor: str = "admin-local") -> dict:
+    """Free edition (no nightly job): publish what is pending, then recompute stage suggestions from the packs just published.
+    A change republishes the roadmaps pack. Never raises from the recompute (the publish result is returned regardless)."""
+    published = publisher.publish_pending(build)
+    try:
+        out = recompute(store, publisher, now_year, actor=actor)
+        step = {k: out[k] for k in ("skipped", "changed") if k in out}
+    except Exception as exc:  # noqa: BLE001
+        step = {"error": type(exc).__name__}
+    return {"published": published, "roadmaps": step}
+
+
 # ---- corpus cache: the index is rebuilt only when a contributing pack version changes ----
 _CACHE: dict[str, Any] = {"key": None, "corpus": None}
 

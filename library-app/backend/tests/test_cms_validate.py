@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from app.cms.specs import SPECS
+from app.cms.specs import PARKED_SETTINGS, SPECS
+from app.edition import is_full
 from app.cms.types import Ctx
 from app.cms.validate import is_https, parse_iso, validate
 
@@ -22,6 +23,8 @@ def test_fixture_count_guard():
 def test_fixture(path):
     fx = json.loads(path.read_text())
     expected = sorted((e["field"], e["code"]) for e in fx["expect"])
+    if fx["type"] == "settings" and not is_full():  # the paid-assistant fields are not in the free spec
+        expected = [e for e in expected if e[0] not in PARKED_SETTINGS]
     if path.parent.name == "cms-valid":
         assert expected == []
     assert validate(SPECS[fx["type"]], fx["value"], Ctx.from_json(fx["ctx"])) == expected

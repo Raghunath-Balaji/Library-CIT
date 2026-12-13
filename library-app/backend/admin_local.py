@@ -82,7 +82,10 @@ def run_command(cmd: str, store, now: datetime | None = None) -> dict:
     if cmd == "publish-pending":
         from app.packs.rebuild import build_named_pack
 
-        return {"published": publisher.publish_pending(lambda n: build_named_pack(n, store))}
+        from app.roadmaps.service import publish_pending_with_suggestions
+
+        # No nightly job here: roadmap suggestions are recomputed from the packs just published (and the roadmaps pack republished).
+        return publish_pending_with_suggestions(publisher, store, lambda n: build_named_pack(n, store), now.year)
     if cmd == "recompute-roadmaps":
         from app.roadmaps.service import recompute
 
