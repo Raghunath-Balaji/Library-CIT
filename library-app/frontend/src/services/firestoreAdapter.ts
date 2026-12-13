@@ -44,6 +44,7 @@ import { copyIdFromAccNo, parseCopyId } from '../utils/bookId';
 import { AuthService } from './authService';
 import { isFree } from '../config/edition';
 import { dueAtTimestamp } from '../utils/loanTime';
+import { formatDue } from '../utils/renewal';
 import { invalidateAvailability } from './availabilityRepository';
 
 import mockLayout from '../../assets/data/layout.json';
@@ -716,7 +717,11 @@ export class FirestoreLendingRepository implements ILendingRepository {
     const snap = await getDocs(
       query(collection(db, LOANS_COL), where('studentUid', '==', uid), where('status', '==', 'active'))
     );
-    return snap.docs.map((d) => d.data() as StudentLoan);
+    // Free edition renews on the device and updates dueAt only, so the display string follows it.
+    return snap.docs.map((d) => {
+      const loan = d.data() as StudentLoan;
+      return isFree() && loan.dueAt ? { ...loan, dueDate: formatDue(loan.dueAt) } : loan;
+    });
   }
 
   async getUserPendingReturns(_studentId?: string): Promise<StudentLoan[]> {

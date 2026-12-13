@@ -114,6 +114,8 @@ function encode(v: any): any {
   if (typeof v === 'string') return { stringValue: v };
   if (typeof v === 'boolean') return { booleanValue: v };
   if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (v instanceof Date) return { timestampValue: v.toISOString() };
+  if (typeof v.toDate === 'function' && typeof v.seconds === 'number') return { timestampValue: v.toDate().toISOString() };
   if (Array.isArray(v)) return { arrayValue: { values: v.map(encode) } };
   return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, encode(x)])) } };
 }
@@ -123,6 +125,7 @@ function decode(v: any): any {
   if ('booleanValue' in v) return v.booleanValue;
   if ('integerValue' in v) return Number(v.integerValue);
   if ('doubleValue' in v) return v.doubleValue;
+  if ('timestampValue' in v) return new Date(v.timestampValue);
   if ('arrayValue' in v) return (v.arrayValue.values || []).map(decode);
   if ('mapValue' in v) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, decode(x)]));
   return undefined;

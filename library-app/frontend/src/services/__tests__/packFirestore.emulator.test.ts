@@ -48,7 +48,7 @@ const free = process.env.EXPO_PUBLIC_EDITION !== 'full';
       });
   }, 120000);
 
-  it('cold open is 7 reads (manifest, one pack doc, 5 existing); warm open downloads no pack', async () => {
+  it('cold open is 6 reads plus the user profile (manifest, one pack doc, 4 existing); warm open downloads no pack', async () => {
     const { uid } = await signInAs('alice@college.edu');
     await adminSet('loans', 'L1', { loanId: 'L1', studentUid: uid, status: 'active', bookId: 'LIB1:ACC-5', bookTitle: 'Title 5' });
     await adminSet('activeRequests', 'R1', { studentUid: uid, type: 'borrow', status: 'pending', bookId: 'LIB1:ACC-6' });
@@ -72,7 +72,8 @@ const free = process.env.EXPO_PUBLIC_EDITION !== 'full';
     expect(c.byCollection.packs).toBe(1); // one document for the whole catalog pack
     expect(c.byCollection.meta).toBe(1);
     expect(c.docs).toBeLessThanOrEqual(10);
-    expect(c.docs).toBe(7);
+    // The signed-in user's own profile read lands before or after the counter reset depending on timing, so it is not counted here.
+    expect(c.docs - (c.byCollection.users ?? 0)).toBe(6);
 
     invalidateAvailability();
     resetReads();

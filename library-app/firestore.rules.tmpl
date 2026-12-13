@@ -81,6 +81,28 @@ service cloud.firestore {
         && (request.resource.data.type == 'return' || notReference(request.resource.data.bookId)));
       allow update, delete: if isAdmin();
     }
+    // @free begin
+    // Free edition renewal (no backend): config/rules is read with the same bounds as the app; defaults 1 renewal / 14 days.
+    function ruleNum(k, d, lo, hi) {
+      return exists(/databases/$(database)/documents/config/rules)
+        && get(/databases/$(database)/documents/config/rules).data.get(k, d) is number
+        && get(/databases/$(database)/documents/config/rules).data.get(k, d) >= lo
+        && get(/databases/$(database)/documents/config/rules).data.get(k, d) <= hi
+        ? get(/databases/$(database)/documents/config/rules).data.get(k, d) : d;
+    }
+    function freeRenewOk() {
+      return onlyKeys(['dueAt', 'dueAtTs', 'renewals', 'updatedAt'])
+        && resource.data.status == 'active'
+        && resource.data.get('dueAtTs', null) is timestamp
+        && request.time < resource.data.dueAtTs
+        && request.resource.data.dueAt is string
+        && request.resource.data.renewals == resource.data.get('renewals', 0) + 1
+        && request.resource.data.renewals <= ruleNum('maxRenewals', 1, 0, 3)
+        && request.resource.data.dueAtTs == resource.data.dueAtTs + duration.value(ruleNum('renewalDays', 14, 1, 30), 'd')
+        && !exists(/databases/$(database)/documents/borrowLocks/$(resource.data.bookId))
+        && request.resource.data.updatedAt == request.time;
+    }
+    // @free end
     match /loans/{l} {
       allow read: if isAdmin() || (authed() && resource.data.studentUid == me());
       allow create, delete: if isAdmin();
@@ -90,7 +112,8 @@ service cloud.firestore {
         || (authed() && resource.data.studentUid == me() && onlyKeys(['status', 'updatedAt'])
             && resource.data.status == 'active'
             && request.resource.data.status == 'return_pending'
-            && request.resource.data.updatedAt == request.time);
+            && request.resource.data.updatedAt == request.time)
+        || (authed() && resource.data.studentUid == me() && freeRenewOk());
       // @free end
       // @full begin
       allow update: if isAdmin()

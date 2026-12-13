@@ -1,5 +1,5 @@
 import { RulesTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { Timestamp, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
 import fs from 'fs';
 import path from 'path';
 import { EDITION, UID, Who, db, itFree, itFull, makeEnv, seed } from './helpers';
@@ -306,6 +306,48 @@ describe('loans', () => {
     await assertFails(upd('alice', 'loans/L1', { status: 'return_pending', updatedAt: serverTimestamp(), renewals: 5 }));
     await assertFails(upd('bob', 'loans/L1', { status: 'return_pending', updatedAt: serverTimestamp() }));
     await assertSucceeds(upd('alice', 'loans/L1', { status: 'return_pending', updatedAt: serverTimestamp() }));
+  });
+  describe('free edition renewal', () => {
+    const FUT = Timestamp.fromMillis(Date.now() + 5 * 86_400_000);
+    const day = (ts: Timestamp, n: number) => Timestamp.fromMillis(ts.toMillis() + n * 86_400_000);
+    const rl = (over: object = {}) => loan(UID.alice, { dueAt: '2099-01-01', dueAtTs: FUT, renewals: 0, ...over });
+    const ok = (over: object = {}) => ({ dueAt: '2099-01-15', dueAtTs: day(FUT, 14), renewals: 1, updatedAt: serverTimestamp(), ...over });
+    itFree('allows one in-time renewal of exactly renewalDays', async () => {
+      await put('loans/L1', rl());
+      await assertSucceeds(upd('alice', 'loans/L1', ok()));
+    });
+    itFree('honours config/rules renewalDays and maxRenewals', async () => {
+      await put('config/rules', { renewalDays: 7, maxRenewals: 2 });
+      await put('loans/L1', rl());
+      await assertFails(upd('alice', 'loans/L1', ok())); // 14 days but rule says 7
+      await assertSucceeds(upd('alice', 'loans/L1', ok({ dueAtTs: day(FUT, 7) })));
+      await assertSucceeds(upd('alice', 'loans/L1', ok({ dueAtTs: day(FUT, 14), renewals: 2 })));
+    });
+    itFree('denies overdue, second renewal, wrong days, lock present, other student, stale updatedAt', async () => {
+      await put('loans/OV', rl({ dueAtTs: Timestamp.fromMillis(Date.now() - 1000) }));
+      await assertFails(upd('alice', 'loans/OV', ok({ dueAtTs: day(Timestamp.fromMillis(Date.now() - 1000), 14) })));
+      await put('loans/L2', rl({ renewals: 1 }));
+      await assertFails(upd('alice', 'loans/L2', ok({ renewals: 2 })));
+      await put('loans/L3', rl());
+      await assertFails(upd('alice', 'loans/L3', ok({ dueAtTs: day(FUT, 30) })));
+      await assertFails(upd('alice', 'loans/L3', ok({ renewals: 5 })));
+      await assertFails(upd('alice', 'loans/L3', ok({ updatedAt: new Date('2020-01-01') })));
+      await assertFails(upd('alice', 'loans/L3', { ...ok(), status: 'returned' }));
+      await put('loans/L4', rl({ bookId: 'LOCKED' }));
+      await put('borrowLocks/LOCKED', { studentUid: UID.bob });
+      await assertFails(upd('alice', 'loans/L4', ok()));
+      await put('loans/L5', rl());
+      await assertFails(upd('bob', 'loans/L5', ok()));
+    });
+    itFree('ignores out-of-bounds config values and falls back to defaults', async () => {
+      await put('config/rules', { renewalDays: 999, maxRenewals: 99 });
+      await put('loans/L1', rl());
+      await assertSucceeds(upd('alice', 'loans/L1', ok()));
+    });
+    itFull('students cannot renew directly', async () => {
+      await put('loans/L1', rl());
+      await assertFails(upd('alice', 'loans/L1', ok()));
+    });
   });
   it('student cannot mark returned, edit dates, or touch another loan', async () => {
     await put('loans/L1', loan(UID.alice));
