@@ -73,7 +73,87 @@ def export_renewal(out: pathlib.Path) -> None:
     (out / "renewal.json").write_text(json.dumps({"cases": cases}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
-SECTIONS = {"pack": export_pack, "renewal": export_renewal}
+def export_notices(out: pathlib.Path) -> None:
+    """due_reminders / overdue_alerts plus the notice texts run_morning sends, over loans x days x rules."""
+    import random
+    from datetime import date, timedelta
+
+    from app.ops.core import OpsRules, due_reminders, format_due, loan_due, overdue_alerts
+
+    rng = random.Random(11)
+    rules_docs = [None, {"reminderLeadDays": 3}, {"reminderLeadDays": 0, "overdueRepeatDays": 1}, {"overdueMaxNotices": 2, "overdueRepeatDays": 5}]
+    base = date(2026, 12, 12)
+    loans = []
+    for i in range(48):
+        due = base + timedelta(days=rng.randint(-12, 8))
+        loan = {"loanId": f"L{i}", "status": rng.choice(["active"] * 4 + ["returned", "return_pending"]), "bookTitle": f"Book {i}"}
+        kind = rng.choice(["dueAt", "dueAt", "dueDate", "none"])
+        if kind == "dueAt":
+            loan["dueAt"] = due.isoformat()
+        elif kind == "dueDate":
+            loan["dueDate"] = format_due(due)
+        if rng.random() < 0.2:
+            loan["reminderSentAt"] = "2026-12-10T05:00:00+00:00"
+        if rng.random() < 0.4:
+            loan["overdueNotifyCount"] = rng.randint(0, 3)
+            loan["overdueNotifiedAt"] = (base - timedelta(days=rng.randint(0, 6))).isoformat() + "T05:00:00+00:00"
+        loans.append(loan)
+    cases = []
+    for rd in rules_docs:
+        rules = OpsRules.from_doc(rd) if hasattr(OpsRules, "from_doc") else OpsRules(**(rd or {}))
+        for off in range(-1, 4):
+            today = base + timedelta(days=off)
+            due = [{"loanId": l["loanId"], "title": "Book due soon",
+                    "body": f'"{l.get("bookTitle", "Your book")}" is due {format_due(loan_due(l))}.'} for l in due_reminders(loans, today, rules)]
+            over = [{"loanId": l["loanId"], "email": email, "title": "Book overdue",
+                     "body": f'"{l.get("bookTitle", "Your book")}" is {(today - loan_due(l)).days} day(s) overdue. Please return it.'}
+                    for l, email in overdue_alerts(loans, today, rules)]
+            cases.append({"rules": rd, "today": today.isoformat(), "due": due, "overdue": over})
+    (out / "notices.json").write_text(json.dumps({"loans": loans, "cases": cases}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def export_stats(out: pathlib.Path) -> None:
+    """compute_stats over seeded random loan histories plus ISO-week edge cases (year end, XP cap, ties)."""
+    import random
+    from datetime import date, timedelta
+
+    from app.ops.stats import compute_stats
+
+    rng = random.Random(23)
+    cats = ["Computer Science", "Physics", "History", "Poetry", "Law", "Maths", "Art"]
+    sets = []
+
+    def loan(i, out_d, back_d, cat=None, status="returned"):
+        l = {"loanId": f"L{i}", "status": status, "issueDate": out_d.isoformat()}
+        if back_d:
+            l["returnedDate"] = back_d.isoformat()
+        if cat:
+            l["category"] = cat
+        return l
+
+    for n in range(60):
+        start = date(2026, 1, 1) + timedelta(days=rng.randint(0, 300))
+        ls = []
+        for i in range(rng.randint(0, 25)):
+            o = start + timedelta(days=rng.randint(0, 60))
+            if rng.random() < 0.25:
+                ls.append(loan(i, o, None, rng.choice(cats), "active"))
+            else:
+                ls.append(loan(i, o, o + timedelta(days=rng.randint(0, 20)), rng.choice(cats + [None])))
+        sets.append(ls)
+    # 20 returns in one ISO week hits the weekly XP cap; year-end weeks 2026-W53 / 2027-W01
+    sets.append([loan(i, date(2026, 12, 20), date(2026, 12, 29), cats[i % 7]) for i in range(20)])
+    sets.append([loan(i, date(2026, 12, 20) + timedelta(days=i), date(2026, 12, 30) + timedelta(days=i), cats[i % 7]) for i in range(6)])
+    sets.append([{"loanId": "X", "status": "returned", "issueDate": "bad", "returnedDate": "2026-01-02T10:00:00Z"}, {"status": "active", "issueDate": "2026-12-12"}])
+    sets.append([])
+    cases = []
+    for idx, ls in enumerate(sets):
+        for today in (date(2026, 12, 12), date(2026, 12, 28), date(2027, 1, 4), date(2026, 3, 2)):
+            cases.append({"set": idx, "today": today.isoformat(), "expect": compute_stats(ls, today)})
+    (out / "stats.json").write_text(json.dumps({"sets": sets, "cases": cases}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+SECTIONS = {"pack": export_pack, "renewal": export_renewal, "notices": export_notices, "stats": export_stats}
 
 
 def main(argv=None) -> int:

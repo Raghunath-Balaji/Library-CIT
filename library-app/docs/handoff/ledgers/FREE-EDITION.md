@@ -19,3 +19,6 @@ Ruling: loans without dueAtTs -> ask_desk (rules cannot bound them) - cost: pre-
 Ruling: on permission-denied (emulator rejects stale-read writes via rules instead of aborting) renew retries once, then ask_desk - cost: a rare confusing message.
 Ruling: packFirestore cold-open test excludes the user profile read (timing flake observed once) - expects 6 reads + users.
 Ruling: emulatorAuth adminSet/adminGet now encode/decode timestamps (test support only).
+F12: complete - utils/notices.ts + utils/stats.ts ports (parity: notices 20 cases, stats 256 cases from ops/core.py and ops/stats.py via export_parity_fixtures), notificationRepository/statsRepository compute on device in free (read state in AsyncStorage; no writes), Dashboard hides leaderboard + notification prefs in free, tests wrapped per edition. Gates: jest free 1192 / full 1205 (9 snapshots unchanged), tsc clean, test:emulator 88 (+1 skipped), test:emulator:full 82 (+7 skipped).
+Ruling: notices ignore server flags (reminderSentAt/overdueNotified*) and persist while the condition holds; id embeds due day so renewal raises a new notice - cost: no repeat-cap behaviour on device.
+Ruling: leaderboard returns [] in free; notification prefs UI hidden (no push/email in free).

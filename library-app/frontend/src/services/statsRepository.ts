@@ -1,5 +1,9 @@
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
+import { isFree } from '../config/edition';
+import { syncMyLoans } from './myLoans';
+import { computeStats } from '../utils/stats';
+import { istToday } from '../utils/renewal';
 
 export interface UserStats {
   xp: number;
@@ -25,11 +29,17 @@ export const monthPeriod = (d: Date = new Date()) => `month-${d.toISOString().sl
 export const xpForNextLevel = (level: number) => Math.ceil(100 * Math.pow(level, 1.5));
 
 export async function getMyStats(): Promise<UserStats | null> {
+  if (isFree()) {
+    // Free edition: no server job writes userStats; they are computed here from the student's own loans (utils/stats.ts).
+    const { loans } = await syncMyLoans(requireUid());
+    return loans.length === 0 ? null : computeStats(loans, istToday(Date.now()));
+  }
   const snap = await getDoc(doc(db, 'userStats', requireUid()));
   return snap.exists() ? (snap.data() as UserStats) : null;
 }
 
 export async function getLeaderboard(period = monthPeriod()): Promise<LeaderboardEntry[]> {
+  if (isFree()) return []; // parked: the leaderboard needs a server job (see FUTURE.md)
   const snap = await getDoc(doc(db, 'leaderboards', period));
   return snap.exists() ? ((snap.data() as { entries?: LeaderboardEntry[] }).entries ?? []) : [];
 }
