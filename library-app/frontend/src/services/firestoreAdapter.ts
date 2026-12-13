@@ -18,6 +18,7 @@ import {
   runTransaction,
   writeBatch,
   deleteField,
+  serverTimestamp,
   Transaction,
   DocumentSnapshot
 } from 'firebase/firestore';
@@ -41,6 +42,8 @@ import {
 } from '../types';
 import { copyIdFromAccNo, parseCopyId } from '../utils/bookId';
 import { AuthService } from './authService';
+import { isFree } from '../config/edition';
+import { dueAtTimestamp } from '../utils/loanTime';
 import { invalidateAvailability } from './availabilityRepository';
 
 import mockLayout from '../../assets/data/layout.json';
@@ -529,7 +532,8 @@ export class FirestoreLendingRepository implements ILendingRepository {
         renewals: 0
       };
 
-      tx.set(doc(db, LOANS_COL, loanId), newLoan);
+      // dueAtTs (the due day as a timestamp) lets the free-edition renew rule do date maths; updatedAt feeds the incremental myLoans sync.
+      tx.set(doc(db, LOANS_COL, loanId), { ...newLoan, dueAtTs: dueAtTimestamp(newLoan.dueAt!), updatedAt: serverTimestamp() });
       tx.delete(doc(db, LOCKS_COL, req.bookId));
       if (avail && availSnap) {
         writeAvailability(tx, avail, availSnap, -1, dueDate.toISOString().split('T')[0]);
@@ -578,7 +582,8 @@ export class FirestoreLendingRepository implements ILendingRepository {
 
       const bookRef = doc(db, BOOKS_COL, loan.bookId);
       tx.update(bookRef, { status: 'return_pending' });
-      tx.update(loanRef, { status: 'return_pending' });
+      // Free rules allow exactly status + updatedAt here; the full edition's rule stays status-only.
+      tx.update(loanRef, { status: 'return_pending', ...(isFree() ? { updatedAt: serverTimestamp() } : {}) });
 
       const returnReq: ActiveRequest = {
         id: reqId,
@@ -663,7 +668,8 @@ export class FirestoreLendingRepository implements ILendingRepository {
         tx.update(loanRef, {
           status: 'returned',
           returnedDate: today,
-          returnApprovedBy: approver
+          returnApprovedBy: approver,
+          updatedAt: serverTimestamp()
         });
       }
 
@@ -693,7 +699,7 @@ export class FirestoreLendingRepository implements ILendingRepository {
 
       if (loanRef && loanSnap?.exists()) {
         const loan = loanSnap.data() as StudentLoan;
-        tx.update(loanRef, { status: 'active' });
+        tx.update(loanRef, { status: 'active', updatedAt: serverTimestamp() });
         tx.update(doc(db, BOOKS_COL, loan.bookId), { status: 'borrowed' });
       }
 

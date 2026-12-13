@@ -84,10 +84,20 @@ service cloud.firestore {
     match /loans/{l} {
       allow read: if isAdmin() || (authed() && resource.data.studentUid == me());
       allow create, delete: if isAdmin();
+      // @free begin
+      // Free edition: the borrower's return request also stamps updatedAt (server time) so the app can sync loans incrementally.
+      allow update: if isAdmin()
+        || (authed() && resource.data.studentUid == me() && onlyKeys(['status', 'updatedAt'])
+            && resource.data.status == 'active'
+            && request.resource.data.status == 'return_pending'
+            && request.resource.data.updatedAt == request.time);
+      // @free end
+      // @full begin
       allow update: if isAdmin()
         || (authed() && resource.data.studentUid == me() && onlyKeys(['status'])
             && resource.data.status == 'active'
             && request.resource.data.status == 'return_pending');
+      // @full end
     }
     // Written by the server (reminders, renewals); the student reads their own and marks them read.
     match /notifications/{n} {

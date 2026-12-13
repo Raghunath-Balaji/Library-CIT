@@ -116,6 +116,10 @@ export interface StudentLoan {
   dueAt?: string;
   /** Renewals used so far (the server allows one). */
   renewals?: number;
+  /** Due day as a Firestore timestamp (end of the due day, UTC). Free-edition renew rule; absent on older loans. */
+  dueAtTs?: unknown;
+  /** Last write time (server timestamp); drives the incremental myLoans sync. Absent on older loans. */
+  updatedAt?: unknown;
 }
 
 export interface Category {

@@ -4,7 +4,7 @@ Everything carries SAMPLE so `clear_samples` can take it away again. One copy pe
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 
 from app.ops.core import format_due
 from app.samples.content import SeedError
@@ -61,7 +61,10 @@ def _loan_doc(p: dict) -> dict:
            "bookAuthor": b.get("author", ""), "category": b.get("category", ""), "shelfId": b.get("shelfId", ""),
            "studentId": s["studentId"], "studentUid": s["uid"], "studentName": s["name"],
            "issueDate": p["issued"].isoformat(), "dueDate": format_due(p["due"]), "dueAt": p["due"].isoformat(),
-           "status": status, "lateFeePerDay": "$1.00", "renewals": p["renewals"], **SAMPLE}
+           "status": status, "lateFeePerDay": "$1.00", "renewals": p["renewals"],
+           # free edition: the due day as a timestamp (end of the day, UTC) and the last write time
+           "dueAtTs": datetime.combine(p["due"], time(23, 59, 59), tzinfo=timezone.utc),
+           "updatedAt": datetime.combine(p["issued"], time(0, 0), tzinfo=timezone.utc), **SAMPLE}
     if p["state"] == "returned":
         doc.update(returnedDate=(p["due"] + timedelta(days=-2)).isoformat(), returnApprovedBy="Sample librarian")
     return doc

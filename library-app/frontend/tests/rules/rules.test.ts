@@ -1,5 +1,5 @@
 import { RulesTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
 import fs from 'fs';
 import path from 'path';
 import { EDITION, UID, Who, db, itFree, itFull, makeEnv, seed } from './helpers';
@@ -293,9 +293,19 @@ describe('loans', () => {
     await assertSucceeds(get('alice', 'loans/L1'));
     await assertSucceeds(get('admin', 'loans/L1'));
   });
-  it('student can move own active loan to return_pending only', async () => {
+  itFull('student can move own active loan to return_pending only', async () => {
     await put('loans/L1', loan(UID.alice));
     await assertSucceeds(upd('alice', 'loans/L1', { status: 'return_pending' }));
+    await put('loans/L2', loan(UID.alice));
+    await assertFails(upd('alice', 'loans/L2', { status: 'return_pending', updatedAt: serverTimestamp() })); // full: status only
+  });
+  itFree('free edition: return request must stamp updatedAt with server time, and may change nothing else', async () => {
+    await put('loans/L1', loan(UID.alice));
+    await assertFails(upd('alice', 'loans/L1', { status: 'return_pending' })); // no updatedAt
+    await assertFails(upd('alice', 'loans/L1', { status: 'return_pending', updatedAt: new Date('2020-01-01') })); // not server time
+    await assertFails(upd('alice', 'loans/L1', { status: 'return_pending', updatedAt: serverTimestamp(), renewals: 5 }));
+    await assertFails(upd('bob', 'loans/L1', { status: 'return_pending', updatedAt: serverTimestamp() }));
+    await assertSucceeds(upd('alice', 'loans/L1', { status: 'return_pending', updatedAt: serverTimestamp() }));
   });
   it('student cannot mark returned, edit dates, or touch another loan', async () => {
     await put('loans/L1', loan(UID.alice));
