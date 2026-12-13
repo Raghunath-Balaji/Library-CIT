@@ -209,7 +209,60 @@ def export_stages(out: pathlib.Path) -> None:
     (out / "stages.json").write_text(json.dumps({"catalog": catalog, "topicRows": topic_rows, "cases": cases}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
-SECTIONS = {"pack": export_pack, "renewal": export_renewal, "notices": export_notices, "stats": export_stats, "stages": export_stages}
+def export_assistant(out: pathlib.Path) -> None:
+    """The two golden worlds (packs incl. the trained `assistant` pack) and what the Python baseline answers to the 123 golden
+    questions: slots, typo repair, BM25 top docs, quantised intent probabilities and the final response summary."""
+    import gzip
+    import time
+
+    sys.path.insert(0, str(HERE.parents[1]))
+    from app.assistant import golden
+    from app.assistant.classifier import features
+    from app.assistant.devpacks import real_packs
+    from app.assistant.index import DictPackReader, IndexHolder
+    from app.assistant.lexicon import toks
+    from app.assistant.packbuild import build_assistant_pack, predict_quantized
+    from app.assistant.service import Assistant
+    from tests.v9_golden_world import world
+
+    worlds, expected = {}, {}
+    for name, packs in (("mock", world()), ("real", real_packs())):
+        packs = {**packs, "assistant": build_assistant_pack(packs)}
+        worlds[name] = packs
+        holder = IndexHolder(DictPackReader({k: v for k, v in packs.items() if k != "assistant"}), exclude=golden.exclusion_set())
+        ix = holder.get()
+        bot = Assistant(holder)
+        row = packs["assistant"]["rows"][0]
+        rows = []
+        for k, g in enumerate(golden.load(name)):
+            bot.limiter = type(bot.limiter)(10**9, 10**9)
+            q = g["q"]
+            sl = ix.lexicon.extract(q)
+            probs = predict_quantized(row, features(sl.masked))
+            resp = bot.ask("golden", q, g.get("context"), now=1_000_000.0 + k)
+            hits = ix.retriever.search(q, 5)
+            rows.append({
+                "q": q, "context": g.get("context"), "expect": g["expect"],
+                "tokens": toks(q), "corrected": sl.corrected.split(" ") if sl.corrected else [], "masked": sl.masked,
+                "slots": {"titleIds": sl.title_ids, "titleExact": sl.title_exact, "topic": sl.topic, "roadmap": sl.roadmap, "stage": sl.stage,
+                          "club": sl.club, "week": sl.week, "chapterN": sl.chapter_n, "callno": sl.callno, "terms": sl.terms, "words": sl.words,
+                          "topicWords": sl.topic_words},
+                "bm25": [[h.doc.id, round(h.score, 6)] for h in hits],
+                "probs": [[i, round(x, 6)] for i, x in probs[:3]],
+                "float": {"intent": resp["intent"], "p": resp["confidence"], "fallback": resp["fallback"], "clarify": resp["clarify"],
+                          "decline": resp["decline"], "notHeld": resp["notHeld"], "guardDrops": resp["guardDrops"],
+                          "kinds": [p["type"] for p in resp["answer"]],
+                          "titleIds": [i["titleId"] for p in resp["answer"] if p["type"] == "titles" for i in p["items"]],
+                          "citations": [c["id"] for c in resp["citations"]], "chips": [c["action"]["type"] for c in resp["chips"]],
+                          "context": resp["context"]},
+            })
+        expected[name] = rows
+    raw = json.dumps(worlds, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode("utf-8")
+    (out / "assistant-world.json.gz").write_bytes(gzip.compress(raw, 9, mtime=0))
+    (out / "assistant-golden-expected.json").write_text(json.dumps(expected, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+SECTIONS = {"pack": export_pack, "renewal": export_renewal, "notices": export_notices, "stats": export_stats, "stages": export_stages, "assistant": export_assistant}
 
 
 def main(argv=None) -> int:
