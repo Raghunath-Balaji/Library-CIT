@@ -153,7 +153,63 @@ def export_stats(out: pathlib.Path) -> None:
     (out / "stats.json").write_text(json.dumps({"sets": sets, "cases": cases}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
-SECTIONS = {"pack": export_pack, "renewal": export_renewal, "notices": export_notices, "stats": export_stats}
+def export_stages(out: pathlib.Path) -> None:
+    """add_custom_stage's suggestion core (resolve_topics + suggest_stage + resources) over a seeded synthetic catalog, with no
+    content/chapters packs (the device corpus has only titles and topics)."""
+    import random
+
+    from app.roadmaps.suggest import Corpus, suggest_stage
+
+    rng = random.Random(5)
+    topic_rows = [
+        {"slug": "programming", "name": "Programming", "aliases": ["coding", "software development"], "parent": ""},
+        {"slug": "python", "name": "Python", "aliases": ["python3", "py"], "parent": "programming",
+         "freeResources": [{"label": "Python tutorial", "url": "https://docs.python.org/3/tutorial/"}]},
+        {"slug": "cpp", "name": "C++", "aliases": ["cplusplus"], "parent": "programming"},
+        {"slug": "machine-learning", "name": "Machine Learning", "aliases": ["ml", "deep learning"], "parent": "artificial-intelligence-ml",
+         "freeResources": [{"label": "Course", "url": "https://example.org/ml"}, {"label": "Notes", "url": "https://example.org/notes"}]},
+        {"slug": "artificial-intelligence-ml", "name": "Artificial Intelligence", "aliases": ["ai"], "parent": ""},
+        {"slug": "databases-data", "name": "Databases", "aliases": ["database", "sql", "rdbms"], "parent": ""},
+        {"slug": "kubernetes", "name": "Kubernetes", "aliases": ["k8s"], "parent": "networks-and-security"},
+        {"slug": "networks-and-security", "name": "Networks and Security", "aliases": ["networking", "network security"], "parent": ""},
+        {"slug": "poetry", "name": "Poetry", "aliases": ["verse", "poems"], "parent": "literature"},
+        {"slug": "literature", "name": "Literature", "aliases": ["fiction"], "parent": ""},
+        {"slug": "indian-history", "name": "Indian History", "aliases": ["history of india"], "parent": "history"},
+        {"slug": "history", "name": "History", "aliases": [], "parent": ""},
+        {"slug": "statistics", "name": "Statistics", "aliases": ["stats", "probability"], "parent": "mathematics"},
+        {"slug": "mathematics", "name": "Mathematics", "aliases": ["maths", "math"], "parent": ""},
+    ]
+    slugs = [r["slug"] for r in topic_rows]
+    words = {"python": ["Python", "Programming", "Scripts"], "cpp": ["C++", "Templates", "Systems"], "machine-learning": ["Machine", "Learning", "Neural", "Networks"],
+             "databases-data": ["Database", "SQL", "Design", "Systems"], "kubernetes": ["Kubernetes", "Cloud", "Native"],
+             "poetry": ["Poems", "Verse", "Collected"], "indian-history": ["India", "History", "Empire"], "statistics": ["Statistics", "Probability", "Methods"]}
+    rows, titles = [], []
+    for i in range(90):
+        slug = rng.choice(list(words))
+        t = " ".join(rng.sample(words[slug], k=min(len(words[slug]), rng.randint(2, 3)))) + f" {rng.choice(['Guide', 'Handbook', 'Essentials', 'in Practice', 'Basics', 'Advanced'])}"
+        extra = [slugs.index(rng.choice(slugs))] if rng.random() < 0.3 else []
+        rows.append([f"T{i}", t, rng.choice(["A. Rao", "B. Singh", "C. Das"]), rng.choice([None, *range(1996, 2027)]), rng.randint(1, 6), rng.randint(0, 4),
+                     [0], sorted({slugs.index(slug), *extra})])
+        titles.append(t)
+    catalog = {"cols": ["id", "title", "authors", "year", "copies", "issuable", "depts", "topics"], "rows": rows, "depts": ["Computer Science"], "topics": slugs}
+    corpus = Corpus.build(catalog, [], [], topic_rows)
+    stage_titles = ["Python basics", "Learning Python programming", "C++ templates", "Machine learning", "deep learning with neural networks", "SQL and databases",
+                    "Kubernetes", "k8s operations", "Poems and verse", "History of India", "Probability", "stats methods", "Quantum gravity", "Underwater basket weaving",
+                    "AI", "networking security", "x1", "Python & SQL", "Databases", "coding", "C# generics", "ML", "Empire", "Statistics for Economics", "Ordinary differential equations"]
+    cases = []
+    for st in stage_titles:
+        for year in (2026, 2031):
+            topics = corpus.resolve_topics(st)
+            res = suggest_stage({"title": st, "description": "", "topics": topics}, corpus, year, topics=topics)
+            resources = []
+            for slug in topics:
+                resources += [r for r in (corpus.topic_rows.get(slug) or {}).get("freeResources") or [] if r not in resources]
+            cases.append({"title": st, "year": year, "topics": topics, "suggested": res.suggested, "coverage": res.coverage,
+                          "freeResources": resources[:5], "candidates": [[c.id, c.score] for c in res.candidates]})
+    (out / "stages.json").write_text(json.dumps({"catalog": catalog, "topicRows": topic_rows, "cases": cases}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+SECTIONS = {"pack": export_pack, "renewal": export_renewal, "notices": export_notices, "stats": export_stats, "stages": export_stages}
 
 
 def main(argv=None) -> int:

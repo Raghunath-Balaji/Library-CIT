@@ -120,6 +120,23 @@ describe('users', () => {
     await assertFails(del('alice', `users/${UID.alice}`));
     await assertFails(del('admin', `users/${UID.alice}`));
   });
+  itFree('users/{u}/private (free): only the known documents with their shapes; deletes stay open to the owner', async () => {
+    const P = (d: string) => `users/${UID.alice}/private/${d}`;
+    await assertSucceeds(set('alice', P('prefs'), { soundOn: true, leaderboardOptIn: false }));
+    await assertFails(set('alice', P('prefs'), { soundOn: 'yes' }));
+    await assertFails(set('alice', P('prefs'), { soundOn: true, junk: 'x'.repeat(1000) }));
+    await assertFails(set('alice', P('anything-else'), { a: 1 }));
+    const act = { week: '2026-W50', reelsLearned: 1, booksOpened: 0, reelsSaved: [], learnedIds: [], seenIds: [], sessionsToday: { date: '2026-12-12', n: 1 } };
+    await assertSucceeds(set('alice', P('activity'), act));
+    await assertFails(set('alice', P('activity'), { ...act, seenIds: Array.from({ length: 101 }, (_, i) => `s${i}`) }));
+    await assertFails(set('alice', P('activity'), { ...act, reelsLearned: -1 }));
+    await assertFails(set('alice', P('activity'), { ...act, extra: 1 }));
+    await assertSucceeds(set('alice', P('roadmapProgress'), { roadmaps: { devops: { progress: { git: 'done' } } } }));
+    await assertFails(set('alice', P('roadmapProgress'), { roadmaps: {}, other: 1 }));
+    await assertFails(set('alice', P('roadmapProgress'), { roadmaps: Object.fromEntries(Array.from({ length: 41 }, (_, i) => [`r${i}`, {}])) }));
+    await assertSucceeds(deleteDoc(doc(db(env, 'alice'), P('activity'))));
+    await assertFails(set('bob', P('prefs'), { soundOn: true }));
+  });
   it('users/{u}/private: owner only', async () => {
     await assertSucceeds(set('alice', `users/${UID.alice}/private/prefs`, { soundOn: false }));
     await assertSucceeds(get('alice', `users/${UID.alice}/private/prefs`));

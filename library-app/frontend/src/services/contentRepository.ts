@@ -89,3 +89,12 @@ export async function getTopicNames(deps: ContentDeps = {}): Promise<Record<stri
     return {};
   }
 }
+
+/** Rows of the `topics` pack (slug, name, aliases, parent, freeResources); empty when the pack is not available. */
+export async function getTopicRows(deps: ContentDeps = {}): Promise<Record<string, unknown>[]> {
+  try {
+    return (await rowsOf('topics', deps)) as Record<string, unknown>[];
+  } catch {
+    return [];
+  }
+}

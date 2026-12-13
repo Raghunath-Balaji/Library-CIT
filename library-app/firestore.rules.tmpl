@@ -49,9 +49,12 @@ service cloud.firestore {
       allow delete: if false;
       // @free begin
       // Owner-only. users/{u}/private/requests is the free edition's request ledger: its shape and caps are enforced here.
+      // Explicit document ids and shapes (nothing else can be stored). Rules cannot loop over map values, so the per-roadmap limit
+      // of 5 custom stages is kept by the app and by the 1 MiB document cap; the rules bound the keys and the roadmap count.
       match /private/{d} {
         allow read: if authed() && u == me();
-        allow write: if authed() && u == me() && (d != 'requests' || freeReqPrivOk());
+        allow delete: if authed() && u == me();
+        allow create, update: if authed() && u == me() && freePrivOk(d);
       }
       // @free end
       // @full begin
@@ -238,6 +241,23 @@ service cloud.firestore {
     // voter doc and updates users/{uid}/private/requests (open cap 20, 5 new requests per UTC day). No document names the requester.
     function reqDoc(b) { return /databases/$(database)/documents/bookRequests/$(b); }
     function reqVoter(b) { return /databases/$(database)/documents/bookRequests/$(b)/voters/$(me()); }
+    function freePrivOk(d) {
+      let n = request.resource.data;
+      return (d == 'prefs'
+          && n.keys().hasOnly(['soundOn', 'leaderboardOptIn'])
+          && (!('soundOn' in n) || n.soundOn is bool) && (!('leaderboardOptIn' in n) || n.leaderboardOptIn is bool))
+        || (d == 'activity'
+          && n.keys().hasOnly(['week', 'reelsLearned', 'booksOpened', 'reelsSaved', 'learnedIds', 'seenIds', 'sessionsToday'])
+          && n.week is string && n.week.size() <= 10
+          && n.reelsLearned is int && n.booksOpened is int && n.reelsLearned >= 0 && n.booksOpened >= 0
+          && n.reelsSaved is list && n.reelsSaved.size() <= 200
+          && n.learnedIds is list && n.learnedIds.size() <= 200
+          && n.seenIds is list && n.seenIds.size() <= 100
+          && (!('sessionsToday' in n) || (n.sessionsToday is map && n.sessionsToday.keys().hasOnly(['date', 'n']))))
+        || (d == 'roadmapProgress'
+          && n.keys().hasOnly(['roadmaps']) && n.roadmaps is map && n.roadmaps.size() <= 40)
+        || (d == 'requests' && freeReqPrivOk());
+    }
     function freeReqPrivOk() {
       let n = request.resource.data;
       let old = resource == null ? {'ids': [], 'day': 0, 'dayCount': 0} : resource.data;
