@@ -382,3 +382,11 @@ Switch on:
 Tests that cover it today: none specific.
 
 <!-- manifest:end -->
+
+## Free later (possible without paying)
+
+- Local scheduled notifications on Android (on device, flag exists and is off).
+- Leaderboard computed by the admin tool once a month and written as a pack.
+- Hosting as a fallback pack source if Firestore daily reads become the limit.
+- Firebase App Check for the web app (free).
+- Lazy copy docs (create `books/{copy}` on the first lending event) to cut the first load from about 27.6k to about 5k writes.

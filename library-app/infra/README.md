@@ -1,4 +1,35 @@
-# Infra notes (Phase 0)
+# Infra notes
+
+## Free edition (Spark)
+
+This is the current version. It runs on the Firebase **Spark** plan: no billing account, no Cloud Run, no Scheduler, no Functions, no Storage, no paid models.
+Every section below this one describes the **full edition** (Blaze); it is parked, see `FUTURE.md` for how to switch each part on.
+
+Spark deployment checklist (nothing here has been run against a real project yet):
+
+1. Create the Firebase project **without** linking a billing account (the plan badge reads Spark). Create the Firestore `(default)` database; choose the location once
+   (asia-south1 is suggested; verify the free quota applies to the location you choose).
+2. Auth: enable Email/Password, set the verification email template, add the Hosting domain to the authorised domains.
+3. `cd frontend && COLLEGE_DOMAIN=<domain> EDITION=free npm run rules:build`.
+4. `npm run audit:free` (must pass).
+5. `cd frontend && EXPO_PUBLIC_EDITION=free EXPO_PUBLIC_APP_ENV=production EXPO_PUBLIC_COLLEGE_DOMAIN=<domain> npx expo export --platform web` (output in `frontend/dist`).
+6. `firebase deploy --only firestore:rules,firestore:indexes,hosting --project <id>`. Never `functions`, never `storage` (`firebase.json` has neither; Spark would refuse them).
+7. On the owner's computer: keep a service-account key outside the repo, set `GOOGLE_APPLICATION_CREDENTIALS=<path>`, then
+   `python backend/scripts/set_role.py --email <owner> --role admin --target project --project <id> --confirm-project <id>`.
+8. Only when the owner says real data may load: `python backend/scripts/first_load.py --fresh --max-writes-per-day 18000 --target project --project <id> --confirm-project <id>` on day 1;
+   run the same command without `--fresh` after the daily quota resets (midnight Pacific, 13:30 IST in winter) on day 2; then `python backend/admin_local.py publish-pending`.
+9. Run `python backend/admin_local.py serve` on the owner's computer for publishing (loopback only; run ONE admin tool at a time). Optionally schedule `run-due` with the computer's own cron.
+10. Smoke test: sign in as a student on the web app; open the map, search, request a borrow, approve as admin, renew, check notices and the dashboard, ask the assistant.
+    The browser network tab must show only Google identity and Firestore hosts plus the Hosting origin.
+11. After 7 days read the Usage page (reads, writes, egress) and record it in `docs/handoff/ledgers/FREE-EDITION.md`.
+12. Android (optional): `npx expo prebuild -p android && cd android && ./gradlew assembleRelease` with `EXPO_PUBLIC_EDITION=free`, then sideload the APK.
+
+What the free edition cannot do (no push or email, no leaderboard, publishing only while the admin tool runs, no server rate limits, no fine-tuned assistant, no app stores)
+is listed in `FUTURE.md` with the cost and the steps to switch each one on.
+
+CI: `infra/ci/library-app-ci.yml` is the proposed free/full matrix with the audit job; copy it to `.github/workflows/library-app-ci.yml` and make its jobs required.
+
+# Full edition (Blaze) notes (Phase 0)
 
 ## Deploy the API to Cloud Run
 
