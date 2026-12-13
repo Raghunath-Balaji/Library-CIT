@@ -13,7 +13,8 @@ jest.mock('../../../../services/cms/cmsRepository', () => ({
   cmsRepository: {
     listPage: (...a: unknown[]) => mockRepo.listPage(...a),
     getDoc: (...a: unknown[]) => mockRepo.getDoc(...a),
-    saveDraft: (...a: unknown[]) => mockRepo.saveDraft(...a)
+    saveDraft: (...a: unknown[]) => mockRepo.saveDraft(...a),
+    allIds: async () => []
   }
 }));
 jest.mock('../../../../services/cms/cmsApi', () => ({ cmsApi: { publish: jest.fn(), unpublish: jest.fn(), approve: jest.fn(), packStatus: jest.fn().mockRejectedValue(new Error('x')) } }));
@@ -41,5 +42,16 @@ describe('CMS in the deployed free app', () => {
     expect(ui.queryByTestId('act-validate')).toBeNull();
     expect(ui.queryByTestId('act-publish')).toBeNull();
     expect(ui.queryByTestId('act-unpublish')).toBeNull();
+  });
+});
+
+describe('Team screen in the deployed free app', () => {
+  it('shows how to set roles from the library computer instead of the form; clubs stay reachable', async () => {
+    const ui = await renderAt({ name: 'team' }, ADMIN);
+    expect(await ui.findByTestId('team-owner-note')).toBeTruthy();
+    expect(ui.getByText(/set_role\.py --email/)).toBeTruthy();
+    expect(ui.queryByTestId('team-email')).toBeNull();
+    expect(ui.queryByTestId('team-submit')).toBeNull();
+    expect(ui.getByTestId('team-clubs')).toBeTruthy();
   });
 });
