@@ -94,3 +94,28 @@ def test_topics_then_content_has_zero_rejections(monkeypatch):
     assert {t: v["rejected"] for t, v in content.items() if v["rejected"]} == {}
     assert {"roadmap", "weeklyIssue", "reel"} <= set(content)
     assert content["reel"]["rows"] > 0 and content["roadmap"]["rows"] > 0 and content["weeklyIssue"]["rows"] > 0
+
+
+def test_sample_loader_publishes_packs_to_firestore_in_the_free_edition(monkeypatch):
+    """`npm run seed:samples` sets no PACKS_BUCKET in the free edition (Settings reject it) and needs no Storage emulator."""
+    import importlib.util
+    import pathlib
+
+    from app.cms.store import MemoryStore
+    from app.packs.firestore_storage import FirestorePackStorage
+
+    for k in ("PACKS_BUCKET", "EDITION"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("FIRESTORE_EMULATOR_HOST", "127.0.0.1:1")
+    path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "load_samples.py"
+    spec = importlib.util.spec_from_file_location("load_samples_free", path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    import app.cms.firestore_store as fs
+    from app.settings import get_settings
+
+    get_settings.cache_clear()
+    monkeypatch.setattr(fs, "FirestoreStore", lambda *a, **k: MemoryStore())
+    ctx = m.build_context()
+    assert isinstance(ctx.publisher.storage, FirestorePackStorage)
+    get_settings.cache_clear()

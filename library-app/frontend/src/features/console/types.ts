@@ -1,4 +1,4 @@
-export type FeatureStatus = 'built' | 'partial' | 'not built';
+export type FeatureStatus = 'built' | 'partial' | 'not built' | 'parked';
 export type ConsoleHost = 'student' | 'admin';
 export type ConsoleTarget =
   | 'explore'
@@ -22,4 +22,6 @@ export interface FeatureRow {
   howToTry: string;
   host?: ConsoleHost;
   target?: ConsoleTarget;
+  /** Free edition only: the feature needs a paid plan and is parked (FUTURE.md). The row then shows status 'parked' and no Open. */
+  parkedInFree?: boolean;
 }

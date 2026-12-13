@@ -23,7 +23,8 @@
     "test:rules:storage": "EDITION=full firebase emulators:exec --config ../firebase.full.json --only storage --project demo-library \"jest -c jest.rules.config.js storage --forceExit\"",
     "pretest:rules:storage": "EDITION=full COLLEGE_DOMAIN=${COLLEGE_DOMAIN:-college.edu} npm run rules:build",
     "seed:emulator": "GCLOUD_PROJECT=demo-library FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 python ../backend/scripts/seed_emulator.py",
-    "seed:samples": "GCLOUD_PROJECT=demo-library FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 PACKS_BUCKET=demo-library.appspot.com ${PYTHON:-python} ../backend/scripts/load_samples.py",
+    "seed:samples": "GCLOUD_PROJECT=demo-library FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 ${PYTHON:-python} ../backend/scripts/load_samples.py",
+    "seed:samples:full": "EDITION=full GCLOUD_PROJECT=demo-library FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 PACKS_BUCKET=demo-library.appspot.com ${PYTHON:-python} ../backend/scripts/load_samples.py",
     "test:import:emulator": "firebase emulators:exec --only firestore --project demo-library \"${PYTHON:-python} -m pytest -m emulator ../backend/tests -q -p no:cacheprovider\""
   },
   "dependencies": {

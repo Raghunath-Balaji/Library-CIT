@@ -5,7 +5,8 @@ import urllib.request
 import pytest
 
 from app.cms.firestore_store import FirestoreStore
-from app.packs.publisher import MemoryPackStorage, Publisher
+from app.packs.firestore_storage import FirestorePackStorage
+from app.packs.publisher import Publisher
 from app.samples.clear import clear_samples
 from app.samples.steps import StepContext, run_step
 
@@ -23,7 +24,8 @@ def wipe():
 def env():
     wipe()
     store = FirestoreStore("demo-library", emulator=True)
-    yield store, StepContext(store, Publisher(store, MemoryPackStorage()))
+    # Free edition: pack bytes live in Firestore documents, so the loader needs no Storage emulator.
+    yield store, StepContext(store, Publisher(store, FirestorePackStorage(store)))
     wipe()
 
 
@@ -41,6 +43,9 @@ def test_full_load_is_idempotent_and_clear_only_removes_samples(env):
     assert content["roadmap"]["rows"] == 3 and content["weeklyIssue"]["rows"] == 1 and content["reel"]["rows"] >= 10
     assert "hub" in store.get("meta", "manifest")["packs"]
     assert run_step("packs", ctx)["published"] >= 1
+    manifest = store.get("meta", "manifest")["packs"]
+    assert manifest["catalog"]["url"].startswith("fs://packs/")
+    assert len(FirestorePackStorage(store).read("catalog", manifest["catalog"]["v"])) > 1000
     assert run_step("loans", ctx)["created"] == 7
     loans = store.list("loans", where=[("isSample", "==", True)])
     assert {l["status"] for l in loans} == {"active", "return_pending", "returned"} and len(loans) == 6

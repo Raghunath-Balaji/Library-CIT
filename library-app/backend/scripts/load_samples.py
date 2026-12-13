@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Load (or clear) the console's sample data into the LOCAL emulators. There is no way to target a real project.
 
-    cd frontend && npx firebase emulators:start --only firestore,auth,storage --project demo-library
-    # other terminal (npm run seed:samples does this for you):
-    FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 \\
-    FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 GCLOUD_PROJECT=demo-library PACKS_BUCKET=demo-library.appspot.com \\
+    cd frontend && npx firebase emulators:start --only firestore,auth --project demo-library
+    # other terminal (npm run seed:samples does this for you; the free edition needs no Storage emulator):
+    FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-library \\
       python backend/scripts/load_samples.py [--steps accounts,catalog,...] [--clear] [--dry-run]
+    # full edition: add EDITION=full FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 PACKS_BUCKET=demo-library.appspot.com (npm run seed:samples:full)
 
 Steps (in order, all idempotent): accounts, catalog, placement, summaries, content, packs, loans.
 """
@@ -39,10 +39,11 @@ def build_context() -> StepContext:
     settings = get_settings()
     store = FirestoreStore(settings.gcp_project or os.environ.get("GCLOUD_PROJECT", "demo-library"), True)
     publisher = None
-    if settings.packs_bucket:
+    if settings.edition != "full" or settings.packs_bucket:
         from app.cms.deps import get_pack_storage
 
-        publisher = Publisher(store, get_pack_storage(settings))
+        # Free edition: pack bytes go to Firestore documents (no Storage emulator, no bucket). Full edition: the packs bucket.
+        publisher = Publisher(store, get_pack_storage(settings, store))
     return StepContext(store, publisher)
 
 

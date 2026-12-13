@@ -21,6 +21,10 @@ jest.mock('../consoleApi', () => ({
 jest.mock('../../../services/authService', () => ({
   AuthService: { signOut: (...a: unknown[]) => mockAuth.signOut(...a), signInWithEmail: (...a: unknown[]) => mockAuth.signInWithEmail(...a) }
 }));
+const mockNotices = jest.fn();
+const mockStats = jest.fn();
+jest.mock('../../../services/notificationRepository', () => ({ listMyNotifications: (...a: unknown[]) => mockNotices(...a) }));
+jest.mock('../../../services/statsRepository', () => ({ getMyStats: (...a: unknown[]) => mockStats(...a) }));
 jest.mock('../../../services/packs/manifest', () => ({ firestoreManifestSource: { get: () => mockManifest.get() } }));
 
 import { TestConsoleScreen } from '../TestConsoleScreen';
@@ -89,10 +93,40 @@ describe('TestConsoleScreen', () => {
     await waitFor(() => expect(mockApi.clearSamples).toHaveBeenCalledTimes(1));
   });
 
-  it('job buttons call the job routes', async () => {
-    const r = await ui();
-    await fireEvent.press(r.getByTestId('job-morning'));
-    await waitFor(() => expect(mockApi.runJob).toHaveBeenCalledWith('morning'));
+  describeEdition('full', 'jobs', () => {
+    it('job buttons call the job routes', async () => {
+      const r = await ui();
+      await fireEvent.press(r.getByTestId('job-morning'));
+      await waitFor(() => expect(mockApi.runJob).toHaveBeenCalledWith('morning'));
+      expect(r.getByText('Run morning job')).toBeTruthy();
+    });
+  });
+
+  describeEdition('free', 'jobs', () => {
+    it('morning and nightly become on-device recomputes; no server job is called', async () => {
+      mockNotices.mockResolvedValue([{ id: 'a', readAt: null }, { id: 'b', readAt: '2026-01-01' }]);
+      mockStats.mockResolvedValue({ xp: 40, level: 1 });
+      const r = await ui();
+      expect(r.getByText('Recompute my notices')).toBeTruthy();
+      expect(r.getByText('Recompute my stats')).toBeTruthy();
+      expect(r.queryByText('Run morning job')).toBeNull();
+      await fireEvent.press(r.getByTestId('job-morning'));
+      expect(await r.findByText(/notices: 2 computed on this device, 1 unread/)).toBeTruthy();
+      await fireEvent.press(r.getByTestId('job-nightly'));
+      expect(await r.findByText(/stats: \{"xp":40/)).toBeTruthy();
+      expect(mockApi.runJob).not.toHaveBeenCalled();
+      expect(r.queryByTestId('job-weekly')).toBeNull();
+    });
+
+    it('health never probes Storage', async () => {
+      mockApi.devHealth.mockResolvedValue({ appEnv: 'dev', project: 'demo-library', firestore: { ok: true, detail: 'reachable' },
+        auth: { ok: true, detail: 'reachable' }, packs: { ok: true, detail: null }, rules: { version: '2', sha256: 'abc', source: 'generated' } });
+      mockManifest.get.mockResolvedValue({ packs: { catalog: { v: 3 } } });
+      const r = await ui();
+      await fireEvent.press(r.getByTestId('run-health'));
+      expect(await r.findByText(/Packs manifest: ok/)).toBeTruthy();
+      expect(r.queryByText(/storage/i)).toBeNull();
+    });
   });
 
   it('a student sees no data or job buttons', async () => {

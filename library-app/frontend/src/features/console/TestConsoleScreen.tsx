@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { APP_CONFIG } from '../../config/env';
+import { isFree } from '../../config/edition';
 import { AuthService } from '../../services/authService';
+import { listMyNotifications } from '../../services/notificationRepository';
 import { firestoreManifestSource } from '../../services/packs/manifest';
+import { getMyStats } from '../../services/statsRepository';
 import { UserProfile } from '../../types';
 import { consoleApi, JobName, SAMPLE_STEPS } from './consoleApi';
 import { CONSOLE_IDENTITIES } from './identities';
@@ -80,6 +83,19 @@ export const TestConsoleScreen: React.FC<TestConsoleProps> = ({ user, host, onCl
       log(`${name}: ${JSON.stringify(await consoleApi.runJob(name)).slice(0, 200)}`);
     });
 
+  // Free edition: notices and stats are computed on this device, so the jobs become "recompute my ..." buttons.
+  const recomputeNotices = () =>
+    guarded(async () => {
+      const items = await listMyNotifications();
+      log(`notices: ${items.length} computed on this device, ${items.filter((n) => !n.readAt).length} unread`);
+    });
+
+  const recomputeStats = () =>
+    guarded(async () => {
+      const s = await getMyStats();
+      log(s ? `stats: ${JSON.stringify(s).slice(0, 200)}` : 'stats: nothing to compute yet (no loans)');
+    });
+
   const runHealth = () =>
     guarded(async () => {
       const out: string[] = [];
@@ -142,8 +158,17 @@ export const TestConsoleScreen: React.FC<TestConsoleProps> = ({ user, host, onCl
                 )}
               </View>
               <View className="flex-row flex-wrap">
-                <Button id="job-morning" label="Run morning job" disabled={busy} onPress={() => void job('morning')} />
-                <Button id="job-nightly" label="Run nightly job" disabled={busy} onPress={() => void job('nightly')} />
+                {isFree() ? (
+                  <>
+                    <Button id="job-morning" label="Recompute my notices" disabled={busy} onPress={() => void recomputeNotices()} />
+                    <Button id="job-nightly" label="Recompute my stats" disabled={busy} onPress={() => void recomputeStats()} />
+                  </>
+                ) : (
+                  <>
+                    <Button id="job-morning" label="Run morning job" disabled={busy} onPress={() => void job('morning')} />
+                    <Button id="job-nightly" label="Run nightly job" disabled={busy} onPress={() => void job('nightly')} />
+                  </>
+                )}
                 <Button id="job-publish-due" label="Run publish-due" disabled={busy} onPress={() => void job('publish-due')} />
               </View>
             </View>
@@ -168,7 +193,7 @@ export const TestConsoleScreen: React.FC<TestConsoleProps> = ({ user, host, onCl
                 <View className="flex-row items-center mt-1">
                   <Button id={`open-${f.id}`} label="Open" disabled={!hostOk} onPress={() => f.target && onOpen(f.target)} />
                   {f.target && !hostOk ? <Text className="text-xs text-slate-400">{`Open from the ${f.host} side`}</Text> : null}
-                  {!f.target ? <Text className="text-xs text-slate-400">Not built yet</Text> : null}
+                  {!f.target ? <Text className="text-xs text-slate-400">{f.status === 'parked' ? 'Parked' : 'Not built yet'}</Text> : null}
                 </View>
               </View>
             );
