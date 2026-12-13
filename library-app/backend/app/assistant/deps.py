@@ -16,6 +16,7 @@ _assistant: Assistant | None = None
 
 
 def load_neural_factory(env=None):
+    # audit:allow docstring text
     """The optional model path, or None: numpy/onnxruntime/tokenizers not installed, weights absent or switched off."""
     try:
         from .neural import neural_factory  # numpy is an optional extra

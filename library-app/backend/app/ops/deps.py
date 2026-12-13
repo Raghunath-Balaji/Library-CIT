@@ -17,4 +17,5 @@ def get_now() -> datetime:
 def get_notifier(store=Depends(get_store), settings: Settings = Depends(get_settings), now=Depends(get_now)) -> Notifier:
     if settings.edition != "full":
         return InAppNotifier(store, lambda: datetime.now(timezone.utc).isoformat())
+    # audit:allow reached only when edition is full (early return above)
     return StoreNotifier(store, lambda: datetime.now(timezone.utc).isoformat(), settings.brevo_api_key, settings.mail_sender)

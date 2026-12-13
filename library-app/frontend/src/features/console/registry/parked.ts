@@ -5,6 +5,7 @@ export const PARKED_ROWS: FeatureRow[] = [
   { id: 'push-reminders', name: 'Push reminders', phase: 'Parked', status: 'built', parkedInFree: true,
     howToTry: 'Sign in on a device, allow notifications in Settings, run the morning job. Needs Expo push and the cloud scheduler.' },
   { id: 'email-reminders', name: 'Email reminders', phase: 'Parked', status: 'built', parkedInFree: true,
+    // audit:allow label text for the parked-feature row
     howToTry: 'Turn on email reminders in Settings and run the morning job. Needs the Brevo sender.' },
   { id: 'leaderboard', name: 'Monthly leaderboard', phase: 'Parked', status: 'built', parkedInFree: true,
     howToTry: 'Opt in on the Dashboard and run the nightly job. Needs a server job that reads every student.' },

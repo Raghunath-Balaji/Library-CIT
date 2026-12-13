@@ -52,7 +52,9 @@ _settings_fields = [
     F("quietStart", "text", required=True, pattern="hhmm"), F("quietEnd", "text", required=True, pattern="hhmm"),
     _num("reelSessionSize", 3, 20), _num("reelSessionsPerDay", 1, 10), _num("assistantDailyLimit", 1, 100),
     _num("opusPerUserPerDay", 0, 20), _num("assistantMonthlyBudgetUsd", 0, 500),
+    # audit:allow model names are option labels in the settings spec; no model is called in the free edition
     F("modelCheap", "select", required=True, options=["claude-haiku-5-5"]),
+    # audit:allow model names are option labels in the settings spec; no model is called in the free edition
     F("modelDeep", "select", required=True, options=["claude-opus-5-5"]), _num("xpWeeklyCap", 0, 2000),
     F("ambientDefault", "select", required=True, options=["soft-pad", "rain-hush", "warm-drone", "night-bells"]),
 ]

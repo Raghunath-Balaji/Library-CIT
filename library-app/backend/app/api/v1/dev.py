@@ -61,6 +61,7 @@ def health(settings: Settings = Depends(get_settings), store=Depends(get_store))
         host = os.environ.get("FIREBASE_AUTH_EMULATOR_HOST")
         if not host:
             raise RuntimeError("FIREBASE_AUTH_EMULATOR_HOST is not set")
+        # audit:allow loopback emulator reachability probe only
         with urllib.request.urlopen(f"http://{host}/", timeout=2) as r:  # noqa: S310 - local emulator
             return f"reachable (HTTP {r.status})"
 

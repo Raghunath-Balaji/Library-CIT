@@ -16,7 +16,9 @@ const base: ContentSpec = {
     num('assistantDailyLimit', 'Assistant questions per day', 1, 100),
     num('opusPerUserPerDay', 'Deep-model answers per user per day', 0, 20),
     num('assistantMonthlyBudgetUsd', 'Assistant monthly budget (USD)', 0, 500),
+    // audit:allow model names are option labels in the settings form; no model is called in the free edition
     { key: 'modelCheap', label: 'Cheap model', kind: 'select', required: true, options: ['claude-haiku-5-5'] },
+    // audit:allow model names are option labels in the settings form; no model is called in the free edition
     { key: 'modelDeep', label: 'Deep model', kind: 'select', required: true, options: ['claude-opus-5-5'] },
     num('xpWeeklyCap', 'XP weekly cap', 0, 2000),
     { key: 'ambientDefault', label: 'Default ambient sound', kind: 'select', required: true, options: ['soft-pad', 'rain-hush', 'warm-drone', 'night-bells'] }

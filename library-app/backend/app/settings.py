@@ -20,13 +20,16 @@ class Settings(BaseSettings):
     internal_audience: str = ""
     # Cloud Storage bucket for packs (empty = not configured; the emulator host selects the Storage emulator).
     packs_bucket: str = ""
+    # audit:allow setting name only; free refuses a set key
     # Transactional email (Brevo). Empty key = email off; in-app and push notices still go out.
+    # audit:allow setting name only; free refuses a set key
     brevo_api_key: str = ""
     mail_sender: str = ""
 
     @model_validator(mode="after")
     def _free_edition_has_no_paid_config(self):
         if self.edition == "free":
+            # audit:allow setting name only; free refuses a set key
             paid = [n for n, v in (("BREVO_API_KEY", self.brevo_api_key), ("PACKS_BUCKET", self.packs_bucket)) if v]
             if os.environ.get("ASSISTANT_MODEL_DIR"):
                 paid.append("ASSISTANT_MODEL_DIR")
