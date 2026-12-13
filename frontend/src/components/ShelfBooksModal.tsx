@@ -18,8 +18,6 @@ import { Book, ShelfItem } from '../types';
 import { searchBooksBySimilarity } from '../services/searchService';
 import { ReadLaterService } from '../services/readLaterService';
 
-const ROWS_PER_SHELF = 7;
-
 interface ShelfBooksModalProps {
   visible: boolean;
   shelf: ShelfItem | null;
@@ -282,33 +280,9 @@ export const ShelfBooksModal: React.FC<ShelfBooksModalProps> = ({
     })
   ).current;
 
-  const iconColors = ['#0284c7', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#ea580c', '#0d9488'];
-
   const filteredBooks = useMemo(() => {
     return searchBooksBySimilarity(books, searchQuery, 0.28);
   }, [books, searchQuery]);
-
-  const rowGroups = useMemo(() => {
-    const map = new Map<number, Book[]>();
-    for (let r = 1; r <= ROWS_PER_SHELF; r++) {
-      map.set(r, []);
-    }
-    for (const book of filteredBooks) {
-      const r = book.row >= 1 && book.row <= ROWS_PER_SHELF ? book.row : 1;
-      const arr = map.get(r) || [];
-      arr.push(book);
-      map.set(r, arr);
-    }
-    const hasQuery = searchQuery.trim().length > 0;
-    const rows: { rowNum: number; items: Book[] }[] = [];
-    for (let r = 1; r <= ROWS_PER_SHELF; r++) {
-      const items = map.get(r) || [];
-      if (!hasQuery || items.length > 0) {
-        rows.push({ rowNum: r, items });
-      }
-    }
-    return rows;
-  }, [filteredBooks, searchQuery]);
 
   if (!shelf) return null;
 
@@ -387,11 +361,11 @@ export const ShelfBooksModal: React.FC<ShelfBooksModalProps> = ({
             </View>
           </View>
 
-          {/* Books Separated by Row (Row 1..7) */}
+          {/* Books List on Shelf (No Row Subdivisions) */}
           <View className="flex-1 relative bg-white">
             <ScrollView
               className="flex-1 bg-white"
-              contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 36 }}
+              contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: 36 }}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
               scrollEventThrottle={16}
@@ -399,111 +373,112 @@ export const ShelfBooksModal: React.FC<ShelfBooksModalProps> = ({
                 scrollOffsetY.current = e.nativeEvent.contentOffset.y;
               }}
             >
-              {filteredBooks.length === 0 && hasTypedQuery ? (
+              {adminMode && onAddBookToRow && (
+                <View className="flex-row justify-end mb-2 px-1">
+                  <Pressable
+                    onPress={() => onAddBookToRow(shelf, 1)}
+                    hitSlop={8}
+                    style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+                    className="px-3 py-1 rounded-full bg-sky-50"
+                  >
+                    <Text className="text-xs font-bold text-sky-700">+ Add Title</Text>
+                  </Pressable>
+                </View>
+              )}
+
+              {filteredBooks.length === 0 ? (
                 <View className="py-14 items-center">
                   <Text className="text-sm font-bold text-slate-600">
-                    No books found matching query
+                    {hasTypedQuery ? 'No books found matching query' : 'No books on this shelf'}
                   </Text>
-                  <Text className="text-xs text-slate-400 mt-1">
-                    Try another search term or clear search
-                  </Text>
+                  {hasTypedQuery && (
+                    <Text className="text-xs text-slate-400 mt-1">
+                      Try another search term or clear search
+                    </Text>
+                  )}
                 </View>
               ) : (
-                rowGroups.map((group, groupIdx) => (
-                  <View key={group.rowNum} className={groupIdx === 0 ? 'mb-4' : 'mt-3 mb-4'}>
-                    {/* Row Heading + Solid Line (with visible padding before container edges) */}
-                    <View className="flex-row items-center px-1 mb-1.5">
-                      <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-3">
-                        Row {group.rowNum}
-                      </Text>
-                      <View className="flex-1 h-[1px] bg-slate-200 mr-2" />
-                      {adminMode && onAddBookToRow && (
-                        <Pressable
-                          onPress={() => onAddBookToRow(shelf, group.rowNum)}
-                          hitSlop={8}
-                          style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
-                          className="px-2.5 py-0.5 rounded-full bg-sky-50"
+                filteredBooks.map((item) => {
+                  const totalQty = item.totalQuantity || item.copies?.length || 1;
+                  const availQty =
+                    typeof item.availableCount === 'number'
+                      ? item.availableCount
+                      : item.status === 'on_shelf'
+                      ? totalQty
+                      : 0;
+                  const isAvailable = availQty > 0;
+                  const isSaved = savedBookIds.includes(item.id);
+
+                  return (
+                    <Pressable
+                      key={item.id}
+                      onPress={() => onSelectBook(item)}
+                      className={`py-2.5 px-2 flex-row items-center justify-between active:bg-slate-50 ${
+                        isAvailable ? '' : 'opacity-50'
+                      }`}
+                    >
+                      <View className="w-8 h-8 items-center justify-center mr-3">
+                        <BookVectorIcon color={isAvailable ? '#16a34a' : '#94a3b8'} />
+                      </View>
+
+                      <View className="flex-1 mr-3">
+                        <Text
+                          numberOfLines={1}
+                          className={`text-sm font-bold leading-5 ${
+                            isAvailable ? 'text-slate-900' : 'text-slate-400'
+                          }`}
                         >
-                          <Text className="text-[11px] font-bold text-sky-700">+ Add</Text>
-                        </Pressable>
-                      )}
-                    </View>
-
-                    {group.items.length === 0 ? (
-                      <Text className="text-xs text-slate-400 py-1.5 px-2">
-                        No books on this row
-                      </Text>
-                    ) : (
-                      group.items.map((item) => {
-                        const isAvailable = item.status === 'on_shelf';
-                        const isSaved = savedBookIds.includes(item.id);
-
-                        return (
-                          <Pressable
-                            key={item.id}
-                            onPress={() => onSelectBook(item)}
-                            className={`py-2 px-2 flex-row items-center justify-between active:bg-slate-50 ${
-                              isAvailable ? '' : 'opacity-50'
+                          {item.title}
+                        </Text>
+                        <Text numberOfLines={1} className="text-xs text-slate-500">
+                          by {item.author} •{' '}
+                          <Text
+                            className={`font-bold ${
+                              isAvailable ? 'text-emerald-700' : 'text-slate-400'
                             }`}
                           >
-                            <View className="w-8 h-8 items-center justify-center mr-3">
-                              <BookVectorIcon color={isAvailable ? '#16a34a' : '#94a3b8'} />
-                            </View>
+                            {availQty} / {totalQty} available
+                          </Text>
+                        </Text>
+                      </View>
 
-                            <View className="flex-1 mr-3">
-                              <Text
-                                numberOfLines={1}
-                                className={`text-sm font-bold leading-5 ${
-                                  isAvailable ? 'text-slate-900' : 'text-slate-400'
-                                }`}
-                              >
-                                {item.title}
-                              </Text>
-                              <Text numberOfLines={1} className="text-xs text-slate-500">
-                                by {item.author}
-                              </Text>
-                            </View>
-
-                            <View className="flex-row items-center pl-1">
-                              {adminMode ? (
-                                <Pressable
-                                  onPress={(e) => {
-                                    e.stopPropagation();
-                                    onSelectBookQR?.(item);
-                                  }}
-                                  hitSlop={10}
-                                  style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
-                                  className="p-1.5 mr-1"
-                                >
-                                  <QrMiniIcon color="#0284c7" />
-                                </Pressable>
-                              ) : (
-                                <Pressable
-                                  onPress={(e) => {
-                                    e.stopPropagation();
-                                    ReadLaterService.toggle(item.id);
-                                  }}
-                                  hitSlop={10}
-                                  style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
-                                  className="p-1.5 mr-1"
-                                >
-                                  <BookmarkIcon saved={isSaved} />
-                                </Pressable>
-                              )}
-                              <Pressable
-                                onPress={() => onSelectBook(item)}
-                                hitSlop={8}
-                                className="p-1"
-                              >
-                                <ChevronRightIcon color="#94a3b8" />
-                              </Pressable>
-                            </View>
+                      <View className="flex-row items-center pl-1">
+                        {adminMode ? (
+                          <Pressable
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              onSelectBookQR?.(item);
+                            }}
+                            hitSlop={10}
+                            style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+                            className="p-1.5 mr-1"
+                          >
+                            <QrMiniIcon color="#0284c7" />
                           </Pressable>
-                        );
-                      })
-                    )}
-                  </View>
-                ))
+                        ) : (
+                          <Pressable
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              ReadLaterService.toggle(item.id);
+                            }}
+                            hitSlop={10}
+                            style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+                            className="p-1.5 mr-1"
+                          >
+                            <BookmarkIcon saved={isSaved} />
+                          </Pressable>
+                        )}
+                        <Pressable
+                          onPress={() => onSelectBook(item)}
+                          hitSlop={8}
+                          className="p-1"
+                        >
+                          <ChevronRightIcon color="#94a3b8" />
+                        </Pressable>
+                      </View>
+                    </Pressable>
+                  );
+                })
               )}
             </ScrollView>
 

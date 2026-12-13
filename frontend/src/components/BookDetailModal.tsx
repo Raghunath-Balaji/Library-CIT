@@ -5,6 +5,8 @@ import { Book } from '../types';
 import { PastelBookCoverIcon, getPastelBookTheme } from './CollectionBookCardModal';
 import { QRCodeModal } from './QRCodeModal';
 import { ReadLaterService } from '../services/readLaterService';
+import { getReadableShelfName } from '../utils/shelfUtils';
+import { getSmallestAvailableCopy } from '../utils/bookId';
 
 interface BookDetailModalProps {
   visible: boolean;
@@ -82,6 +84,15 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
   if (!book) return null;
 
+  const totalQty = book.totalQuantity || book.copies?.length || 1;
+  const availQty =
+    typeof book.availableCount === 'number'
+      ? book.availableCount
+      : book.status === 'on_shelf'
+      ? totalQty
+      : 0;
+  const smallestCopy = getSmallestAvailableCopy(book);
+
   const isSaved = savedIds.includes(book.id);
   const themeIndex = book.title.length % 3;
   const theme = getPastelBookTheme(themeIndex);
@@ -150,22 +161,32 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             {/* Description */}
             <Text className="text-sm text-slate-600 leading-5 mt-4">
               {book.description ||
-                `${book.category} volume located on Row ${book.row}.`}
+                `${book.category} volume on ${getReadableShelfName(book.shelfId)}.`}
             </Text>
 
             {/* Horizontal Divider Line */}
             <View className="h-[1px] bg-slate-200 my-4" />
 
-            {/* Below Line: QR Icon Button + Average Rating */}
+            {/* Below Line: QR Icon Button (or Unavailable) + Average Rating */}
             <View className="flex-row items-center justify-between mb-3.5">
-              <Pressable
-                onPress={() => setQrVisible(true)}
-                style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-                className="flex-row items-center bg-slate-100 rounded-lg px-3 py-2"
-              >
-                <QrMiniIcon color="#0f172a" />
-                <Text className="text-xs font-bold text-slate-800 ml-2">Book QR</Text>
-              </Pressable>
+              {smallestCopy ? (
+                <Pressable
+                  onPress={() => setQrVisible(true)}
+                  style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+                  className="flex-row items-center bg-slate-100 rounded-lg px-3 py-2"
+                >
+                  <QrMiniIcon color="#0f172a" />
+                  <Text className="text-xs font-bold text-slate-800 ml-2">
+                    Book QR ({availQty}/{totalQty})
+                  </Text>
+                </Pressable>
+              ) : (
+                <View className="flex-row items-center bg-slate-100 rounded-lg px-3 py-2 opacity-60">
+                  <Text className="text-xs font-bold text-slate-500">
+                    Unavailable (0/{totalQty})
+                  </Text>
+                </View>
+              )}
 
               <View className="flex-row items-center">
                 <StarIcon filled={reviews.length > 0} size={16} />

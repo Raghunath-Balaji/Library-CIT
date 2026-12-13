@@ -5,7 +5,8 @@ import { File, Paths } from 'expo-file-system';
 import * as MediaLibrary from 'expo-media-library';
 import { Book } from '../types';
 import { generateQRCode, QRCodeMatrix } from '../services/qrEngine';
-import { formatShelfAndRow } from '../utils/shelfUtils';
+import { getSmallestAvailableCopy } from '../utils/bookId';
+import { getReadableShelfName } from '../utils/shelfUtils';
 
 interface QRCodeModalProps {
   visible: boolean;
@@ -163,20 +164,35 @@ function encodeQrMatrixToPngBytes(matrix: QRCodeMatrix, scale = 12, quiet = 4): 
 export const QRCodeModal: React.FC<QRCodeModalProps> = ({ visible, book, onClose }) => {
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
 
-  const qrMatrix = useMemo(() => {
+  const smallestCopy = useMemo(() => {
     if (!book) return null;
-    return generateQRCode(book.id);
+    return getSmallestAvailableCopy(book);
   }, [book]);
 
-  if (!book || !qrMatrix) return null;
+  const activeCopyId = smallestCopy?.copyId || null;
+
+  const qrMatrix = useMemo(() => {
+    if (!activeCopyId) return null;
+    return generateQRCode(activeCopyId);
+  }, [activeCopyId]);
+
+  if (!book) return null;
 
   const svgSize = 200;
-  const cellSize = svgSize / (qrMatrix.size + 4);
-  const readableLocation = formatShelfAndRow(book.shelfId, book.row);
+  const cellSize = qrMatrix ? svgSize / (qrMatrix.size + 4) : 1;
+  const readableLocation = getReadableShelfName(book.shelfId);
+  const totalQty = book.totalQuantity || book.copies?.length || 1;
+  const availQty =
+    typeof book.availableCount === 'number'
+      ? book.availableCount
+      : book.status === 'on_shelf'
+      ? totalQty
+      : 0;
 
   const handleDownloadLabel = async () => {
+    if (!activeCopyId || !qrMatrix) return;
     setDownloadStatus(null);
-    const safeFileName = `${book.id.replace(/[^a-zA-Z0-9_-]/g, '_')}-qr.png`;
+    const safeFileName = `${activeCopyId.replace(/[^a-zA-Z0-9_-]/g, '_')}-qr.png`;
 
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       try {
@@ -223,7 +239,7 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({ visible, book, onClose
 
           ctx.fillStyle = '#0f172a';
           ctx.font = 'bold 16px monospace';
-          ctx.fillText(book.id, width / 2, 452);
+          ctx.fillText(activeCopyId, width / 2, 452);
 
           ctx.fillStyle = '#64748b';
           ctx.font = '12px sans-serif';
@@ -277,50 +293,61 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({ visible, book, onClose
           </Text>
           <Text className="text-xs text-slate-500 mb-3">{book.author}</Text>
 
-          {/* Authentic Scannable QR Matrix Code Container */}
-          <View className="p-3 bg-white border-2 border-slate-900 rounded-xl items-center justify-center my-1 shadow-sm">
-            <Svg width={svgSize} height={svgSize} viewBox={`0 0 ${svgSize} ${svgSize}`}>
-              <Rect x="0" y="0" width={svgSize} height={svgSize} fill="#ffffff" />
-              {qrMatrix.modules.map((row, r) =>
-                row.map((isDark, c) => {
-                  if (!isDark) return null;
-                  return (
-                    <Rect
-                      key={`${r}-${c}`}
-                      x={(c + 2) * cellSize}
-                      y={(r + 2) * cellSize}
-                      width={cellSize + 0.1}
-                      height={cellSize + 0.1}
-                      fill="#0f172a"
-                    />
-                  );
-                })
-              )}
-            </Svg>
-          </View>
+          {/* Authentic Scannable QR Matrix Code Container (Smallest Available Copy, or Unavailable) */}
+          {qrMatrix && activeCopyId ? (
+            <>
+              <View className="p-3 bg-white border-2 border-slate-900 rounded-xl items-center justify-center my-1 shadow-sm">
+                <Svg width={svgSize} height={svgSize} viewBox={`0 0 ${svgSize} ${svgSize}`}>
+                  <Rect x="0" y="0" width={svgSize} height={svgSize} fill="#ffffff" />
+                  {qrMatrix.modules.map((row, r) =>
+                    row.map((isDark, c) => {
+                      if (!isDark) return null;
+                      return (
+                        <Rect
+                          key={`${r}-${c}`}
+                          x={(c + 2) * cellSize}
+                          y={(r + 2) * cellSize}
+                          width={cellSize + 0.1}
+                          height={cellSize + 0.1}
+                          fill="#0f172a"
+                        />
+                      );
+                    })
+                  )}
+                </Svg>
+              </View>
 
-          {/* Reference payload & Human-Readable Shelf Location */}
-          <View className="bg-slate-100 px-3.5 py-1.5 rounded-lg mt-3 mb-1.5 flex-row items-center">
-            <Text className="text-xs font-mono text-slate-900 font-bold tracking-wider">{book.id}</Text>
-          </View>
-          <Text className="text-xs font-bold text-slate-700 text-center mb-1">
-            {readableLocation}
-          </Text>
-          <Text className="text-[11px] text-slate-400 text-center mb-4">
-            {book.category}
-          </Text>
+              <View className="bg-slate-100 px-3.5 py-1.5 rounded-lg mt-3 mb-1.5 flex-row items-center">
+                <Text className="text-xs font-mono text-slate-900 font-bold tracking-wider">
+                  {activeCopyId}
+                </Text>
+              </View>
+              <Text className="text-xs font-bold text-slate-700 text-center mb-1">
+                {readableLocation} • {availQty} / {totalQty} available
+              </Text>
+              <Text className="text-[11px] text-slate-400 text-center mb-4">
+                {book.category}
+              </Text>
 
-          {/* Download / Save QR PNG Button */}
-          <Pressable
-            onPress={handleDownloadLabel}
-            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-            className="w-full py-3 bg-sky-600 rounded-lg flex-row items-center justify-center mb-2"
-          >
-            <DownloadIcon color="#ffffff" />
-            <Text className="text-xs font-bold text-white uppercase tracking-wider ml-2">
-              Download QR PNG
-            </Text>
-          </Pressable>
+              <Pressable
+                onPress={handleDownloadLabel}
+                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                className="w-full py-3 bg-sky-600 rounded-lg flex-row items-center justify-center mb-2"
+              >
+                <DownloadIcon color="#ffffff" />
+                <Text className="text-xs font-bold text-white uppercase tracking-wider ml-2">
+                  Download QR PNG
+                </Text>
+              </Pressable>
+            </>
+          ) : (
+            <View className="w-full bg-slate-100 rounded-xl p-6 items-center my-3">
+              <Text className="text-sm font-black text-slate-700">Unavailable</Text>
+              <Text className="text-xs text-slate-500 text-center mt-1">
+                All {totalQty} copies at {readableLocation} are currently checked out.
+              </Text>
+            </View>
+          )}
 
           {downloadStatus && (
             <Text className="text-[11px] font-semibold text-emerald-700 mb-2">

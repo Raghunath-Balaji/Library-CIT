@@ -1,25 +1,264 @@
 [
   {
+    "id": "LIB1:CE01-1",
+    "title": "Structural Analysis",
+    "author": "Russell C. Hibbeler",
+    "category": "Civil & Structures",
+    "shelfId": "SH-CE-1",
+    "status": "on_shelf",
+    "totalQuantity": 10,
+    "availableCount": 9,
+    "copies": [
+      {
+        "copyId": "STRU-ANAL-1",
+        "status": "borrowed",
+        "currentOwner": {
+          "studentId": "STU-9921",
+          "borrowedDate": "2026-11-29",
+          "dueDate": "Dec 13, 2026",
+          "loanId": "LOAN-472083",
+          "studentName": "Raghu (Computer Science & Eng)"
+        },
+        "unavailableUntil": "Dec 13, 2026"
+      },
+      {
+        "copyId": "STRU-ANAL-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STRU-ANAL-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STRU-ANAL-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STRU-ANAL-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STRU-ANAL-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STRU-ANAL-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STRU-ANAL-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STRU-ANAL-9",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STRU-ANAL-10",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Trusses, moment distribution method, and slope deflection analysis.",
+    "currentOwner": null,
     "history": [
       {
-        "returnedDate": "2026-11-26",
+        "studentName": "Raghu (Computer Science & Eng)",
+        "loanId": "LOAN-472083",
+        "studentId": "STU-9921",
+        "dueDate": "Dec 13, 2026",
+        "borrowedDate": "2026-11-29"
+      },
+      {
+        "studentId": "STU-9922",
+        "dueDate": "Dec 11, 2026",
         "studentName": "Ananya Sharma (Electronics & Comm)",
-        "dueDate": "Dec 10, 2026",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "borrowedDate": "2026-11-26",
+        "loanId": "LOAN-571431",
+        "returnedDate": "2026-11-26"
+      },
+      {
+        "studentName": "Ananya Sharma (Electronics & Comm)",
+        "returnedDate": "2026-11-26",
         "studentId": "STU-9922",
         "borrowedDate": "2026-11-26",
+        "dueDate": "Dec 10, 2026",
         "returnApprovedBy": "Dr. Rao (Head Librarian)",
         "loanId": "LOAN-319534"
       }
     ],
-    "row": 1,
+    "ratings": [
+      {
+        "id": "REV-STU-9922-1795725040813",
+        "studentId": "STU-9922",
+        "studentName": "Ananya Sharma",
+        "moderationStatus": "pending",
+        "rating": 5,
+        "createdAt": "2026-11-26T20:30:40.813Z",
+        "comment": ""
+      }
+    ],
+    "averageRating": 5,
+    "ratingsCount": 1
+  },
+  {
+    "id": "LIB1:CE01-2",
+    "title": "Surveying and Levelling",
+    "author": "N.N. Basak",
+    "category": "Civil & Structures",
     "shelfId": "SH-CE-1",
     "status": "on_shelf",
-    "description": "Trusses, moment distribution method, and slope deflection analysis.",
-    "title": "Structural Analysis",
-    "category": "Civil & Structures",
-    "author": "Russell C. Hibbeler",
+    "totalQuantity": 7,
+    "availableCount": 6,
+    "copies": [
+      {
+        "copyId": "SURV-LEVE-1",
+        "status": "borrowed",
+        "currentOwner": {
+          "dueDate": "Dec 11, 2026",
+          "borrowedDate": "2026-11-26",
+          "loanId": "LOAN-572702",
+          "studentName": "Ananya Sharma (Electronics & Comm)",
+          "studentId": "STU-9922"
+        },
+        "unavailableUntil": "Dec 11, 2026"
+      },
+      {
+        "copyId": "SURV-LEVE-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SURV-LEVE-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SURV-LEVE-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SURV-LEVE-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SURV-LEVE-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SURV-LEVE-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Theodolite traverse, total station triangulation, and contour mapping.",
     "currentOwner": null,
-    "id": "LIB1:CE01-1"
+    "history": [
+      {
+        "studentName": "Ananya Sharma (Electronics & Comm)",
+        "loanId": "LOAN-572702",
+        "studentId": "STU-9922",
+        "borrowedDate": "2026-11-26",
+        "dueDate": "Dec 11, 2026"
+      },
+      {
+        "borrowedDate": "2026-11-26",
+        "returnedDate": "2026-11-26",
+        "dueDate": "Dec 10, 2026",
+        "studentName": "Ananya Sharma (Electronics & Comm)",
+        "studentId": "STU-9922",
+        "loanId": "LOAN-971766",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)"
+      }
+    ],
+    "ratings": [
+      {
+        "comment": "",
+        "rating": 4,
+        "studentId": "STU-9922",
+        "studentName": "Ananya Sharma",
+        "id": "REV-STU-9922-1795725046428",
+        "moderationStatus": "pending",
+        "createdAt": "2026-11-26T20:30:46.428Z"
+      }
+    ],
+    "averageRating": 4,
+    "ratingsCount": 1
+  },
+  {
+    "id": "LIB1:CE01-3",
+    "title": "Design of Reinforced Concrete Structures",
+    "author": "S. Ramamrutham",
+    "category": "Civil & Structures",
+    "shelfId": "SH-CE-1",
+    "status": "on_shelf",
+    "totalQuantity": 5,
+    "availableCount": 5,
+    "copies": [
+      {
+        "copyId": "DESI-REIN-CONC-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Limit state design of beams, columns, footings, and slabs.",
+    "currentOwner": null,
+    "history": [
+      {
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "borrowedDate": "2026-11-26",
+        "returnedDate": "2026-11-30",
+        "studentId": "STU-9922",
+        "loanId": "LOAN-973826",
+        "dueDate": "Dec 10, 2026",
+        "studentName": "Ananya Sharma (Electronics & Comm)"
+      }
+    ],
+    "ratings": [
+      {
+        "moderationStatus": "pending",
+        "id": "REV-STU-9922-1795725049934",
+        "createdAt": "2026-11-26T20:30:49.935Z",
+        "rating": 2,
+        "studentName": "Ananya Sharma",
+        "studentId": "STU-9922",
+        "comment": ""
+      }
+    ],
+    "averageRating": 2,
+    "ratingsCount": 1
   },
   {
     "id": "LIB1:CE01-4",
@@ -27,11 +266,86 @@
     "author": "Jack C. McCormac & Russell H. Brown",
     "category": "Civil & Structures",
     "shelfId": "SH-CE-1",
-    "row": 1,
     "status": "on_shelf",
+    "totalQuantity": 8,
+    "availableCount": 8,
+    "copies": [
+      {
+        "copyId": "DESI-REIN-CONC-CE-1-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-CE-1-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-CE-1-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-CE-1-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-CE-1-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-CE-1-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-CE-1-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DESI-REIN-CONC-CE-1-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "Civil & Structures reference volume located on row 1.",
     "currentOwner": null,
-    "history": []
+    "history": [
+      {
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "dueDate": "Dec 13, 2026",
+        "studentName": "Raghu (Computer Science & Eng)",
+        "loanId": "LOAN-477714",
+        "studentId": "STU-9921",
+        "borrowedDate": "2026-11-29",
+        "returnedDate": "2026-11-30"
+      },
+      {
+        "loanId": "LOAN-147218",
+        "dueDate": "Dec 11, 2026",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "studentName": "Raghu (Computer Science & Eng)",
+        "studentId": "STU-9921",
+        "borrowedDate": "2026-11-26",
+        "returnedDate": "2026-11-26"
+      }
+    ],
+    "ratings": [
+      {
+        "moderationStatus": "pending",
+        "createdAt": "2026-11-26T21:40:03.558Z",
+        "studentName": "Raghu",
+        "comment": "Good book",
+        "studentId": "STU-9921",
+        "rating": 5,
+        "id": "REV-STU-9921-1795729203558"
+      }
+    ],
+    "averageRating": 5,
+    "ratingsCount": 1
   },
   {
     "id": "LIB1:CE01-5",
@@ -39,74 +353,71 @@
     "author": "William T. Segui",
     "category": "Civil & Structures",
     "shelfId": "SH-CE-1",
-    "row": 1,
     "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 1.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE01-6",
-    "title": "Principles of Geotechnical Engineering",
-    "author": "Braja M. Das",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 1,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 1.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE01-7",
-    "title": "Soil Mechanics in Engineering Practice",
-    "author": "Terzaghi, Peck, Mesri",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 1,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 1.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "title": "Surveying and Levelling",
-    "history": [
+    "totalQuantity": 4,
+    "availableCount": 3,
+    "copies": [
       {
-        "loanId": "LOAN-971766",
-        "dueDate": "Dec 10, 2026",
-        "studentId": "STU-9922",
-        "borrowedDate": "2026-11-26",
-        "studentName": "Ananya Sharma (Electronics & Comm)"
+        "copyId": "STEE-DESI-1",
+        "status": "return_pending",
+        "currentOwner": {
+          "borrowedDate": "2026-11-30",
+          "dueDate": "Dec 14, 2026",
+          "studentName": "Raghu (Computer Science & Eng)",
+          "loanId": "LOAN-023021",
+          "studentId": "STU-9921"
+        },
+        "unavailableUntil": "Dec 14, 2026"
+      },
+      {
+        "copyId": "STEE-DESI-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STEE-DESI-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STEE-DESI-4",
+        "status": "on_shelf",
+        "currentOwner": null
       }
     ],
-    "shelfId": "SH-CE-1",
-    "unavailableUntil": "Dec 10, 2026",
-    "currentOwner": {
-      "studentId": "STU-9922",
-      "studentName": "Ananya Sharma (Electronics & Comm)",
-      "borrowedDate": "2026-11-26",
-      "loanId": "LOAN-971766",
-      "dueDate": "Dec 10, 2026"
-    },
-    "author": "N.N. Basak",
-    "category": "Civil & Structures",
-    "row": 2,
-    "status": "borrowed",
-    "id": "LIB1:CE01-2",
-    "description": "Theodolite traverse, total station triangulation, and contour mapping."
-  },
-  {
-    "id": "LIB1:CE02-2",
-    "title": "Surveying: Principles and Applications",
-    "author": "Barry F. Kavanagh",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 2.",
+    "description": "Civil & Structures reference volume located on row 1.",
     "currentOwner": null,
-    "history": []
+    "history": [
+      {
+        "borrowedDate": "2026-11-30",
+        "studentId": "STU-9921",
+        "studentName": "Raghu (Computer Science & Eng)",
+        "loanId": "LOAN-023021",
+        "dueDate": "Dec 14, 2026"
+      },
+      {
+        "borrowedDate": "2026-11-26",
+        "returnedDate": "2026-11-29",
+        "loanId": "LOAN-150683",
+        "studentId": "STU-9921",
+        "dueDate": "Dec 11, 2026",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "studentName": "Raghu (Computer Science & Eng)"
+      }
+    ],
+    "ratings": [
+      {
+        "createdAt": "2026-11-29T18:21:37.669Z",
+        "studentName": "Raghu",
+        "comment": "",
+        "moderationStatus": "pending",
+        "rating": 4,
+        "studentId": "STU-9921",
+        "id": "REV-STU-9921-1795976497669"
+      }
+    ],
+    "averageRating": 4,
+    "ratingsCount": 1
   },
   {
     "id": "LIB1:CE02-3",
@@ -114,350 +425,295 @@
     "author": "Papacostas & Prevedouros",
     "category": "Civil & Structures",
     "shelfId": "SH-CE-1",
-    "row": 2,
     "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE02-4",
-    "title": "Water Resources Engineering",
-    "author": "Larry W. Mays",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "row": 3,
-    "author": "S. Ramamrutham",
-    "unavailableUntil": "Dec 10, 2026",
-    "status": "borrowed",
-    "id": "LIB1:CE01-3",
-    "title": "Design of Reinforced Concrete Structures",
-    "shelfId": "SH-CE-1",
-    "description": "Limit state design of beams, columns, footings, and slabs.",
-    "category": "Civil & Structures",
-    "currentOwner": {
-      "borrowedDate": "2026-11-26",
-      "studentId": "STU-9922",
-      "studentName": "Ananya Sharma (Electronics & Comm)",
-      "loanId": "LOAN-973826",
-      "dueDate": "Dec 10, 2026"
-    },
-    "history": [
+    "totalQuantity": 6,
+    "availableCount": 6,
+    "copies": [
       {
-        "loanId": "LOAN-973826",
-        "studentName": "Ananya Sharma (Electronics & Comm)",
-        "dueDate": "Dec 10, 2026",
-        "borrowedDate": "2026-11-26",
-        "studentId": "STU-9922"
+        "copyId": "TRAN-ENGI-PLAN-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "TRAN-ENGI-PLAN-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "TRAN-ENGI-PLAN-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "TRAN-ENGI-PLAN-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "TRAN-ENGI-PLAN-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "TRAN-ENGI-PLAN-6",
+        "status": "on_shelf",
+        "currentOwner": null
       }
-    ]
-  },
-  {
-    "id": "LIB1:CE03-2",
-    "title": "Environmental Engineering",
-    "author": "Peavy, Rowe, Tchobanoglous",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 3.",
+    ],
+    "description": "Civil & Structures reference volume located on row 2.",
     "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE03-3",
-    "title": "Matrix Analysis of Structures",
-    "author": "Aslam Kassimali",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE03-4",
-    "title": "Dynamics of Structures",
-    "author": "Anil K. Chopra",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE03-5",
-    "title": "Foundation Analysis and Design",
-    "author": "Joseph E. Bowles",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE04-1",
-    "title": "Concrete Technology",
-    "author": "A. M. Neville & J. J. Brooks",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE04-2",
-    "title": "Highway Engineering",
-    "author": "Paul H. Wright & Karen K. Dixon",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE04-3",
-    "title": "Prestressed Concrete",
-    "author": "N. Krishna Raju",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE04-4",
-    "title": "Timber Design",
-    "author": "Donald E. Breyer",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE05-1",
-    "title": "Open-Channel Hydraulics",
-    "author": "Ven Te Chow",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE05-2",
-    "title": "Construction Planning and Management",
-    "author": "U. K. Shrivastava",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE05-3",
-    "title": "Earthquake-Resistant Design of Structures",
-    "author": "Pankaj Agarwal & Manish Shrikhande",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE05-4",
-    "title": "Bridge Engineering",
-    "author": "Wai-Fah Chen & Lian Duan",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE05-5",
-    "title": "Coastal Engineering",
-    "author": "Robert M. Sorensen",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE06-1",
-    "title": "Urban Hydrology and Stormwater Management",
-    "author": "Akan & Houghtalen",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE06-2",
-    "title": "Structural Analysis (Ed. 6.2)",
-    "author": "R. C. Hibbeler",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE06-3",
-    "title": "Design of Reinforced Concrete (Ed. 6.3)",
-    "author": "Jack C. McCormac & Russell H. Brown",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE06-4",
-    "title": "Steel Design (Ed. 6.4)",
-    "author": "William T. Segui",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE06-5",
-    "title": "Principles of Geotechnical Engineering (Ed. 6.5)",
-    "author": "Braja M. Das",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE07-1",
-    "title": "Soil Mechanics in Engineering Practice (Ed. 7.1)",
-    "author": "Terzaghi, Peck, Mesri",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CE07-2",
-    "title": "Surveying: Principles and Applications (Ed. 7.2)",
-    "author": "Barry F. Kavanagh",
-    "category": "Civil & Structures",
-    "shelfId": "SH-CE-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Civil & Structures reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "status": "on_shelf",
-    "shelfId": "SH-CS-1",
-    "currentOwner": null,
-    "history": [],
-    "author": "Cormen, Leiserson, Rivest, Stein",
-    "row": 1,
-    "id": "LIB1:CS01-1",
-    "category": "Computer Science",
-    "title": "Introduction to Algorithms (CLRS)",
-    "description": "Foundational textbook on algorithm design, asymptotics, and graph theory."
-  },
-  {
-    "row": 1,
-    "shelfId": "SH-CS-1",
-    "author": "Mark Allen Weiss",
-    "description": "Trees, heaps, balancing algorithms, and amortized complexity.",
-    "id": "LIB1:CS01-2",
-    "status": "on_shelf",
-    "title": "Data Structures in C++",
-    "history": [],
-    "category": "Computer Science",
-    "currentOwner": null
-  },
-  {
-    "status": "borrowed",
-    "unavailableUntil": "Dec 10, 2026",
-    "row": 2,
-    "currentOwner": {
-      "loanId": "LOAN-797564",
-      "borrowedDate": "2026-11-26",
-      "dueDate": "Dec 10, 2026",
-      "studentName": "Ananya Sharma (Electronics & Comm)",
-      "studentId": "STU-9922"
-    },
-    "category": "Computer Science",
-    "author": "Donald E. Knuth",
-    "id": "LIB1:CS01-3",
-    "shelfId": "SH-CS-1",
-    "title": "The Art of Computer Programming, Vol 1",
     "history": [
       {
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "borrowedDate": "2026-11-26",
+        "studentId": "STU-9921",
+        "returnedDate": "2026-11-29",
+        "dueDate": "Dec 11, 2026",
+        "studentName": "Raghu (Computer Science & Eng)",
+        "loanId": "LOAN-152848"
+      }
+    ],
+    "ratings": [
+      {
+        "moderationStatus": "pending",
+        "rating": 5,
+        "studentName": "Raghu",
+        "createdAt": "2026-11-30T07:06:36.423Z",
+        "studentId": "STU-9921",
+        "id": "REV-STU-9921-1796022396423",
+        "comment": ""
+      }
+    ],
+    "averageRating": 5,
+    "ratingsCount": 1
+  },
+  {
+    "id": "LIB1:CS01-1",
+    "title": "Introduction to Algorithms (CLRS)",
+    "author": "Cormen, Leiserson, Rivest, Stein",
+    "category": "Computer Science",
+    "shelfId": "SH-CS-1",
+    "status": "on_shelf",
+    "totalQuantity": 10,
+    "availableCount": 10,
+    "copies": [
+      {
+        "copyId": "INTR-ALGO-CLRS-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ALGO-CLRS-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ALGO-CLRS-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ALGO-CLRS-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ALGO-CLRS-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ALGO-CLRS-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ALGO-CLRS-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ALGO-CLRS-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ALGO-CLRS-9",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ALGO-CLRS-10",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Foundational textbook on algorithm design, asymptotics, and graph theory.",
+    "currentOwner": null,
+    "history": [
+      {
+        "loanId": "LOAN-059344",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
         "studentName": "Ananya Sharma (Electronics & Comm)",
+        "returnedDate": "2026-11-29",
+        "studentId": "STU-9922",
+        "borrowedDate": "2026-11-29",
+        "dueDate": "Dec 13, 2026"
+      }
+    ],
+    "ratings": [
+      {
+        "studentId": "STU-9922",
+        "rating": 5,
+        "studentName": "Ananya Sharma",
+        "moderationStatus": "pending",
+        "comment": "",
+        "createdAt": "2026-11-29T07:58:01.739Z",
+        "id": "REV-STU-9922-1795939081739"
+      }
+    ],
+    "averageRating": 5,
+    "ratingsCount": 1
+  },
+  {
+    "id": "LIB1:CS01-2",
+    "title": "Data Structures in C++",
+    "author": "Mark Allen Weiss",
+    "category": "Computer Science",
+    "shelfId": "SH-CS-1",
+    "status": "on_shelf",
+    "totalQuantity": 7,
+    "availableCount": 6,
+    "copies": [
+      {
+        "copyId": "DATA-STRU-C-1",
+        "status": "return_pending",
+        "currentOwner": {
+          "loanId": "LOAN-094608",
+          "studentId": "STU-9921",
+          "studentName": "Raghu (Computer Science & Eng)",
+          "dueDate": "Dec 14, 2026",
+          "borrowedDate": "2026-11-30"
+        },
+        "unavailableUntil": "Dec 14, 2026"
+      },
+      {
+        "copyId": "DATA-STRU-C-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DATA-STRU-C-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DATA-STRU-C-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DATA-STRU-C-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DATA-STRU-C-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DATA-STRU-C-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Trees, heaps, balancing algorithms, and amortized complexity.",
+    "currentOwner": null,
+    "history": [
+      {
+        "studentId": "STU-9921",
+        "studentName": "Raghu (Computer Science & Eng)",
+        "borrowedDate": "2026-11-30",
+        "dueDate": "Dec 14, 2026",
+        "loanId": "LOAN-094608"
+      }
+    ],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:CS01-3",
+    "title": "The Art of Computer Programming, Vol 1",
+    "author": "Donald E. Knuth",
+    "category": "Computer Science",
+    "shelfId": "SH-CS-1",
+    "status": "on_shelf",
+    "totalQuantity": 5,
+    "availableCount": 5,
+    "copies": [
+      {
+        "copyId": "ART-COMP-PROG-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ART-COMP-PROG-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ART-COMP-PROG-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ART-COMP-PROG-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ART-COMP-PROG-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Fundamental algorithms, information structures, and linear lists.",
+    "currentOwner": null,
+    "history": [
+      {
         "studentId": "STU-9922",
         "dueDate": "Dec 10, 2026",
         "loanId": "LOAN-797564",
+        "returnedDate": "2026-11-26",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "studentName": "Ananya Sharma (Electronics & Comm)",
         "borrowedDate": "2026-11-26"
       },
       {
         "studentName": "Ananya Sharma (Electronics & Comm)",
-        "returnApprovedBy": "Dr. Rao (Head Librarian)",
-        "dueDate": "Dec 10, 2026",
-        "studentId": "STU-9922",
         "loanId": "LOAN-392121",
+        "dueDate": "Dec 10, 2026",
         "borrowedDate": "2026-11-26",
-        "returnedDate": "2026-11-26"
+        "returnedDate": "2026-11-26",
+        "studentId": "STU-9922",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)"
       }
     ],
-    "description": "Fundamental algorithms, information structures, and linear lists."
+    "ratings": [
+      {
+        "id": "REV-STU-9922-1795725052858",
+        "rating": 5,
+        "studentId": "STU-9922",
+        "studentName": "Ananya Sharma",
+        "comment": "",
+        "createdAt": "2026-11-26T20:30:52.858Z",
+        "moderationStatus": "pending"
+      }
+    ],
+    "averageRating": 5,
+    "ratingsCount": 1
   },
   {
     "id": "LIB1:CS102-2",
@@ -465,261 +721,77 @@
     "author": "Robert C. Martin",
     "category": "Computer Science",
     "shelfId": "SH-CS-1",
-    "row": 2,
     "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS102-3",
-    "title": "Design Patterns",
-    "author": "Gamma, Helm, Johnson, Vlissides",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS102-4",
-    "title": "Designing Data-Intensive Applications",
-    "author": "Martin Kleppmann",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS102-5",
-    "title": "Computer Networking: A Top-Down Approach",
-    "author": "Kurose & Ross",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "status": "on_shelf",
-    "shelfId": "SH-CS-1",
-    "history": [
+    "totalQuantity": 8,
+    "availableCount": 8,
+    "copies": [
       {
-        "borrowedDate": "2026-11-26",
-        "studentId": "STU-9922",
-        "loanId": "LOAN-440688",
-        "returnApprovedBy": "Dr. Rao (Head Librarian)",
-        "returnedDate": "2026-11-26",
-        "dueDate": "Dec 10, 2026",
-        "studentName": "Ananya Sharma (Electronics & Comm)"
+        "copyId": "CLEA-CODE-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CLEA-CODE-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CLEA-CODE-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CLEA-CODE-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CLEA-CODE-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CLEA-CODE-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CLEA-CODE-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CLEA-CODE-8",
+        "status": "on_shelf",
+        "currentOwner": null
       }
     ],
-    "author": "Aditya Bhargava",
-    "title": "Grokking Algorithms",
-    "row": 3,
-    "description": "Illustrated guide to practical algorithms for programmers.",
+    "description": "Computer Science reference volume located on row 2.",
     "currentOwner": null,
-    "id": "LIB1:CS01-4",
-    "category": "Computer Science"
-  },
-  {
-    "id": "LIB1:CS103-2",
-    "title": "Database System Concepts",
-    "author": "Silberschatz, Korth, Sudarshan",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS103-3",
-    "title": "Compilers: Principles, Techniques, and Tools",
-    "author": "Aho, Lam, Sethi, Ullman",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS103-4",
-    "title": "Structure and Interpretation of Computer Programs",
-    "author": "Abelson & Sussman",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS104-1",
-    "title": "Artificial Intelligence: A Modern Approach",
-    "author": "Russell & Norvig",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS105-1",
-    "title": "Deep Learning",
-    "author": "Goodfellow, Bengio, Courville",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS105-2",
-    "title": "Pattern Recognition and Machine Learning",
-    "author": "Christopher M. Bishop",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS105-3",
-    "title": "Computer Organization and Design",
-    "author": "Patterson & Hennessy",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS105-4",
-    "title": "Modern Operating Systems",
-    "author": "Andrew S. Tanenbaum",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS106-1",
-    "title": "The Pragmatic Programmer",
-    "author": "Andrew Hunt & David Thomas",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS106-2",
-    "title": "System Design Interview",
-    "author": "Alex Xu",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS106-3",
-    "title": "Cryptography and Network Security",
-    "author": "William Stallings",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS106-4",
-    "title": "Introduction to the Theory of Computation",
-    "author": "Michael Sipser",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS106-5",
-    "title": "Algorithms",
-    "author": "Robert Sedgewick & Kevin Wayne",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS107-1",
-    "title": "Cracking the Coding Interview",
-    "author": "Gayle Laakmann McDowell",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS107-2",
-    "title": "Distributed Systems",
-    "author": "Maarten van Steen & Andrew S. Tanenbaum",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS107-3",
-    "title": "Computer Graphics: Principles and Practice",
-    "author": "Hughes, van Dam, McGuire",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
+    "history": [
+      {
+        "studentId": "STU-9921",
+        "studentName": "Raghu (Computer Science & Eng)",
+        "loanId": "LOAN-405276",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "dueDate": "Dec 13, 2026",
+        "returnedDate": "2026-11-29",
+        "borrowedDate": "2026-11-29"
+      }
+    ],
+    "ratings": [
+      {
+        "id": "REV-STU-9921-1795976518549",
+        "studentName": "Raghu",
+        "studentId": "STU-9921",
+        "moderationStatus": "pending",
+        "createdAt": "2026-11-29T18:21:58.549Z",
+        "rating": 5,
+        "comment": ""
+      }
+    ],
+    "averageRating": 5,
+    "ratingsCount": 1
   },
   {
     "id": "LIB1:CS107-4",
@@ -727,143 +799,110 @@
     "author": "Aurelien Geron",
     "category": "Computer Science",
     "shelfId": "SH-CS-1",
-    "row": 7,
     "status": "on_shelf",
+    "totalQuantity": 4,
+    "availableCount": 3,
+    "copies": [
+      {
+        "copyId": "HAND-ON-MACH-1",
+        "status": "borrowed",
+        "currentOwner": {
+          "borrowedDate": "2026-11-29",
+          "loanId": "LOAN-231751",
+          "studentId": "STU-9921",
+          "dueDate": "Dec 13, 2026",
+          "studentName": "Raghu (Computer Science & Eng)"
+        },
+        "unavailableUntil": "Dec 13, 2026"
+      },
+      {
+        "copyId": "HAND-ON-MACH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "HAND-ON-MACH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "HAND-ON-MACH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "Computer Science reference volume located on row 7.",
     "currentOwner": null,
-    "history": []
+    "history": [
+      {
+        "loanId": "LOAN-231751",
+        "studentId": "STU-9921",
+        "dueDate": "Dec 13, 2026",
+        "studentName": "Raghu (Computer Science & Eng)",
+        "borrowedDate": "2026-11-29"
+      }
+    ],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
-    "id": "LIB1:CS02-1",
-    "history": [],
-    "shelfId": "SH-CS-2",
-    "currentOwner": null,
-    "title": "Operating System Concepts",
-    "description": "Kernel architecture, process scheduling, concurrency, and virtual memory.",
-    "row": 1,
-    "author": "Silberschatz, Galvin, Gagne",
+    "id": "LIB1:CS01-4",
+    "title": "Grokking Algorithms",
+    "author": "Aditya Bhargava",
     "category": "Computer Science",
-    "status": "on_shelf"
-  },
-  {
-    "id": "LIB1:CS02-4",
-    "description": "Application layer, TCP/IP congestion control, and routing architectures.",
-    "row": 1,
-    "category": "Computer Science",
+    "shelfId": "SH-CS-1",
     "status": "on_shelf",
-    "history": [],
-    "title": "Computer Networking: A Top-Down Approach",
+    "totalQuantity": 6,
+    "availableCount": 6,
+    "copies": [
+      {
+        "copyId": "GROK-ALGO-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "GROK-ALGO-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "GROK-ALGO-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "GROK-ALGO-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "GROK-ALGO-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "GROK-ALGO-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Illustrated guide to practical algorithms for programmers.",
     "currentOwner": null,
-    "author": "Jim Kurose, Keith Ross",
-    "shelfId": "SH-CS-2"
-  },
-  {
-    "id": "LIB1:CS201-3",
-    "title": "Reinforcement Learning: An Introduction",
-    "author": "Sutton & Barto",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 1,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 1.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "status": "on_shelf",
-    "author": "Stuart Russell, Peter Norvig",
-    "category": "Computer Science",
-    "title": "Artificial Intelligence: A Modern Approach",
-    "currentOwner": null,
-    "description": "Standard AI textbook covering search, logic, and deep reinforcement learning.",
-    "shelfId": "SH-CS-2",
-    "history": [],
-    "id": "LIB1:CS02-2",
-    "row": 2
-  },
-  {
-    "history": [],
-    "row": 2,
-    "shelfId": "SH-CS-2",
-    "currentOwner": null,
-    "description": "Symmetric ciphers, public-key encryption, and zero-trust security.",
-    "status": "on_shelf",
-    "id": "LIB1:CS02-5",
-    "title": "Cryptography and Network Security",
-    "category": "Computer Science",
-    "author": "William Stallings"
-  },
-  {
-    "id": "LIB1:CS202-3",
-    "title": "Refactoring",
-    "author": "Martin Fowler",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS202-4",
-    "title": "Code Complete",
-    "author": "Steve McConnell",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS202-5",
-    "title": "Computer Security: Principles and Practice",
-    "author": "Stallings & Brown",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS02-3",
-    "author": "François Chollet",
-    "row": 3,
-    "title": "Deep Learning with Python",
-    "status": "on_shelf",
-    "shelfId": "SH-CS-2",
-    "category": "Computer Science",
-    "description": "Practical neural network design using Keras and PyTorch.",
-    "history": [],
-    "currentOwner": null
-  },
-  {
-    "id": "LIB1:CS203-2",
-    "title": "Programming Language Pragmatics",
-    "author": "Michael L. Scott",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS203-3",
-    "title": "Types and Programming Languages",
-    "author": "Benjamin C. Pierce",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
+    "history": [
+      {
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "dueDate": "Dec 10, 2026",
+        "studentName": "Ananya Sharma (Electronics & Comm)",
+        "borrowedDate": "2026-11-26",
+        "returnedDate": "2026-11-26",
+        "studentId": "STU-9922",
+        "loanId": "LOAN-440688"
+      }
+    ],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:CS203-4",
@@ -871,155 +910,82 @@
     "author": "Graham, Knuth, Patashnik",
     "category": "Computer Science",
     "shelfId": "SH-CS-2",
-    "row": 3,
     "status": "on_shelf",
+    "totalQuantity": 10,
+    "availableCount": 9,
+    "copies": [
+      {
+        "copyId": "CONC-MATH-1",
+        "status": "borrowed",
+        "currentOwner": {
+          "borrowedDate": "2026-11-30",
+          "studentId": "STU-9921",
+          "loanId": "LOAN-440597",
+          "dueDate": "Dec 14, 2026",
+          "studentName": "Raghu (Computer Science & Eng)"
+        },
+        "unavailableUntil": "Dec 14, 2026"
+      },
+      {
+        "copyId": "CONC-MATH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MATH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MATH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MATH-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MATH-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MATH-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MATH-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MATH-9",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MATH-10",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "Computer Science reference volume located on row 3.",
     "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS203-5",
-    "title": "High Performance Browser Networking",
-    "author": "Ilya Grigorik",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS204-1",
-    "title": "Site Reliability Engineering",
-    "author": "Beyer, Jones, Petoff, Murphy",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS204-2",
-    "title": "Building Microservices",
-    "author": "Sam Newman",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS204-3",
-    "title": "Linux Kernel Development",
-    "author": "Robert Love",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS205-1",
-    "title": "TCP/IP Illustrated, Vol 1",
-    "author": "Kevin R. Fall & W. Richard Stevens",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS205-2",
-    "title": "Graph Representation Learning",
-    "author": "William L. Hamilton",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS205-3",
-    "title": "Natural Language Processing with Transformers",
-    "author": "Tunstall, von Werra, Wolf",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS205-4",
-    "title": "Foundations of Data Science",
-    "author": "Blum, Hopcroft, Kannan",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS206-1",
-    "title": "Clean Code",
-    "author": "Robert C. Martin",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS206-2",
-    "title": "Design Patterns",
-    "author": "Gamma, Helm, Johnson, Vlissides",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS206-3",
-    "title": "Designing Data-Intensive Applications",
-    "author": "Martin Kleppmann",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS206-4",
-    "title": "Database System Concepts",
-    "author": "Silberschatz, Korth, Sudarshan",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
+    "history": [
+      {
+        "borrowedDate": "2026-11-30",
+        "loanId": "LOAN-440597",
+        "studentId": "STU-9921",
+        "studentName": "Raghu (Computer Science & Eng)",
+        "dueDate": "Dec 14, 2026"
+      }
+    ],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:CS207-1",
@@ -1027,57 +993,529 @@
     "author": "Aho, Lam, Sethi, Ullman",
     "category": "Computer Science",
     "shelfId": "SH-CS-2",
-    "row": 7,
     "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:CS207-2",
-    "title": "Structure and Interpretation of Computer Programs",
-    "author": "Abelson & Sussman",
-    "category": "Computer Science",
-    "shelfId": "SH-CS-2",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Computer Science reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "history": [],
-    "title": "Microelectronic Circuits (8th Ed)",
-    "shelfId": "SH-EC-1",
-    "category": "Electronics",
-    "row": 1,
-    "description": "MOSFETs, BJTs, differential amplifiers, and frequency response analysis.",
-    "id": "LIB1:EC01-1",
-    "author": "Adel S. Sedra, Kenneth C. Smith",
-    "status": "on_shelf",
-    "currentOwner": null
-  },
-  {
-    "history": [
+    "totalQuantity": 7,
+    "availableCount": 7,
+    "copies": [
       {
-        "loanId": "LOAN-463507",
-        "studentName": "Ananya Sharma (Electronics & Comm)",
-        "returnApprovedBy": "Dr. Rao (Head Librarian)",
-        "returnedDate": "2026-11-26",
-        "dueDate": "Dec 10, 2026",
-        "studentId": "STU-9922",
-        "borrowedDate": "2026-11-26"
+        "copyId": "COMP-PRIN-TECH-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-PRIN-TECH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-PRIN-TECH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-PRIN-TECH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-PRIN-TECH-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-PRIN-TECH-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-PRIN-TECH-7",
+        "status": "on_shelf",
+        "currentOwner": null
       }
     ],
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 1,
-    "status": "on_shelf",
-    "id": "LIB1:EC01-3",
+    "description": "Computer Science reference volume located on row 7.",
     "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:CS02-1",
+    "title": "Operating System Concepts",
+    "author": "Silberschatz, Galvin, Gagne",
+    "category": "Computer Science",
+    "shelfId": "SH-CS-2",
+    "status": "on_shelf",
+    "totalQuantity": 5,
+    "availableCount": 5,
+    "copies": [
+      {
+        "copyId": "OPER-SYST-CONC-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPER-SYST-CONC-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPER-SYST-CONC-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPER-SYST-CONC-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPER-SYST-CONC-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Kernel architecture, process scheduling, concurrency, and virtual memory.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:CS02-2",
+    "title": "Artificial Intelligence: A Modern Approach",
+    "author": "Stuart Russell, Peter Norvig",
+    "category": "Computer Science",
+    "shelfId": "SH-CS-2",
+    "status": "on_shelf",
+    "totalQuantity": 8,
+    "availableCount": 8,
+    "copies": [
+      {
+        "copyId": "ARTI-INTE-MODE-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ARTI-INTE-MODE-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ARTI-INTE-MODE-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ARTI-INTE-MODE-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ARTI-INTE-MODE-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ARTI-INTE-MODE-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ARTI-INTE-MODE-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ARTI-INTE-MODE-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Standard AI textbook covering search, logic, and deep reinforcement learning.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:CS02-3",
+    "title": "Deep Learning with Python",
+    "author": "François Chollet",
+    "category": "Computer Science",
+    "shelfId": "SH-CS-2",
+    "status": "on_shelf",
+    "totalQuantity": 4,
+    "availableCount": 4,
+    "copies": [
+      {
+        "copyId": "DEEP-LEAR-WITH-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DEEP-LEAR-WITH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DEEP-LEAR-WITH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DEEP-LEAR-WITH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Practical neural network design using Keras and PyTorch.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:CS02-4",
+    "title": "Computer Networking: A Top-Down Approach",
+    "author": "Jim Kurose, Keith Ross",
+    "category": "Computer Science",
+    "shelfId": "SH-CS-2",
+    "status": "on_shelf",
+    "totalQuantity": 6,
+    "availableCount": 6,
+    "copies": [
+      {
+        "copyId": "COMP-NETW-TOP-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-NETW-TOP-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-NETW-TOP-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-NETW-TOP-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-NETW-TOP-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "COMP-NETW-TOP-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Application layer, TCP/IP congestion control, and routing architectures.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:EC01-3",
     "title": "Signals and Systems",
     "author": "Alan V. Oppenheim, Alan S. Willsky",
-    "description": "LTI systems, Fourier analysis, Laplace and Z-transforms."
+    "category": "Electronics",
+    "shelfId": "SH-EC-1",
+    "status": "on_shelf",
+    "totalQuantity": 10,
+    "availableCount": 10,
+    "copies": [
+      {
+        "copyId": "SIGN-SYST-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SIGN-SYST-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SIGN-SYST-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SIGN-SYST-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SIGN-SYST-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SIGN-SYST-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SIGN-SYST-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SIGN-SYST-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SIGN-SYST-9",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SIGN-SYST-10",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "LTI systems, Fourier analysis, Laplace and Z-transforms.",
+    "currentOwner": null,
+    "history": [
+      {
+        "borrowedDate": "2026-11-26",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)",
+        "returnedDate": "2026-11-26",
+        "loanId": "LOAN-463507",
+        "studentId": "STU-9922",
+        "studentName": "Ananya Sharma (Electronics & Comm)",
+        "dueDate": "Dec 10, 2026"
+      }
+    ],
+    "ratings": [
+      {
+        "createdAt": "2026-11-26T20:30:58.708Z",
+        "studentName": "Ananya Sharma",
+        "comment": "",
+        "rating": 5,
+        "moderationStatus": "pending",
+        "studentId": "STU-9922",
+        "id": "REV-STU-9922-1795725058708"
+      }
+    ],
+    "averageRating": 5,
+    "ratingsCount": 1
+  },
+  {
+    "id": "LIB1:EC01-1",
+    "title": "Microelectronic Circuits (8th Ed)",
+    "author": "Adel S. Sedra, Kenneth C. Smith",
+    "category": "Electronics",
+    "shelfId": "SH-EC-1",
+    "status": "on_shelf",
+    "totalQuantity": 7,
+    "availableCount": 7,
+    "copies": [
+      {
+        "copyId": "MICR-CIRC-8TH-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MICR-CIRC-8TH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MICR-CIRC-8TH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MICR-CIRC-8TH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MICR-CIRC-8TH-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MICR-CIRC-8TH-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MICR-CIRC-8TH-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "MOSFETs, BJTs, differential amplifiers, and frequency response analysis.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:EC01-2",
+    "title": "Electronic Principles",
+    "author": "Albert Malvino, David Bates",
+    "category": "Electronics",
+    "shelfId": "SH-EC-1",
+    "status": "on_shelf",
+    "totalQuantity": 5,
+    "availableCount": 5,
+    "copies": [
+      {
+        "copyId": "ELEC-PRIN-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ELEC-PRIN-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ELEC-PRIN-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ELEC-PRIN-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ELEC-PRIN-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Semiconductor physics, diode rectifiers, and transistor biasing.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:EC01-4",
+    "title": "Digital Signal Processing: Principles & Applications",
+    "author": "John G. Proakis, Dimitris G. Manolakis",
+    "category": "Electronics",
+    "shelfId": "SH-EC-1",
+    "status": "on_shelf",
+    "totalQuantity": 8,
+    "availableCount": 8,
+    "copies": [
+      {
+        "copyId": "DIGI-SIGN-PROC-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DIGI-SIGN-PROC-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DIGI-SIGN-PROC-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DIGI-SIGN-PROC-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DIGI-SIGN-PROC-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DIGI-SIGN-PROC-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DIGI-SIGN-PROC-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "DIGI-SIGN-PROC-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Discrete Fourier transforms, FFT algorithms, and FIR/IIR filter design.",
+    "currentOwner": null,
+    "history": [
+      {
+        "dueDate": "Dec 10, 2026",
+        "loanId": "LOAN-464972",
+        "studentId": "STU-9922",
+        "returnedDate": "2026-11-26",
+        "borrowedDate": "2026-11-26",
+        "studentName": "Ananya Sharma (Electronics & Comm)",
+        "returnApprovedBy": "Dr. Rao (Head Librarian)"
+      }
+    ],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:EC01-5",
+    "title": "CMOS VLSI Design: A Circuits and Systems Perspective",
+    "author": "Neil Weste, David Harris",
+    "category": "Electronics",
+    "shelfId": "SH-EC-1",
+    "status": "on_shelf",
+    "totalQuantity": 4,
+    "availableCount": 4,
+    "copies": [
+      {
+        "copyId": "CMOS-VLSI-DESI-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CMOS-VLSI-DESI-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CMOS-VLSI-DESI-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CMOS-VLSI-DESI-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Silicon layout rules, propagation delay estimation, and CMOS clocking.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:EC01-6",
@@ -1085,237 +1523,307 @@
     "author": "Paul Horowitz & Winfield Hill",
     "category": "Electronics",
     "shelfId": "SH-EC-1",
-    "row": 1,
     "status": "on_shelf",
-    "description": "Electronics reference volume located on row 1.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "history": [],
-    "currentOwner": null,
-    "row": 2,
-    "shelfId": "SH-EC-1",
-    "status": "on_shelf",
-    "title": "Electronic Principles",
-    "category": "Electronics",
-    "id": "LIB1:EC01-2",
-    "author": "Albert Malvino, David Bates",
-    "description": "Semiconductor physics, diode rectifiers, and transistor biasing."
-  },
-  {
-    "category": "Electronics",
-    "history": [
+    "totalQuantity": 6,
+    "availableCount": 6,
+    "copies": [
       {
-        "loanId": "LOAN-464972",
-        "studentName": "Ananya Sharma (Electronics & Comm)",
-        "dueDate": "Dec 10, 2026",
-        "borrowedDate": "2026-11-26",
-        "returnApprovedBy": "Dr. Rao (Head Librarian)",
-        "studentId": "STU-9922",
-        "returnedDate": "2026-11-26"
+        "copyId": "ART-ELEC-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ART-ELEC-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ART-ELEC-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ART-ELEC-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ART-ELEC-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ART-ELEC-6",
+        "status": "on_shelf",
+        "currentOwner": null
       }
     ],
-    "title": "Digital Signal Processing: Principles & Applications",
-    "status": "on_shelf",
-    "description": "Discrete Fourier transforms, FFT algorithms, and FIR/IIR filter design.",
-    "id": "LIB1:EC01-4",
-    "author": "John G. Proakis, Dimitris G. Manolakis",
-    "shelfId": "SH-EC-1",
-    "row": 2,
-    "currentOwner": null
-  },
-  {
-    "status": "on_shelf",
-    "id": "LIB1:EC01-5",
-    "shelfId": "SH-EC-1",
+    "description": "Electronics reference volume located on row 1.",
+    "currentOwner": null,
     "history": [],
-    "author": "Neil Weste, David Harris",
-    "title": "CMOS VLSI Design: A Circuits and Systems Perspective",
-    "row": 3,
-    "category": "Electronics",
-    "currentOwner": null,
-    "description": "Silicon layout rules, propagation delay estimation, and CMOS clocking."
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
-    "id": "LIB1:EC03-2",
-    "title": "Microelectronic Circuits",
-    "author": "Sedra & Smith",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC03-3",
-    "title": "Digital Design",
-    "author": "M. Morris Mano",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC04-1",
-    "title": "Discrete-Time Signal Processing",
-    "author": "Oppenheim & Schafer",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC04-2",
-    "title": "CMOS VLSI Design",
-    "author": "Neil Weste & David Harris",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC04-3",
-    "title": "Design of Analog CMOS Integrated Circuits",
-    "author": "Behzad Razavi",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC05-1",
-    "title": "Electronic Devices and Circuit Theory",
-    "author": "Boylestad & Nashelsky",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC05-2",
-    "title": "Embedded Systems Architecture",
-    "author": "Tammy Noergaard",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC05-3",
-    "title": "Making Embedded Systems",
-    "author": "Elecia White",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC05-4",
-    "title": "Linear Systems and Signals",
-    "author": "B. P. Lathi",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC06-1",
-    "title": "Power Electronics",
-    "author": "Muhammad H. Rashid",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC06-2",
-    "title": "Control Systems Engineering",
-    "author": "Norman S. Nise",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC07-1",
-    "title": "Modern Control Engineering",
-    "author": "Katsuhiko Ogata",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:EC07-2",
-    "title": "RF Microelectronics",
-    "author": "Behzad Razavi",
-    "category": "Electronics",
-    "shelfId": "SH-EC-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Electronics reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "history": [],
+    "id": "LIB1:ME01-1",
+    "title": "Engineering Thermodynamics (6th Ed)",
+    "author": "P.K. Nag",
     "category": "Mechanical Engineering",
     "shelfId": "SH-ME-1",
-    "title": "Engineering Thermodynamics (6th Ed)",
-    "description": "First and second laws, exergy analysis, and gas turbine power cycles.",
     "status": "on_shelf",
-    "id": "LIB1:ME01-1",
+    "totalQuantity": 10,
+    "availableCount": 10,
+    "copies": [
+      {
+        "copyId": "ENGI-THER-6TH-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ENGI-THER-6TH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ENGI-THER-6TH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ENGI-THER-6TH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ENGI-THER-6TH-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ENGI-THER-6TH-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ENGI-THER-6TH-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ENGI-THER-6TH-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ENGI-THER-6TH-9",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ENGI-THER-6TH-10",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "First and second laws, exergy analysis, and gas turbine power cycles.",
     "currentOwner": null,
-    "author": "P.K. Nag",
-    "row": 1
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
+    "id": "LIB1:ME01-2",
+    "title": "Fundamentals of Fluid Mechanics",
+    "author": "Munson, Young, Okiishi",
     "category": "Mechanical Engineering",
-    "id": "LIB1:ME01-3",
-    "history": [],
+    "shelfId": "SH-ME-1",
     "status": "on_shelf",
+    "totalQuantity": 7,
+    "availableCount": 7,
+    "copies": [
+      {
+        "copyId": "FUND-FLUI-MECH-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "FUND-FLUI-MECH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "FUND-FLUI-MECH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "FUND-FLUI-MECH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "FUND-FLUI-MECH-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "FUND-FLUI-MECH-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "FUND-FLUI-MECH-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Navier-Stokes equations, boundary layer theory, and pipe flow losses.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:ME01-3",
     "title": "Introduction to Robotics: Mechanics & Control",
-    "row": 1,
+    "author": "John J. Craig",
+    "category": "Mechanical Engineering",
+    "shelfId": "SH-ME-1",
+    "status": "on_shelf",
+    "totalQuantity": 5,
+    "availableCount": 5,
+    "copies": [
+      {
+        "copyId": "INTR-ROBO-MECH-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ROBO-MECH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ROBO-MECH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ROBO-MECH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ROBO-MECH-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "Forward & inverse kinematics, Jacobians, and robot trajectory planning.",
     "currentOwner": null,
-    "author": "John J. Craig",
-    "shelfId": "SH-ME-1"
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:ME01-4",
+    "title": "Automation, Production Systems & CIM",
+    "author": "Mikell P. Groover",
+    "category": "Mechanical Engineering",
+    "shelfId": "SH-ME-1",
+    "status": "on_shelf",
+    "totalQuantity": 8,
+    "availableCount": 8,
+    "copies": [
+      {
+        "copyId": "AUTO-PROD-SYST-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "AUTO-PROD-SYST-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "AUTO-PROD-SYST-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "AUTO-PROD-SYST-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "AUTO-PROD-SYST-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "AUTO-PROD-SYST-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "AUTO-PROD-SYST-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "AUTO-PROD-SYST-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "CNC machining, robotic workcells, and flexible manufacturing systems.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:ME01-5",
+    "title": "Shigley's Mechanical Engineering Design",
+    "author": "Richard Budynas, Keith Nisbett",
+    "category": "Mechanical Engineering",
+    "shelfId": "SH-ME-1",
+    "status": "on_shelf",
+    "totalQuantity": 4,
+    "availableCount": 4,
+    "copies": [
+      {
+        "copyId": "SHIG-S-MECH-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SHIG-S-MECH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SHIG-S-MECH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SHIG-S-MECH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Fatigue failure criteria, shafts, gears, bearings, and bolted joints.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:ME01-6",
@@ -1323,203 +1831,269 @@
     "author": "Budynas & Nisbett",
     "category": "Mechanical Engineering",
     "shelfId": "SH-ME-1",
-    "row": 1,
     "status": "on_shelf",
+    "totalQuantity": 6,
+    "availableCount": 6,
+    "copies": [
+      {
+        "copyId": "SHIG-MECH-ENGI-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SHIG-MECH-ENGI-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SHIG-MECH-ENGI-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SHIG-MECH-ENGI-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SHIG-MECH-ENGI-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "SHIG-MECH-ENGI-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "Mechanical Engineering reference volume located on row 1.",
     "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME01-7",
-    "title": "Thermodynamics: An Engineering Approach",
-    "author": "Yunus Cengel & Michael Boles",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 1,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 1.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME01-8",
-    "title": "Fluid Mechanics",
-    "author": "Frank M. White",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 1,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 1.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "row": 2,
     "history": [],
-    "id": "LIB1:ME01-2",
-    "shelfId": "SH-ME-1",
-    "description": "Navier-Stokes equations, boundary layer theory, and pipe flow losses.",
-    "category": "Mechanical Engineering",
-    "status": "on_shelf",
-    "currentOwner": null,
-    "author": "Munson, Young, Okiishi",
-    "title": "Fundamentals of Fluid Mechanics"
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
-    "description": "CNC machining, robotic workcells, and flexible manufacturing systems.",
-    "status": "on_shelf",
-    "shelfId": "SH-ME-1",
-    "id": "LIB1:ME01-4",
-    "currentOwner": null,
-    "history": [],
-    "author": "Mikell P. Groover",
-    "title": "Automation, Production Systems & CIM",
-    "category": "Mechanical Engineering",
-    "row": 2
-  },
-  {
-    "category": "Mechanical Engineering",
-    "currentOwner": null,
-    "id": "LIB1:ME01-5",
-    "history": [],
-    "description": "Fatigue failure criteria, shafts, gears, bearings, and bolted joints.",
-    "status": "on_shelf",
-    "title": "Shigley's Mechanical Engineering Design",
-    "row": 3,
-    "author": "Richard Budynas, Keith Nisbett",
-    "shelfId": "SH-ME-1"
-  },
-  {
-    "id": "LIB1:ME04-1",
-    "title": "Heat and Mass Transfer",
-    "author": "Yunus Cengel & Afshin Ghajar",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME04-2",
-    "title": "Engineering Mechanics: Statics",
-    "author": "R. C. Hibbeler",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME05-1",
-    "title": "Engineering Mechanics: Dynamics",
-    "author": "R. C. Hibbeler",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME05-2",
-    "title": "Mechanics of Materials",
-    "author": "Ferdinand Beer & E. Russell Johnston",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME06-1",
-    "title": "Theory of Machines and Mechanisms",
-    "author": "Uicker, Pennock, Shigley",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME06-2",
-    "title": "Introduction to Robotics: Mechanics and Control",
-    "author": "John J. Craig",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME06-3",
-    "title": "Modern Robotics",
-    "author": "Kevin M. Lynch & Frank C. Park",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME07-1",
-    "title": "Manufacturing Engineering and Technology",
-    "author": "Serope Kalpakjian & Steven Schmid",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:ME07-2",
-    "title": "Fundamentals of Aerodynamics",
-    "author": "John D. Anderson",
-    "category": "Mechanical Engineering",
-    "shelfId": "SH-ME-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Mechanical Engineering reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "status": "on_shelf",
-    "currentOwner": null,
-    "category": "Physics & Math",
-    "author": "Arthur Beiser",
-    "title": "Concepts of Modern Physics",
-    "shelfId": "SH-PH-1",
-    "history": [],
-    "row": 1,
     "id": "LIB1:PH01-1",
-    "description": "Special relativity, photoelectric effect, and Schrödinger wave equation."
+    "title": "Concepts of Modern Physics",
+    "author": "Arthur Beiser",
+    "category": "Physics & Math",
+    "shelfId": "SH-PH-1",
+    "status": "on_shelf",
+    "totalQuantity": 10,
+    "availableCount": 10,
+    "copies": [
+      {
+        "copyId": "CONC-MODE-PHYS-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MODE-PHYS-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MODE-PHYS-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MODE-PHYS-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MODE-PHYS-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MODE-PHYS-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MODE-PHYS-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MODE-PHYS-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MODE-PHYS-9",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CONC-MODE-PHYS-10",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Special relativity, photoelectric effect, and Schrödinger wave equation.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:PH01-2",
+    "title": "Optics (5th Ed)",
+    "author": "Eugene Hecht",
+    "category": "Physics & Math",
+    "shelfId": "SH-PH-1",
+    "status": "on_shelf",
+    "totalQuantity": 7,
+    "availableCount": 7,
+    "copies": [
+      {
+        "copyId": "OPTI-5TH-ED-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPTI-5TH-ED-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPTI-5TH-ED-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPTI-5TH-ED-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPTI-5TH-ED-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPTI-5TH-ED-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "OPTI-5TH-ED-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Wave propagation, diffraction gratings, lasers, and polarization.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:PH01-3",
-    "status": "on_shelf",
-    "author": "Erwin Kreyszig",
-    "description": "ODEs, PDEs, vector calculus, complex analysis, and numerical series.",
     "title": "Advanced Engineering Mathematics",
-    "row": 1,
+    "author": "Erwin Kreyszig",
     "category": "Physics & Math",
     "shelfId": "SH-PH-1",
+    "status": "on_shelf",
+    "totalQuantity": 5,
+    "availableCount": 5,
+    "copies": [
+      {
+        "copyId": "ADVA-ENGI-MATH-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ADVA-ENGI-MATH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ADVA-ENGI-MATH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ADVA-ENGI-MATH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "ADVA-ENGI-MATH-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "ODEs, PDEs, vector calculus, complex analysis, and numerical series.",
     "currentOwner": null,
-    "history": []
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:PH01-4",
+    "title": "Linear Algebra and Its Applications",
+    "author": "Gilbert Strang",
+    "category": "Physics & Math",
+    "shelfId": "SH-PH-1",
+    "status": "on_shelf",
+    "totalQuantity": 8,
+    "availableCount": 8,
+    "copies": [
+      {
+        "copyId": "LINE-ALGE-ITS-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "LINE-ALGE-ITS-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "LINE-ALGE-ITS-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "LINE-ALGE-ITS-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "LINE-ALGE-ITS-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "LINE-ALGE-ITS-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "LINE-ALGE-ITS-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "LINE-ALGE-ITS-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Eigendecomposition, singular value decomposition, and vector spaces.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:PH01-5",
@@ -1527,11 +2101,37 @@
     "author": "David J. Griffiths",
     "category": "Physics & Math",
     "shelfId": "SH-PH-1",
-    "row": 1,
     "status": "on_shelf",
+    "totalQuantity": 4,
+    "availableCount": 4,
+    "copies": [
+      {
+        "copyId": "INTR-ELEC-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ELEC-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ELEC-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-ELEC-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "Physics & Math reference volume located on row 1.",
     "currentOwner": null,
-    "history": []
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:PH01-6",
@@ -1539,287 +2139,211 @@
     "author": "David J. Griffiths",
     "category": "Physics & Math",
     "shelfId": "SH-PH-1",
-    "row": 1,
     "status": "on_shelf",
+    "totalQuantity": 6,
+    "availableCount": 6,
+    "copies": [
+      {
+        "copyId": "INTR-QUAN-MECH-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-QUAN-MECH-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-QUAN-MECH-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-QUAN-MECH-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-QUAN-MECH-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "INTR-QUAN-MECH-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "Physics & Math reference volume located on row 1.",
     "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH01-7",
-    "title": "Classical Mechanics",
-    "author": "Herbert Goldstein",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 1,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 1.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "title": "Optics (5th Ed)",
-    "shelfId": "SH-PH-1",
-    "author": "Eugene Hecht",
-    "category": "Physics & Math",
-    "currentOwner": null,
-    "status": "on_shelf",
     "history": [],
-    "id": "LIB1:PH01-2",
-    "description": "Wave propagation, diffraction gratings, lasers, and polarization.",
-    "row": 2
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
-    "author": "Gilbert Strang",
-    "title": "Linear Algebra and Its Applications",
-    "description": "Eigendecomposition, singular value decomposition, and vector spaces.",
-    "status": "on_shelf",
-    "row": 2,
-    "shelfId": "SH-PH-1",
-    "currentOwner": null,
-    "category": "Physics & Math",
-    "id": "LIB1:PH01-4",
-    "history": []
-  },
-  {
-    "id": "LIB1:PH02-3",
-    "title": "Principles of Quantum Mechanics",
-    "author": "R. Shankar",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH02-4",
-    "title": "Optics",
-    "author": "Eugene Hecht",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH03-1",
-    "title": "Thermal Physics",
-    "author": "Charles Kittel & Herbert Kroemer",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH04-1",
-    "title": "Statistical Mechanics",
-    "author": "R. K. Pathria",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH04-2",
-    "title": "Mathematical Methods for Physicists",
-    "author": "Arfken, Weber, Harris",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH04-3",
-    "title": "Linear Algebra Done Right",
-    "author": "Sheldon Axler",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH04-4",
-    "title": "Introduction to Linear Algebra",
-    "author": "Gilbert Strang",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH05-1",
-    "title": "Principles of Mathematical Analysis",
-    "author": "Walter Rudin",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH05-2",
-    "title": "Calculus, Vol. 1",
-    "author": "Tom M. Apostol",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH05-3",
-    "title": "Nonlinear Dynamics and Chaos",
-    "author": "Steven H. Strogatz",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH05-4",
-    "title": "Partial Differential Equations",
-    "author": "Lawrence C. Evans",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH06-1",
-    "title": "Introduction to Probability",
-    "author": "Bertsekas & Tsitsiklis",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH06-2",
-    "title": "Complex Variables and Applications",
-    "author": "Brown & Churchill",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH06-3",
-    "title": "Solid State Physics",
-    "author": "Neil W. Ashcroft & N. David Mermin",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH06-4",
-    "title": "Laser Electronics",
-    "author": "Joseph T. Verdeyen",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH06-5",
-    "title": "Gravitation",
-    "author": "Misner, Thorne, Wheeler",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH07-1",
-    "title": "Feynman Lectures on Physics, Vol 1",
-    "author": "Richard P. Feynman",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH07-2",
-    "title": "Feynman Lectures on Physics, Vol 2",
-    "author": "Richard P. Feynman",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:PH07-3",
-    "title": "Feynman Lectures on Physics, Vol 3",
-    "author": "Richard P. Feynman",
-    "category": "Physics & Math",
-    "shelfId": "SH-PH-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "Physics & Math reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "shelfId": "SH-REF-1",
-    "row": 1,
-    "author": "Eugene Avallone, Theodore Baumeister",
     "id": "LIB1:REF01-1",
-    "status": "on_shelf",
-    "description": "Comprehensive reference tables, metallurgy, thermodynamics, and machine design.",
-    "history": [],
     "title": "Marks' Standard Handbook for Mechanical Engineers",
+    "author": "Eugene Avallone, Theodore Baumeister",
+    "category": "General Reference",
+    "shelfId": "SH-REF-1",
+    "status": "on_shelf",
+    "totalQuantity": 10,
+    "availableCount": 10,
+    "copies": [
+      {
+        "copyId": "MARK-STAN-HAND-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-9",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-10",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Comprehensive reference tables, metallurgy, thermodynamics, and machine design.",
     "currentOwner": null,
-    "category": "General Reference"
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:REF01-2",
+    "title": "CRC Handbook of Chemistry and Physics",
+    "author": "John R. Rumble",
+    "category": "General Reference",
+    "shelfId": "SH-REF-1",
+    "status": "on_shelf",
+    "totalQuantity": 7,
+    "availableCount": 7,
+    "copies": [
+      {
+        "copyId": "CRC-HAND-CHEM-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CRC-HAND-CHEM-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CRC-HAND-CHEM-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CRC-HAND-CHEM-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CRC-HAND-CHEM-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CRC-HAND-CHEM-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "CRC-HAND-CHEM-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Physical constants, chemical thermodynamic data, and isotope tables.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
+  },
+  {
+    "id": "LIB1:REF01-3",
+    "title": "IEEE Transactions on Neural Networks (Vol 35)",
+    "author": "IEEE Computational Intelligence Society",
+    "category": "General Reference",
+    "shelfId": "SH-REF-1",
+    "status": "on_shelf",
+    "totalQuantity": 5,
+    "availableCount": 5,
+    "copies": [
+      {
+        "copyId": "IEEE-TRAN-ON-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "IEEE-TRAN-ON-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "IEEE-TRAN-ON-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "IEEE-TRAN-ON-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "IEEE-TRAN-ON-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
+    "description": "Peer-reviewed research papers on deep learning architectures and hardware acceleration.",
+    "currentOwner": null,
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:REF01-4",
@@ -1827,11 +2351,57 @@
     "author": "Eugene Avallone",
     "category": "General Reference",
     "shelfId": "SH-REF-1",
-    "row": 1,
     "status": "on_shelf",
+    "totalQuantity": 8,
+    "availableCount": 8,
+    "copies": [
+      {
+        "copyId": "MARK-STAN-HAND-REF-1-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-REF-1-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-REF-1-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-REF-1-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-REF-1-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-REF-1-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-REF-1-7",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "MARK-STAN-HAND-REF-1-8",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "General Reference reference volume located on row 1.",
     "currentOwner": null,
-    "history": []
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:REF01-5",
@@ -1839,11 +2409,37 @@
     "author": "Don W. Green",
     "category": "General Reference",
     "shelfId": "SH-REF-1",
-    "row": 1,
     "status": "on_shelf",
+    "totalQuantity": 4,
+    "availableCount": 4,
+    "copies": [
+      {
+        "copyId": "PERR-CHEM-ENGI-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "PERR-CHEM-ENGI-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "PERR-CHEM-ENGI-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "PERR-CHEM-ENGI-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "General Reference reference volume located on row 1.",
     "currentOwner": null,
-    "history": []
+    "history": [],
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   },
   {
     "id": "LIB1:REF01-6",
@@ -1851,250 +2447,46 @@
     "author": "H. Wayne Beaty",
     "category": "General Reference",
     "shelfId": "SH-REF-1",
-    "row": 1,
     "status": "on_shelf",
+    "totalQuantity": 6,
+    "availableCount": 6,
+    "copies": [
+      {
+        "copyId": "STAN-HAND-ELEC-1",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STAN-HAND-ELEC-2",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STAN-HAND-ELEC-3",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STAN-HAND-ELEC-4",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STAN-HAND-ELEC-5",
+        "status": "on_shelf",
+        "currentOwner": null
+      },
+      {
+        "copyId": "STAN-HAND-ELEC-6",
+        "status": "on_shelf",
+        "currentOwner": null
+      }
+    ],
     "description": "General Reference reference volume located on row 1.",
     "currentOwner": null,
-    "history": []
-  },
-  {
     "history": [],
-    "description": "Physical constants, chemical thermodynamic data, and isotope tables.",
-    "row": 2,
-    "shelfId": "SH-REF-1",
-    "currentOwner": null,
-    "status": "on_shelf",
-    "category": "General Reference",
-    "id": "LIB1:REF01-2",
-    "title": "CRC Handbook of Chemistry and Physics",
-    "author": "John R. Rumble"
-  },
-  {
-    "id": "LIB1:REF02-2",
-    "title": "CRC Standard Mathematical Tables and Formulas",
-    "author": "Daniel Zwillinger",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF02-3",
-    "title": "IEEE Standards Style Manual",
-    "author": "IEEE Editorial Board",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF02-4",
-    "title": "ASME Boiler and Pressure Vessel Reference",
-    "author": "ASME Press",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF02-5",
-    "title": "Chicago Manual of Style",
-    "author": "University of Chicago Press",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 2,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 2.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "history": [],
-    "id": "LIB1:REF01-3",
-    "row": 3,
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "currentOwner": null,
-    "description": "Peer-reviewed research papers on deep learning architectures and hardware acceleration.",
-    "status": "on_shelf",
-    "author": "IEEE Computational Intelligence Society",
-    "title": "IEEE Transactions on Neural Networks (Vol 35)"
-  },
-  {
-    "id": "LIB1:REF03-2",
-    "title": "Publication Manual of the APA",
-    "author": "American Psychological Association",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF03-3",
-    "title": "Oxford English Dictionary Concise",
-    "author": "Oxford University Press",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF03-4",
-    "title": "Engineering Ethics: Concepts and Cases",
-    "author": "Harris, Pritchard, Rabins",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF03-5",
-    "title": "Technical Communication",
-    "author": "Mike Markel & Stuart Selber",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 3,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 3.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF04-1",
-    "title": "Research Methodology: Methods and Techniques",
-    "author": "C. R. Kothari",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF04-2",
-    "title": "The Elements of Style",
-    "author": "William Strunk Jr. & E. B. White",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF04-3",
-    "title": "ISO 9001 Quality Management Guide",
-    "author": "David Hoyle",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF04-4",
-    "title": "NFPA National Electrical Code Handbook",
-    "author": "Mark W. Earley",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 4,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 4.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF05-1",
-    "title": "ASHRAE Handbook: Fundamentals",
-    "author": "ASHRAE",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF05-2",
-    "title": "Machinery Handbook",
-    "author": "Erik Oberg & Franklin Jones",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF05-3",
-    "title": "Roark Formulas for Stress and Strain",
-    "author": "Warren C. Young",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 5,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 5.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF06-1",
-    "title": "Academic Writing for Graduate Students",
-    "author": "John M. Swales & Christine B. Feak",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF06-2",
-    "title": "Patent Law and Practice for Engineers",
-    "author": "Herbert F. Schwartz",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 6,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 6.",
-    "currentOwner": null,
-    "history": []
-  },
-  {
-    "id": "LIB1:REF07-1",
-    "title": "Project Management Body of Knowledge (PMBOK)",
-    "author": "Project Management Institute",
-    "category": "General Reference",
-    "shelfId": "SH-REF-1",
-    "row": 7,
-    "status": "on_shelf",
-    "description": "General Reference reference volume located on row 7.",
-    "currentOwner": null,
-    "history": []
+    "ratings": [],
+    "averageRating": 0,
+    "ratingsCount": 0
   }
 ]

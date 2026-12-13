@@ -19,17 +19,13 @@ export function getReadableShelfName(
 }
 
 /**
- * Formats a shelf + row into a librarian/student-friendly location label:
- * e.g. "North Shelf 1 - Row 1".
+ * Formats a shelf into a human-readable location label (e.g. "North Shelf 1").
+ * Row parameter is kept optional for backward compatibility and ignored.
  */
 export function formatShelfAndRow(
   shelfId?: string,
-  row?: number,
+  _row?: number,
   layout?: LayoutConfig | null
 ): string {
-  const shelfName = getReadableShelfName(shelfId, layout);
-  if (typeof row === 'number' && row > 0) {
-    return `${shelfName} - Row ${row}`;
-  }
-  return shelfName;
+  return getReadableShelfName(shelfId, layout);
 }

@@ -22,6 +22,10 @@ Build a mobile app (React Native, Expo, Tailwind CSS) for a college library. Stu
 4. A scan only reads. A scan never changes a record. A signed-in staff member confirms every action.
 5. When a rule here conflicts with what seems convenient, the rule wins. When the brief is silent, choose the simpler option, note the choice in a `DECISIONS.md`, and continue.
 6. Verify platform limits against current Firebase, Expo, and React Native documentation before depending on them. Section 3.3 lists the ones already checked.
+7. **Destructive Change Backups:** Before running any destructive command or database/schema migration, download and store a full backup inside the `backups/` folder at the repository root so the entire state can always be re-ported. Once the user confirms the new database works, delete the old backup to save storage.
+8. **Git Readiness:** Keep `.gitignore` updated so that after every change, the repository is clean and ready to commit and push.
+9. **System Design Log:** Keep `Agent Context/SystemDesign-Log.md` continuously updated with every architectural, schema, and UI change.
+10. **Living Instructions:** Whenever the user gives a general instruction during conversation, automatically append it to this `Agent Context/Gemini-Instructions.md` file and follow it for all subsequent work.
 
 ---
 

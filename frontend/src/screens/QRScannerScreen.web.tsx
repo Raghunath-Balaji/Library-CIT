@@ -54,6 +54,7 @@ const ShutterIcon: React.FC<{ color?: string }> = ({ color = '#ffffff' }) => (
 
 export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheckout }) => {
   const [detectedBook, setDetectedBook] = useState<Book | null>(null);
+  const [detectedCopyId, setDetectedCopyId] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [manualInputOpen, setManualInputOpen] = useState(false);
   const [typedId, setTypedId] = useState('');
@@ -199,10 +200,15 @@ export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheck
     const matched = await LibraryApiService.getBookById(clean);
     if (!matched) {
       setDetectedBook(null);
+      setDetectedCopyId(undefined);
       setStatusMessage(`No book copy found for ID "${clean}".`);
       return;
     }
 
+    const exactCopy = matched.copies?.find(
+      (c) => c.copyId.toUpperCase() === clean.toUpperCase()
+    );
+    setDetectedCopyId(exactCopy ? exactCopy.copyId : undefined);
     setDetectedBook(matched);
   };
 
@@ -211,12 +217,18 @@ export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheck
     setStatusMessage(null);
     setIsSubmitting(true);
     try {
-      const req = await LendingService.submitBorrowRequest(detectedBook);
+      const req = await LendingService.submitBorrowRequest(
+        detectedBook,
+        undefined,
+        undefined,
+        detectedCopyId
+      );
       setSessionRequests((prev) => {
         if (prev.some((r) => r.id === req.id)) return prev;
         return [...prev, req];
       });
       setDetectedBook(null);
+      setDetectedCopyId(undefined);
       setTypedId('');
       setShowBillModal(true);
     } catch (err: any) {

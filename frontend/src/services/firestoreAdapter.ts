@@ -16,6 +16,7 @@ import {
 import { db } from '../config/firebase';
 import {
   Book,
+  BookCopy,
   BookInput,
   BookHistoryEntry,
   BookOwner,
@@ -27,7 +28,13 @@ import {
   IBookRepository,
   ILendingRepository
 } from '../types';
-import { generateNextBookId } from '../utils/bookId';
+import {
+  buildCopyPrefixFromTitle,
+  generateCopiesForBook,
+  generateNextBookId,
+  getSmallestAvailableCopy,
+  resolveBookAndCopy
+} from '../utils/bookId';
 import { AuthService } from './authService';
 
 import mockLayout from '../../assets/data/layout.json';
@@ -56,8 +63,10 @@ async function ensureBooksSeeded(): Promise<void> {
             author: rawBook.author,
             category: rawBook.category,
             shelfId: rawBook.shelfId,
-            row: rawBook.row,
             status: rawBook.status || 'on_shelf',
+            totalQuantity: rawBook.totalQuantity || 1,
+            availableCount: rawBook.availableCount ?? (rawBook.totalQuantity || 1),
+            copies: rawBook.copies || [],
             description: rawBook.description || '',
             currentOwner: rawBook.currentOwner ?? null,
             history: rawBook.history || [],
@@ -132,25 +141,58 @@ export class FirestoreBookRepository implements IBookRepository {
       return { ...(exactSnap.data() as Book), id: exactSnap.id };
     }
 
-    // Fallback case-insensitive match for manually typed barcode IDs
+    // Fallback: match either Title ID (case-insensitive) or individual Copy ID (e.g. "CLRS-2")
     const all = this.cachedBooks.length > 0 ? this.cachedBooks : await this.getBooks();
-    return all.find((b) => b.id.toLowerCase() === trimmed.toLowerCase()) || null;
+    const resolved = resolveBookAndCopy(all, trimmed);
+    return resolved ? resolved.book : null;
   }
 
   async addBook(input: BookInput): Promise<Book> {
     const existing = await this.getBooks();
+    const qty = Math.max(1, input.quantity || 1);
+    const shelfLayout = (mockLayout as LayoutConfig).items.find(
+      (it) => it.type === 'shelf' && (it.shelfId === input.shelfId || it.id === input.shelfId)
+    );
+    const maxShelfBooks = (shelfLayout && shelfLayout.type === 'shelf' ? shelfLayout.maxBooks : 50) || 50;
+    const currentShelfPhysical = existing
+      .filter((b) => b.shelfId === input.shelfId)
+      .reduce((sum, b) => sum + (b.totalQuantity || b.copies?.length || 1), 0);
+
+    if (currentShelfPhysical + qty > maxShelfBooks) {
+      throw new Error(
+        `Shelf capacity exceeded (${currentShelfPhysical}/${maxShelfBooks} physical copies used).`
+      );
+    }
+
     const newId = generateNextBookId(existing, input.shelfId);
+    const basePrefix = buildCopyPrefixFromTitle(input.title, newId);
+    const usedPrefixes = new Set(
+      existing.flatMap((b) =>
+        (b.copies || []).map((c) => c.copyId.replace(/-\d+$/, '').toUpperCase())
+      )
+    );
+    const finalPrefix = usedPrefixes.has(basePrefix.toUpperCase())
+      ? `${basePrefix}-${newId.replace(/[^A-Z0-9]/gi, '').slice(-3)}`
+      : basePrefix;
+
+    const copies = generateCopiesForBook(finalPrefix, qty);
+
     const newBook: Book = {
       id: newId,
       title: input.title,
       author: input.author,
       category: input.category,
       shelfId: input.shelfId,
-      row: input.row,
       status: 'on_shelf',
+      totalQuantity: qty,
+      availableCount: qty,
+      copies,
       description: input.description || '',
       currentOwner: null,
-      history: []
+      history: [],
+      ratings: [],
+      averageRating: 0,
+      ratingsCount: 0
     };
 
     await setDoc(doc(db, BOOKS_COL, newId), newBook);
@@ -164,7 +206,6 @@ export class FirestoreBookRepository implements IBookRepository {
       author: input.author,
       category: input.category,
       shelfId: input.shelfId,
-      row: input.row,
       description: input.description || ''
     });
     const updated = await getDoc(ref);
@@ -286,7 +327,16 @@ export class FirestoreBookRepository implements IBookRepository {
   }
 
   async deleteBook(id: string): Promise<void> {
-    await deleteDoc(doc(db, BOOKS_COL, id));
+    const ref = doc(db, BOOKS_COL, id);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data() as Book;
+      const hasOut = (data.copies || []).some((c) => c.status !== 'on_shelf');
+      if (hasOut || data.status !== 'on_shelf') {
+        throw new Error('Cannot delete title while copies are borrowed or awaiting return.');
+      }
+    }
+    await deleteDoc(ref);
   }
 }
 
@@ -322,47 +372,103 @@ export class FirestoreLendingRepository implements ILendingRepository {
     };
   }
 
+  private computeBookRollup(copies: BookCopy[]) {
+    const availableCount = copies.filter((c) => c.status === 'on_shelf').length;
+    const status: Book['status'] =
+      availableCount > 0
+        ? 'on_shelf'
+        : copies.some((c) => c.status === 'return_pending')
+        ? 'return_pending'
+        : 'borrowed';
+    return { availableCount, status };
+  }
+
+  private async resolveParentBookId(
+    bookIdOrCopyId: string,
+    parentBookId?: string
+  ): Promise<string | null> {
+    if (parentBookId) return parentBookId;
+    const direct = await getDoc(doc(db, BOOKS_COL, bookIdOrCopyId));
+    if (direct.exists()) return direct.id;
+    const allSnap = await getDocs(collection(db, BOOKS_COL));
+    const allBooks = allSnap.docs.map((d) => ({ ...(d.data() as Book), id: d.id }));
+    const resolved = resolveBookAndCopy(allBooks, bookIdOrCopyId);
+    return resolved ? resolved.book.id : null;
+  }
+
   async submitBorrowRequest(
     book: Book,
     studentId?: string,
-    studentName?: string
+    studentName?: string,
+    specificCopyId?: string
   ): Promise<ActiveRequest> {
     const identity = this.resolveStudentIdentity(studentId, studentName);
 
     const bookSnap = await getDoc(doc(db, BOOKS_COL, book.id));
     if (!bookSnap.exists()) {
-      throw new Error('Book copy no longer exists in catalog.');
+      throw new Error('Book title no longer exists in catalog.');
     }
-    const liveBook = bookSnap.data() as Book;
-    if (liveBook.status !== 'on_shelf') {
-      throw new Error('This copy is currently checked out or awaiting return verification.');
-    }
+    const liveBook = { ...(bookSnap.data() as Book), id: bookSnap.id };
 
     const pendingSnap = await getDocs(
       query(
         collection(db, REQUESTS_COL),
-        where('bookId', '==', book.id),
         where('type', '==', 'borrow'),
         where('status', '==', 'pending')
       )
     );
 
-    const ownExisting = pendingSnap.docs
-      .map((d) => d.data() as ActiveRequest)
-      .find((r) => r.studentId === identity.studentId);
-    if (ownExisting) return ownExisting;
+    const allPending = pendingSnap.docs.map((d) => d.data() as ActiveRequest);
+    const reservedCopyIds = new Set(allPending.map((r) => r.bookId.toUpperCase()));
 
-    if (!pendingSnap.empty) {
-      throw new Error('Another student already has a pending borrow request for this copy.');
+    let targetCopy: BookCopy | null = null;
+    const copies = liveBook.copies && liveBook.copies.length > 0
+      ? liveBook.copies
+      : [{ copyId: `${liveBook.id}-1`, status: liveBook.status, currentOwner: liveBook.currentOwner ?? null }];
+
+    if (specificCopyId) {
+      const match = copies.find(
+        (c) => c.copyId.toUpperCase() === specificCopyId.trim().toUpperCase()
+      );
+      if (!match) {
+        throw new Error(`Copy ${specificCopyId} does not belong to this book.`);
+      }
+      if (match.status !== 'on_shelf') {
+        const nextAvail = getSmallestAvailableCopy(liveBook, reservedCopyIds);
+        throw new Error(
+          nextAvail
+            ? `Copy ${match.copyId} is unavailable. Next available: ${nextAvail.copyId}`
+            : `Copy ${match.copyId} is currently checked out.`
+        );
+      }
+      const ownExisting = allPending.find(
+        (r) => r.bookId.toUpperCase() === match.copyId.toUpperCase() && r.studentId === identity.studentId
+      );
+      if (ownExisting) return ownExisting;
+      if (reservedCopyIds.has(match.copyId.toUpperCase())) {
+        const nextAvail = getSmallestAvailableCopy(liveBook, reservedCopyIds);
+        throw new Error(
+          nextAvail
+            ? `Copy ${match.copyId} is pending approval. Next available: ${nextAvail.copyId}`
+            : `Copy ${match.copyId} already has a pending borrow request.`
+        );
+      }
+      targetCopy = match;
+    } else {
+      targetCopy = getSmallestAvailableCopy(liveBook, reservedCopyIds);
+      if (!targetCopy) {
+        throw new Error('All copies of this book are currently borrowed or pending approval.');
+      }
     }
 
-    const reqId = `REQ-${Date.now().toString().slice(-6)}`;
+    const reqId = `REQ-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 90 + 10)}`;
     const today = new Date().toISOString().split('T')[0];
 
     const newReq: ActiveRequest = {
       id: reqId,
       type: 'borrow',
-      bookId: book.id,
+      bookId: targetCopy.copyId,
+      parentBookId: liveBook.id,
       bookTitle: liveBook.title,
       bookAuthor: liveBook.author,
       category: liveBook.category,
@@ -379,6 +485,11 @@ export class FirestoreLendingRepository implements ILendingRepository {
 
   async approveBorrowRequest(requestId: string): Promise<StudentLoan | null> {
     const reqRef = doc(db, REQUESTS_COL, requestId);
+    const preReqSnap = await getDoc(reqRef);
+    if (!preReqSnap.exists()) return null;
+    const preReq = preReqSnap.data() as ActiveRequest;
+    const parentId = await this.resolveParentBookId(preReq.bookId, preReq.parentBookId);
+    if (!parentId) throw new Error('Cannot approve: parent book no longer exists.');
 
     const loan = await runTransaction(db, async (tx) => {
       const reqSnap = await tx.get(reqRef);
@@ -387,15 +498,23 @@ export class FirestoreLendingRepository implements ILendingRepository {
       const req = reqSnap.data() as ActiveRequest;
       if (req.status !== 'pending' || req.type !== 'borrow') return null;
 
-      const bookRef = doc(db, BOOKS_COL, req.bookId);
+      const bookRef = doc(db, BOOKS_COL, parentId);
       const bookSnap = await tx.get(bookRef);
       if (!bookSnap.exists()) {
-        throw new Error('Cannot approve: copy no longer exists.');
+        throw new Error('Cannot approve: book no longer exists.');
       }
 
       const bookData = bookSnap.data() as Book;
-      if (bookData.status !== 'on_shelf') {
-        throw new Error('Cannot approve: copy is no longer available on the shelf.');
+      const copies: BookCopy[] =
+        bookData.copies && bookData.copies.length > 0
+          ? [...bookData.copies]
+          : [{ copyId: req.bookId, status: bookData.status, currentOwner: bookData.currentOwner ?? null }];
+
+      const copyIdx = copies.findIndex(
+        (c) => c.copyId.toUpperCase() === req.bookId.toUpperCase()
+      );
+      if (copyIdx === -1 || copies[copyIdx].status !== 'on_shelf') {
+        throw new Error(`Cannot approve: copy ${req.bookId} is no longer available on the shelf.`);
       }
 
       const issueDate = new Date();
@@ -407,7 +526,7 @@ export class FirestoreLendingRepository implements ILendingRepository {
         year: 'numeric'
       });
       const issuedIso = issueDate.toISOString().split('T')[0];
-      const loanId = `LOAN-${Date.now().toString().slice(-6)}`;
+      const loanId = `LOAN-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 90 + 10)}`;
 
       const owner: BookOwner = {
         studentId: req.studentId,
@@ -417,6 +536,14 @@ export class FirestoreLendingRepository implements ILendingRepository {
         loanId
       };
 
+      copies[copyIdx] = {
+        ...copies[copyIdx],
+        status: 'borrowed',
+        unavailableUntil: formattedDueDate,
+        currentOwner: owner
+      };
+
+      const rollup = this.computeBookRollup(copies);
       const historyEntry: BookHistoryEntry = {
         loanId,
         studentId: req.studentId,
@@ -428,9 +555,9 @@ export class FirestoreLendingRepository implements ILendingRepository {
       const updatedHistory = [historyEntry, ...(bookData.history || [])];
 
       tx.update(bookRef, {
-        status: 'borrowed',
-        unavailableUntil: formattedDueDate,
-        currentOwner: owner,
+        copies,
+        availableCount: rollup.availableCount,
+        status: rollup.status,
         history: updatedHistory
       });
 
@@ -444,6 +571,7 @@ export class FirestoreLendingRepository implements ILendingRepository {
         loanId,
         requestId: req.id,
         bookId: req.bookId,
+        parentBookId: parentId,
         bookTitle: req.bookTitle,
         bookAuthor: req.bookAuthor,
         category: req.category,
@@ -463,6 +591,22 @@ export class FirestoreLendingRepository implements ILendingRepository {
     return loan;
   }
 
+  async approveMultipleBorrowRequests(requestIds: string[]): Promise<void> {
+    for (const id of requestIds) {
+      await this.approveBorrowRequest(id);
+    }
+  }
+
+  async approveOneAndDeclineRest(
+    keepRequestId: string,
+    declineRequestIds: string[]
+  ): Promise<void> {
+    await this.approveBorrowRequest(keepRequestId);
+    for (const id of declineRequestIds) {
+      await this.declineBorrowRequest(id);
+    }
+  }
+
   async declineBorrowRequest(requestId: string): Promise<boolean> {
     const reqRef = doc(db, REQUESTS_COL, requestId);
     const snap = await getDoc(reqRef);
@@ -473,6 +617,11 @@ export class FirestoreLendingRepository implements ILendingRepository {
 
   async submitReturnRequest(loanId: string): Promise<ActiveRequest | null> {
     const loanRef = doc(db, LOANS_COL, loanId);
+    const preLoanSnap = await getDoc(loanRef);
+    if (!preLoanSnap.exists()) return null;
+    const preLoan = preLoanSnap.data() as StudentLoan;
+    const parentId = await this.resolveParentBookId(preLoan.bookId, preLoan.parentBookId);
+
     const reqId = `REQ-${Date.now().toString().slice(-6)}`;
     const today = new Date().toISOString().split('T')[0];
 
@@ -483,14 +632,35 @@ export class FirestoreLendingRepository implements ILendingRepository {
       const loan = loanSnap.data() as StudentLoan;
       if (loan.status !== 'active') return null;
 
-      const bookRef = doc(db, BOOKS_COL, loan.bookId);
-      tx.update(bookRef, { status: 'return_pending' });
+      if (parentId) {
+        const bookRef = doc(db, BOOKS_COL, parentId);
+        const bookSnap = await tx.get(bookRef);
+        if (bookSnap.exists()) {
+          const bookData = bookSnap.data() as Book;
+          if (bookData.copies && bookData.copies.length > 0) {
+            const copies = bookData.copies.map((c) =>
+              c.copyId.toUpperCase() === loan.bookId.toUpperCase()
+                ? { ...c, status: 'return_pending' as const }
+                : c
+            );
+            const rollup = this.computeBookRollup(copies);
+            tx.update(bookRef, {
+              copies,
+              availableCount: rollup.availableCount,
+              status: rollup.status
+            });
+          } else {
+            tx.update(bookRef, { status: 'return_pending' });
+          }
+        }
+      }
       tx.update(loanRef, { status: 'return_pending' });
 
       const returnReq: ActiveRequest = {
         id: reqId,
         type: 'return',
         bookId: loan.bookId,
+        parentBookId: parentId || undefined,
         bookTitle: loan.bookTitle,
         bookAuthor: loan.bookAuthor,
         category: loan.category,
@@ -512,6 +682,11 @@ export class FirestoreLendingRepository implements ILendingRepository {
 
   async confirmReturnRequest(requestId: string, adminName?: string): Promise<boolean> {
     const reqRef = doc(db, REQUESTS_COL, requestId);
+    const preReqSnap = await getDoc(reqRef);
+    if (!preReqSnap.exists()) return false;
+    const preReq = preReqSnap.data() as ActiveRequest;
+    const parentId = await this.resolveParentBookId(preReq.bookId, preReq.parentBookId);
+
     const approver = adminName || AuthService.getCurrentUser()?.name || 'Circulation Desk';
     const today = new Date().toISOString().split('T')[0];
 
@@ -522,14 +697,14 @@ export class FirestoreLendingRepository implements ILendingRepository {
       const req = reqSnap.data() as ActiveRequest;
       if (req.status !== 'pending' || req.type !== 'return') return false;
 
-      const bookRef = doc(db, BOOKS_COL, req.bookId);
-      const bookSnap = await tx.get(bookRef);
+      const bookRef = parentId ? doc(db, BOOKS_COL, parentId) : null;
+      const bookSnap = bookRef ? await tx.get(bookRef) : null;
 
       const loanRef = req.loanId ? doc(db, LOANS_COL, req.loanId) : null;
       const loanSnap = loanRef ? await tx.get(loanRef) : null;
       const loanData = loanSnap?.exists() ? (loanSnap.data() as StudentLoan) : null;
 
-      if (bookSnap.exists()) {
+      if (bookRef && bookSnap?.exists()) {
         const bookData = bookSnap.data() as Book;
         const history = [...(bookData.history || [])];
         const histIdx = history.findIndex((h) => h.loanId === req.loanId);
@@ -549,12 +724,28 @@ export class FirestoreLendingRepository implements ILendingRepository {
           history.unshift(closedEntry);
         }
 
-        tx.update(bookRef, {
-          status: 'on_shelf',
-          unavailableUntil: deleteField(),
-          currentOwner: null,
-          history
-        });
+        if (bookData.copies && bookData.copies.length > 0) {
+          const copies: BookCopy[] = bookData.copies.map((c) => {
+            if (c.copyId.toUpperCase() === req.bookId.toUpperCase()) {
+              return { copyId: c.copyId, status: 'on_shelf', currentOwner: null };
+            }
+            return c;
+          });
+          const rollup = this.computeBookRollup(copies);
+          tx.update(bookRef, {
+            copies,
+            availableCount: rollup.availableCount,
+            status: rollup.status,
+            history
+          });
+        } else {
+          tx.update(bookRef, {
+            status: 'on_shelf',
+            unavailableUntil: deleteField(),
+            currentOwner: null,
+            history
+          });
+        }
       }
 
       if (loanRef && loanSnap?.exists()) {
@@ -574,6 +765,10 @@ export class FirestoreLendingRepository implements ILendingRepository {
 
   async declineReturnRequest(requestId: string): Promise<boolean> {
     const reqRef = doc(db, REQUESTS_COL, requestId);
+    const preReqSnap = await getDoc(reqRef);
+    if (!preReqSnap.exists()) return false;
+    const preReq = preReqSnap.data() as ActiveRequest;
+    const parentId = await this.resolveParentBookId(preReq.bookId, preReq.parentBookId);
 
     const result = await runTransaction(db, async (tx) => {
       const reqSnap = await tx.get(reqRef);
@@ -586,7 +781,28 @@ export class FirestoreLendingRepository implements ILendingRepository {
       if (loanRef && loanSnap?.exists()) {
         const loan = loanSnap.data() as StudentLoan;
         tx.update(loanRef, { status: 'active' });
-        tx.update(doc(db, BOOKS_COL, loan.bookId), { status: 'borrowed' });
+        if (parentId) {
+          const bookRef = doc(db, BOOKS_COL, parentId);
+          const bookSnap = await tx.get(bookRef);
+          if (bookSnap.exists()) {
+            const bookData = bookSnap.data() as Book;
+            if (bookData.copies && bookData.copies.length > 0) {
+              const copies: BookCopy[] = bookData.copies.map((c) =>
+                c.copyId.toUpperCase() === loan.bookId.toUpperCase()
+                  ? { ...c, status: 'borrowed' }
+                  : c
+              );
+              const rollup = this.computeBookRollup(copies);
+              tx.update(bookRef, {
+                copies,
+                availableCount: rollup.availableCount,
+                status: rollup.status
+              });
+            } else {
+              tx.update(bookRef, { status: 'borrowed' });
+            }
+          }
+        }
       }
 
       tx.update(reqRef, { status: 'rejected' });

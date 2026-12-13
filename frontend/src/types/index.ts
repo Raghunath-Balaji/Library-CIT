@@ -28,14 +28,24 @@ export interface BookReview {
   moderationStatus?: 'pending' | 'approved' | 'flagged';
 }
 
+export interface BookCopy {
+  copyId: string; // e.g. "CLRS-1", "CLRS-2"
+  status: BookStatus;
+  unavailableUntil?: string;
+  currentOwner?: BookOwner | null;
+}
+
 export interface Book {
-  id: string; // Primary Key barcode, e.g. LIB1:CS01-1
+  id: string; // Title / Master ID, e.g. "LIB1:CS01"
   title: string;
   author: string;
   category: string;
   shelfId: string;
-  row: number;
-  status: BookStatus;
+  row?: number; // Deprecated: shelves are no longer subdivided by row
+  status: BookStatus; // 'on_shelf' if availableCount > 0, else 'borrowed' / 'return_pending'
+  totalQuantity: number;
+  availableCount: number;
+  copies?: BookCopy[];
   description?: string;
   unavailableUntil?: string; // e.g. "Dec 09, 2026"
   currentOwner?: BookOwner | null;
@@ -50,14 +60,16 @@ export interface BookInput {
   author: string;
   category: string;
   shelfId: string;
-  row: number;
+  quantity?: number;
+  row?: number;
   description?: string;
 }
 
 export interface ActiveRequest {
   id: string; // e.g. "REQ-1001"
   type: 'borrow' | 'return';
-  bookId: string;
+  bookId: string; // Copy ID, e.g. "CLRS-1"
+  parentBookId?: string; // Master Title ID
   bookTitle: string;
   bookAuthor: string;
   category: string;
@@ -73,7 +85,8 @@ export interface ActiveRequest {
 export interface StudentLoan {
   loanId: string; // e.g. "LOAN-5001"
   requestId: string;
-  bookId: string;
+  bookId: string; // Copy ID, e.g. "CLRS-1"
+  parentBookId?: string; // Master Title ID
   bookTitle: string;
   bookAuthor: string;
   category: string;
@@ -200,8 +213,15 @@ export interface IBookRepository {
 
 export interface ILendingRepository {
   subscribe(listener: () => void): () => void;
-  submitBorrowRequest(book: Book, studentId?: string, studentName?: string): Promise<ActiveRequest>;
+  submitBorrowRequest(
+    book: Book,
+    studentId?: string,
+    studentName?: string,
+    specificCopyId?: string
+  ): Promise<ActiveRequest>;
   approveBorrowRequest(requestId: string): Promise<StudentLoan | null>;
+  approveMultipleBorrowRequests?(requestIds: string[]): Promise<void>;
+  approveOneAndDeclineRest?(keepRequestId: string, declineRequestIds: string[]): Promise<void>;
   declineBorrowRequest(requestId: string): Promise<boolean>;
   submitReturnRequest(loanId: string): Promise<ActiveRequest | null>;
   confirmReturnRequest(requestId: string, adminName?: string): Promise<boolean>;

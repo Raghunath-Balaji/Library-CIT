@@ -209,7 +209,7 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
   const [author, setAuthor] = useState('');
   const [category, setCategory] = useState('Computer Science');
   const [shelfId, setShelfId] = useState('SH-CS-1');
-  const [row, setRow] = useState('1');
+  const [quantity, setQuantity] = useState('5');
 
   useEffect(() => {
     AsyncStorage.getItem(RESHELVE_STORAGE_KEY)
@@ -261,6 +261,62 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
       await loadCatalog();
     } catch (err: any) {
       setActionError(err?.message || 'Failed to approve borrow request.');
+    } finally {
+      setBusyRequestId(null);
+    }
+  };
+
+  const handleApproveBorrowMultiple = async (groupKey: string, requestIds: string[]) => {
+    setActionError(null);
+    setBusyRequestId(groupKey);
+    try {
+      if (LendingService.approveMultipleBorrowRequests) {
+        await LendingService.approveMultipleBorrowRequests(requestIds);
+      } else {
+        for (const id of requestIds) {
+          await LendingService.approveBorrowRequest(id);
+        }
+      }
+      await loadCatalog();
+    } catch (err: any) {
+      setActionError(err?.message || 'Failed to approve multi-copy request.');
+    } finally {
+      setBusyRequestId(null);
+    }
+  };
+
+  const handleApproveOneAndDeclineRest = async (
+    groupKey: string,
+    keepId: string,
+    declineIds: string[]
+  ) => {
+    setActionError(null);
+    setBusyRequestId(groupKey);
+    try {
+      if (LendingService.approveOneAndDeclineRest) {
+        await LendingService.approveOneAndDeclineRest(keepId, declineIds);
+      } else {
+        await LendingService.approveBorrowRequest(keepId);
+        for (const id of declineIds) {
+          await LendingService.declineBorrowRequest(id);
+        }
+      }
+      await loadCatalog();
+    } catch (err: any) {
+      setActionError(err?.message || 'Failed to approve 1x copy.');
+    } finally {
+      setBusyRequestId(null);
+    }
+  };
+
+  const handleDeclineBorrowGroup = async (groupKey: string, requestIds: string[]) => {
+    setActionError(null);
+    setBusyRequestId(groupKey);
+    try {
+      for (const id of requestIds) {
+        await LendingService.declineBorrowRequest(id);
+      }
+      await loadCatalog();
     } finally {
       setBusyRequestId(null);
     }
@@ -323,48 +379,45 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
 
   const handleSaveBook = async () => {
     if (!title.trim() || !author.trim()) return;
+    setActionError(null);
+    try {
+      const newBook = await LibraryApiService.addBook({
+        title: title.trim(),
+        author: author.trim(),
+        category,
+        shelfId,
+        quantity: Math.max(1, parseInt(quantity, 10) || 1)
+      });
 
-    const newBook = await LibraryApiService.addBook({
-      title: title.trim(),
-      author: author.trim(),
-      category,
-      shelfId,
-      row: parseInt(row, 10) || 1
-    });
+      setTitle('');
+      setAuthor('');
+      setQuantity('5');
+      setModalVisible(false);
+      await loadCatalog();
 
-    setTitle('');
-    setAuthor('');
-    setModalVisible(false);
-    await loadCatalog();
-
-    setSelectedBookForQR(newBook);
-    setQrModalVisible(true);
+      setSelectedBookForQR(newBook);
+      setQrModalVisible(true);
+    } catch (err: any) {
+      setActionError(err?.message || 'Unable to add book.');
+    }
   };
 
   const handleDeleteBook = async (id: string) => {
-    await LibraryApiService.deleteBook(id);
-    await loadCatalog();
+    setActionError(null);
+    try {
+      await LibraryApiService.deleteBook(id);
+      await loadCatalog();
+    } catch (err: any) {
+      setActionError(err?.message || 'Cannot delete book with active loans.');
+    }
   };
 
-  const handleOpenAddFromShelfRow = (shelf: ShelfItem, rowNum: number) => {
+  const handleOpenAddFromShelfRow = (shelf: ShelfItem, _rowNum: number) => {
     setCategory(shelf.category || 'Computer Science');
     setShelfId(shelf.shelfId || shelf.id);
-    setRow(String(rowNum));
+    setQuantity('5');
     setShelfModalVisible(false);
     setModalVisible(true);
-  };
-
-  const handleMoveBookRow = async (book: Book, newRow: number) => {
-    if (book.row === newRow) return;
-    await LibraryApiService.updateBook(book.id, {
-      title: book.title,
-      author: book.author,
-      category: book.category,
-      shelfId: book.shelfId,
-      row: newRow,
-      description: book.description
-    });
-    await loadCatalog();
   };
 
   const currentAdmin = AuthService.getCurrentUser();
@@ -392,9 +445,46 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
   const safeTopPadding = Math.max(insets.top, Platform.OS === 'android' ? 24 : 16);
   const safeBottomPadding = Math.max(insets.bottom, 16);
   const totalPending = pendingBorrows.length + pendingReturns.length;
-  const activeBorrowedCount = books.filter(
-    (b) => b.status === 'borrowed' || b.status === 'return_pending'
-  ).length;
+  const activeBorrowedCount = books.reduce(
+    (sum, b) =>
+      sum +
+      (b.copies
+        ? b.copies.filter((c) => c.status === 'borrowed' || c.status === 'return_pending').length
+        : b.status !== 'on_shelf'
+        ? 1
+        : 0),
+    0
+  );
+
+  const groupedBorrowRequests = useMemo(() => {
+    const groups = new Map<
+      string,
+      {
+        key: string;
+        studentId: string;
+        studentName: string;
+        bookTitle: string;
+        shelfId: string;
+        requests: ActiveRequest[];
+      }
+    >();
+    for (const req of pendingBorrows) {
+      const titleKey = req.parentBookId || req.bookTitle.toLowerCase();
+      const gKey = `${req.studentId}::${titleKey}`;
+      if (!groups.has(gKey)) {
+        groups.set(gKey, {
+          key: gKey,
+          studentId: req.studentId,
+          studentName: req.studentName,
+          bookTitle: req.bookTitle,
+          shelfId: req.shelfId,
+          requests: []
+        });
+      }
+      groups.get(gKey)!.requests.push(req);
+    }
+    return Array.from(groups.values());
+  }, [pendingBorrows]);
 
   const pendingReshelve = useMemo(
     () => reshelveQueue.filter((item) => !item.reshelved),
@@ -434,7 +524,7 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
               bookTitle: b.title,
               bookId: b.id,
               shelfId: b.shelfId,
-              row: b.row,
+              row: b.row ?? 0,
               reshelved: true
             });
           }
@@ -567,43 +657,100 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
                 </Text>
               </View>
 
-              {pendingBorrows.length === 0 ? (
+              {groupedBorrowRequests.length === 0 ? (
                 <Text className="text-xs text-sky-700/70 py-2">
                   No pending borrow requests right now.
                 </Text>
               ) : (
-                pendingBorrows.map((item) => {
-                  const isBusy = busyRequestId === item.id;
-                  const matchedBook = books.find((b) => b.id === item.bookId);
-                  const readableLoc = formatShelfAndRow(
-                    matchedBook?.shelfId || item.shelfId,
-                    matchedBook?.row,
-                    layout
-                  );
+                groupedBorrowRequests.map((group) => {
+                  const isMulti = group.requests.length > 1;
+                  const firstReq = group.requests[0];
+                  const isBusy =
+                    busyRequestId === group.key || busyRequestId === firstReq.id;
+                  const readableLoc = getReadableShelfName(group.shelfId, layout);
+
                   return (
-                    <View key={item.id} className="bg-white rounded-lg p-3.5 mb-2.5">
-                      <Text className="text-sm font-bold text-slate-900">{item.bookTitle}</Text>
-                      <Text className="text-xs text-slate-500 mt-0.5">
-                        {item.studentName} • {readableLoc}
-                      </Text>
-                      <View className="flex-row items-center mt-3">
-                        <Pressable
-                          onPress={() => handleApproveBorrow(item.id)}
-                          disabled={isBusy}
-                          className="flex-1 py-2 rounded-lg bg-sky-600 items-center mr-2"
-                        >
-                          <Text className="text-xs font-bold text-white">
-                            {isBusy ? 'Approving...' : 'Approve'}
-                          </Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={() => handleDeclineBorrow(item.id)}
-                          disabled={isBusy}
-                          className="px-4 py-2 rounded-lg bg-slate-100 items-center"
-                        >
-                          <Text className="text-xs font-bold text-slate-600">Decline</Text>
-                        </Pressable>
+                    <View key={group.key} className="bg-white rounded-lg p-3.5 mb-2.5">
+                      <View className="flex-row items-center justify-between">
+                        <Text className="text-sm font-bold text-slate-900 flex-1 pr-2">
+                          {group.bookTitle}
+                        </Text>
+                        {isMulti && (
+                          <View className="px-2 py-0.5 rounded-full bg-sky-100">
+                            <Text className="text-[10px] font-black text-sky-800">
+                              {group.requests.length}x Requested
+                            </Text>
+                          </View>
+                        )}
                       </View>
+                      <Text className="text-xs text-slate-500 mt-0.5">
+                        {group.studentName} • {readableLoc}
+                      </Text>
+
+                      {isMulti ? (
+                        <View className="flex-row items-center mt-3">
+                          <Pressable
+                            onPress={() =>
+                              handleApproveOneAndDeclineRest(
+                                group.key,
+                                firstReq.id,
+                                group.requests.slice(1).map((r) => r.id)
+                              )
+                            }
+                            disabled={isBusy}
+                            className="flex-1 py-2 rounded-lg bg-slate-900 items-center mr-1.5"
+                          >
+                            <Text className="text-xs font-bold text-white">
+                              Approve 1x
+                            </Text>
+                          </Pressable>
+                          <Pressable
+                            onPress={() =>
+                              handleApproveBorrowMultiple(
+                                group.key,
+                                group.requests.map((r) => r.id)
+                              )
+                            }
+                            disabled={isBusy}
+                            className="flex-1 py-2 rounded-lg bg-sky-600 items-center mr-1.5"
+                          >
+                            <Text className="text-xs font-bold text-white">
+                              Approve {group.requests.length}x
+                            </Text>
+                          </Pressable>
+                          <Pressable
+                            onPress={() =>
+                              handleDeclineBorrowGroup(
+                                group.key,
+                                group.requests.map((r) => r.id)
+                              )
+                            }
+                            disabled={isBusy}
+                            className="px-3 py-2 rounded-lg bg-slate-100 items-center"
+                          >
+                            <Text className="text-xs font-bold text-slate-600">Decline</Text>
+                          </Pressable>
+                        </View>
+                      ) : (
+                        <View className="flex-row items-center mt-3">
+                          <Pressable
+                            onPress={() => handleApproveBorrow(firstReq.id)}
+                            disabled={isBusy}
+                            className="flex-1 py-2 rounded-lg bg-sky-600 items-center mr-2"
+                          >
+                            <Text className="text-xs font-bold text-white">
+                              {isBusy ? 'Approving...' : 'Approve 1x'}
+                            </Text>
+                          </Pressable>
+                          <Pressable
+                            onPress={() => handleDeclineBorrow(firstReq.id)}
+                            disabled={isBusy}
+                            className="px-4 py-2 rounded-lg bg-slate-100 items-center"
+                          >
+                            <Text className="text-xs font-bold text-slate-600">Decline</Text>
+                          </Pressable>
+                        </View>
+                      )}
                     </View>
                   );
                 })
@@ -700,9 +847,15 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
               contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
               showsVerticalScrollIndicator={false}
               renderItem={({ item }) => {
-                const isBorrowed = item.status === 'borrowed';
-                const isPendingReturn = item.status === 'return_pending';
-                const readableLocation = formatShelfAndRow(item.shelfId, item.row, layout);
+                const totalQty = item.totalQuantity || item.copies?.length || 1;
+                const availQty =
+                  typeof item.availableCount === 'number'
+                    ? item.availableCount
+                    : item.status === 'on_shelf'
+                    ? totalQty
+                    : 0;
+                const isAvailable = availQty > 0;
+                const readableLocation = getReadableShelfName(item.shelfId, layout);
 
                 return (
                   <View className="bg-white p-4 rounded-xl mb-3 shadow-xs">
@@ -712,40 +865,29 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
                         <Text className="text-xs text-slate-500 mt-0.5">{item.author}</Text>
                         <View className="flex-row items-center mt-2 flex-wrap">
                           <Text className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono font-bold mr-2">
-                            {item.id}
+                            {availQty} / {totalQty} copies
                           </Text>
                           <Text className="text-[11px] font-semibold text-slate-600">
                             {readableLocation}
                           </Text>
                         </View>
 
-                        {isPendingReturn ? (
-                          <View className="mt-2.5 p-2 rounded-lg bg-amber-50 flex-row items-center">
-                            <View className="w-2 h-2 rounded-full bg-amber-500 mr-1.5" />
-                            <Text className="text-[11px] font-bold text-amber-900">
-                              Return Pending Verification at Desk
-                            </Text>
-                          </View>
-                        ) : isBorrowed ? (
-                          <View className="mt-2.5 p-2 rounded-lg bg-rose-50">
-                            <View className="flex-row items-center">
-                              <View className="w-2 h-2 rounded-full bg-rose-500 mr-1.5" />
-                              <Text className="text-[11px] font-bold text-rose-800">
-                                Borrowed by: {item.currentOwner?.studentName || 'Student'}
-                              </Text>
-                            </View>
-                            <Text className="text-[10px] text-rose-700 mt-0.5 font-mono">
-                              Due Date: {item.currentOwner?.dueDate || item.unavailableUntil || 'Return'}
-                            </Text>
-                          </View>
-                        ) : (
-                          <View className="flex-row items-center mt-2.5">
-                            <View className="w-2 h-2 rounded-full bg-emerald-500 mr-1.5" />
-                            <Text className="text-[11px] font-bold text-emerald-700">
-                              Available on Shelf
-                            </Text>
-                          </View>
-                        )}
+                        <View className="flex-row items-center mt-2.5">
+                          <View
+                            className={`w-2 h-2 rounded-full mr-1.5 ${
+                              isAvailable ? 'bg-emerald-500' : 'bg-rose-500'
+                            }`}
+                          />
+                          <Text
+                            className={`text-[11px] font-bold ${
+                              isAvailable ? 'text-emerald-700' : 'text-rose-700'
+                            }`}
+                          >
+                            {isAvailable
+                              ? `${availQty} Available on Shelf`
+                              : 'All Copies Checked Out'}
+                          </Text>
+                        </View>
                       </View>
 
                       <View className="flex-row items-center">
@@ -1188,81 +1330,37 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
 
             <ScrollView showsVerticalScrollIndicator={false} className="mt-4">
               <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Current Custody & Status
+                Copy Inventory & Status
               </Text>
               <View className="bg-slate-50 rounded-xl p-4 mb-4">
-                {liveAuditBook?.status === 'borrowed' ? (
-                  <View>
-                    <View className="flex-row items-center mb-1">
-                      <View className="w-2.5 h-2.5 rounded-full bg-rose-500 mr-2" />
-                      <Text className="text-xs font-bold text-rose-800">
-                        Currently Held by Student
-                      </Text>
-                    </View>
-                    <Text className="text-sm font-bold text-slate-900 mt-1">
-                      {liveAuditBook.currentOwner?.studentName}
-                    </Text>
-                    <Text className="text-xs text-slate-500 font-mono mt-0.5">
-                      Student ID: {liveAuditBook.currentOwner?.studentId} • Pass:{' '}
-                      {liveAuditBook.currentOwner?.loanId}
-                    </Text>
-                    <Text className="text-xs text-rose-600 font-bold mt-1">
-                      Issued: {liveAuditBook.currentOwner?.borrowedDate} • Due:{' '}
-                      {liveAuditBook.currentOwner?.dueDate}
-                    </Text>
-                  </View>
-                ) : liveAuditBook?.status === 'return_pending' ? (
-                  <View>
-                    <View className="flex-row items-center">
-                      <View className="w-2.5 h-2.5 rounded-full bg-amber-500 mr-2" />
-                      <Text className="text-xs font-bold text-amber-800">
-                        Return Pending Desk Verification
-                      </Text>
-                    </View>
-                    <Text className="text-xs text-slate-600 mt-1">
-                      Student has initiated return. Awaiting physical inspection at circulation desk.
+                <Text className="text-xs font-bold text-slate-700 mb-2">
+                  {getReadableShelfName(liveAuditBook?.shelfId, layout)} •{' '}
+                  {liveAuditBook?.availableCount ?? 0} / {liveAuditBook?.totalQuantity ?? 1} available
+                </Text>
+                {(liveAuditBook?.copies || []).map((c) => (
+                  <View
+                    key={c.copyId}
+                    className="flex-row items-center justify-between py-1.5 border-t border-slate-200/60"
+                  >
+                    <Text className="text-xs font-mono font-bold text-slate-800">{c.copyId}</Text>
+                    <Text
+                      className={`text-[11px] font-bold ${
+                        c.status === 'on_shelf'
+                          ? 'text-emerald-700'
+                          : c.status === 'return_pending'
+                          ? 'text-amber-700'
+                          : 'text-rose-700'
+                      }`}
+                    >
+                      {c.status === 'on_shelf'
+                        ? 'On Shelf'
+                        : c.status === 'return_pending'
+                        ? 'Return Pending'
+                        : `Borrowed (${c.currentOwner?.studentName || 'Student'})`}
                     </Text>
                   </View>
-                ) : (
-                  <View className="flex-row items-center">
-                    <View className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2" />
-                    <Text className="text-xs font-bold text-emerald-800">
-                      Available ({formatShelfAndRow(liveAuditBook?.shelfId, liveAuditBook?.row, layout)})
-                    </Text>
-                  </View>
-                )}
+                ))}
               </View>
-
-              {/* Quick Row Rebalance (1-7) */}
-              {liveAuditBook && (
-                <View className="mb-4">
-                  <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                    Shelf Row Placement
-                  </Text>
-                  <View className="flex-row items-center justify-between">
-                    {[1, 2, 3, 4, 5, 6, 7].map((rNum) => {
-                      const isCurrent = liveAuditBook.row === rNum;
-                      return (
-                        <Pressable
-                          key={rNum}
-                          onPress={() => handleMoveBookRow(liveAuditBook, rNum)}
-                          className={`w-9 h-9 rounded-lg items-center justify-center ${
-                            isCurrent ? 'bg-sky-600' : 'bg-slate-100'
-                          }`}
-                        >
-                          <Text
-                            className={`text-xs font-bold ${
-                              isCurrent ? 'text-white' : 'text-slate-700'
-                            }`}
-                          >
-                            {rNum}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
-              )}
 
               <Text className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                 Lifetime Borrower Audit Trail
@@ -1408,11 +1506,11 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
                 </View>
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-slate-600 mb-1 uppercase tracking-wide">
-                    Row Number (1-7)
+                    Quantity (Copies)
                   </Text>
                   <TextInput
-                    value={row}
-                    onChangeText={setRow}
+                    value={quantity}
+                    onChangeText={setQuantity}
                     keyboardType="numeric"
                     className="bg-slate-100 text-slate-900 px-3 py-3 rounded-lg text-xs"
                   />

@@ -655,6 +655,51 @@ This log tracks every architectural and component design decision, the user requ
   - `Agent Context/SystemDesign-Log.md`
 - **Verification**: `npx tsc --noEmit` passed with 0 errors; rules audit across 31 files verified 0 emojis and 0 `StyleSheet.create`.
 
+### [2026-11-27] Read Later Bookmarks, Book Details + Nested QR, Unified History & 5-Star Reviews, Profile & Auth Redesign
+- **Domain**: frontend / UI, services, Firestore
+- **Requirement**:
+  - Add per-user `Read Later` bookmarking in `ShelfBooksModal` (replacing redundant availability text) and `ProfileScreen`.
+  - Add `BookDetailModal` with first-letter cover, author, category, description, nested `QRCodeModal` (tap outside to close), and scrollable reviews.
+  - Consolidate Collections timeline into 1 entry per loan (yellow dot = reading, grey circle + green tick = returned) with 5 clickable stars opening `BookReviewModal`.
+  - Redesign `ProfileScreen` (silhouette avatar, heavy name/stats, icons for Read Later / Reviews History / Terms / Log Out) and `AuthScreen` (pure white, `login-hero.png`, borderless rounded inputs, Quick Test Accounts slider, dummy Google button).
+- **Files Touched / Created**:
+  - `frontend/src/services/readLaterService.ts` (new)
+  - `frontend/src/components/BookDetailModal.tsx` (new)
+  - `frontend/src/components/BookReviewModal.tsx` (new)
+  - `frontend/src/components/BottomNavBar.tsx` (outlined-to-filled icons, closed book Collections icon)
+  - `frontend/src/screens/ProfileScreen.tsx`, `frontend/src/screens/CollectionsScreen.tsx`, `frontend/src/screens/AuthScreen.tsx`
+  - `frontend/src/services/firestoreAdapter.ts`, `frontend/src/services/api.ts`, `frontend/src/types/index.ts`, `frontend/src/utils/dateUtils.ts`
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+### [2026-11-29] Admin UX Redesign: Bottom Nav, Home Dashboard, Guided 3D Reshelving & Native PNG QR Export
+- **Domain**: frontend / Admin UX, 3D Map, QR Export
+- **Requirement**:
+  - Replace top admin tabs with `AdminBottomNavBar` (**Home**, **Catalog**, **Reshelve**, **Profile** without favorites or stats on Profile).
+  - Admin Home displays a compact 3D preview (`3D` badge bottom-left), heavy library stats (`Issued | Pending | Books`), and Blue Borrow / Green Return notification boxes.
+  - Full-screen Admin 3D Map hides the virtual librarian (`hideLibrarian`) and displays a bright yellow/orange 3D arrow (`arrowShelfId`) guiding step-by-step reshelving from a bottom-half card.
+  - `Reshelve` tab shows today's returns with a `View Older History` Google Photos-style `Day ----` toggle.
+  - `QRCodeModal` exports real PNG stickers (`expo-file-system` + `expo-media-library` on mobile, `<canvas>` PNG download on web).
+- **Files Touched / Created**:
+  - `frontend/src/utils/shelfUtils.ts` (new)
+  - `frontend/src/components/QRCodeModal.tsx`, `frontend/src/components/Map3DView.tsx`, `frontend/src/components/BottomNavBar.tsx`
+  - `frontend/src/screens/AdminCatalogScreen.tsx`
+- **Verification**: `npx tsc --noEmit` passed with 0 errors; `npx expo export --platform web --platform android --clear` bundled Web (472 modules) and Android (1216 modules) cleanly.
+
+### [2026-12-13] Quantity-Based Inventory, Sequential Copy IDs, Row Removal & Admin Multi-Purchase Moderation
+- **Domain**: frontend / data model, Firestore, Student & Admin UIs
+- **Requirement**:
+  - Back up full Firestore database to `db backup/` prior to destructive schema migration.
+  - Convert catalog from 1-title-1-copy to `totalQuantity`, `availableCount`, and sequential `copies[]` (`<PREFIX>-1..N`), pruning distinct titles to 6 per shelf (42 titles, 280 copies total, <= 50 copies/shelf) and removing all `row` organization.
+  - QR codes automatically select the alphanumerically smallest available copy (`X-2` < `X-10`), or show `Unavailable` when `0 / N`.
+  - Group multi-copy student borrow requests on Admin Home with `Approve 1x` / `Approve Nx` / `Decline` moderation controls.
+- **Files Touched / Created**:
+  - `frontend/src/types/index.ts`, `frontend/src/utils/bookId.ts`, `frontend/src/utils/shelfUtils.ts`
+  - `frontend/assets/data/books.json`, `frontend/src/services/firestoreAdapter.ts`, `frontend/src/services/api.ts`
+  - `frontend/src/components/ShelfBooksModal.tsx`, `frontend/src/components/BookDetailModal.tsx`, `frontend/src/components/QRCodeModal.tsx`, `frontend/src/components/BorrowBillOverlay.tsx`
+  - `frontend/src/screens/QRScannerScreen.native.tsx`, `frontend/src/screens/QRScannerScreen.web.tsx`, `frontend/src/screens/AdminCatalogScreen.tsx`
+- **Verification**: `npx tsc --noEmit` passed with 0 errors; `npx expo export --platform web --platform android --clear` bundled Web (472 modules) and Android (1216 modules) with exit code 0.
+
+
 
 
 

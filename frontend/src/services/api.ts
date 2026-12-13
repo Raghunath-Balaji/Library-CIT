@@ -1,6 +1,6 @@
 import { Book, BookInput, BookHistoryEntry, BookReview, Category, IBookRepository, LayoutConfig } from '../types';
 import { APP_CONFIG } from '../config/env';
-import { generateNextBookId } from '../utils/bookId';
+import { buildCopyPrefixFromTitle, generateCopiesForBook, generateNextBookId, resolveBookAndCopy } from '../utils/bookId';
 import { FirestoreBookRepository } from './firestoreAdapter';
 
 // Local Mock Data imports for Phase 1/offline execution
@@ -86,10 +86,9 @@ class LocalBookRepository implements IBookRepository {
   }
 
   async getBookById(id: string): Promise<Book | null> {
-    const cleanId = id.trim().toLowerCase();
-    const localMatch = localBooksState.find((b) => b.id.toLowerCase() === cleanId);
-    if (APP_CONFIG.USE_MOCK_DATA || localMatch) {
-      return localMatch ? { ...localMatch } : null;
+    const resolved = resolveBookAndCopy(localBooksState, id);
+    if (APP_CONFIG.USE_MOCK_DATA || resolved) {
+      return resolved ? { ...resolved.book } : null;
     }
     try {
       const res = await fetch(`${APP_CONFIG.BACKEND_URL}/books/${encodeURIComponent(id)}`);
@@ -102,14 +101,19 @@ class LocalBookRepository implements IBookRepository {
 
   async addBook(input: BookInput): Promise<Book> {
     const newId = generateNextBookId(localBooksState, input.shelfId);
+    const qty = Math.max(1, input.quantity || 1);
+    const prefix = buildCopyPrefixFromTitle(input.title, newId);
+    const copies = generateCopiesForBook(prefix, qty);
     const newBook: Book = {
       id: newId,
       title: input.title,
       author: input.author,
       category: input.category,
       shelfId: input.shelfId,
-      row: input.row,
       status: 'on_shelf',
+      totalQuantity: qty,
+      availableCount: qty,
+      copies,
       description: input.description || '',
       unavailableUntil: undefined,
       currentOwner: null,

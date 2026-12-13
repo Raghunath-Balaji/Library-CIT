@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { ActiveRequest, Book } from '../types';
 import { PastelBookCoverIcon, getPastelBookTheme } from './CollectionBookCardModal';
 import { formatBillShortDate } from '../utils/dateUtils';
+import { getReadableShelfName } from '../utils/shelfUtils';
 
 /**
  * Two circular arrows facing tail-to-head (camera-flip / rescan style).
@@ -104,9 +105,9 @@ export const ScannedBookBottomCard: React.FC<ScannedBookBottomCardProps> = ({
       style={{ bottom: 100 }}
       className="absolute left-4 right-4 z-40 bg-white/95 border border-slate-200 p-5 rounded-xl shadow-2xl"
     >
-      {/* Top Row: Shelf & Row Location (No "Book Verified" or Copy ID badge) */}
+      {/* Top Row: Readable Shelf Location */}
       <Text className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3">
-        Shelf {book.shelfId} • Row {book.row}
+        {getReadableShelfName(book.shelfId)}
       </Text>
 
       {/* Book Icon + Title & Author • Category (matching Collections popup style) */}
