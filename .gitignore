@@ -130,3 +130,11 @@ scratch_*
 *.tmp
 *.temp
 Screenshot*.png
+
+# From books-summary
+__pycache__/
+*.pyc
+.DS_Store
+~$*.xlsx
+graphify-out/cache/
+graphify-out/.graphify_*

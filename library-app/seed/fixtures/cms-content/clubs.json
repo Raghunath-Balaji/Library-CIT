@@ -1,0 +1,21 @@
+[
+ {
+  "name": "CIT Tech Circle",
+  "slug": "sample-tech-circle",
+  "tagline": "Builders, breakers and late-night debuggers",
+  "description": "A club for people who build things.",
+  "links": [
+   {
+    "label": "Site",
+    "url": "https://example.org/tech"
+   }
+  ],
+  "order": 1,
+  "isMock": true
+ },
+ {
+  "name": "Real Club",
+  "slug": "real-club",
+  "description": "d"
+ }
+]

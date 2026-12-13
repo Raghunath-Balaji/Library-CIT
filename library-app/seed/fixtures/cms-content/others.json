@@ -1,0 +1,121 @@
+{
+ "reel": [
+  {
+   "headline": "Headline",
+   "topics": [
+    "operating-systems"
+   ],
+   "type": "fact",
+   "titleId": "T1326",
+   "ctaKind": "title",
+   "ctaId": "T1326",
+   "id": "sample-reel-1",
+   "isMock": true
+  }
+ ],
+ "roadmap": [
+  {
+   "slug": "devops",
+   "title": "DevOps",
+   "domain": "Infrastructure",
+   "summary": "s",
+   "level": "Beginner",
+   "estWeeks": 12,
+   "stages": [
+    {
+     "id": "stage-1",
+     "title": "Stage 1",
+     "description": "d",
+     "topics": [
+      "linux"
+     ],
+     "pinnedTitleIds": [
+      "T1203"
+     ],
+     "freeResources": [
+      {
+       "label": "Docs",
+       "url": "https://git-scm.com/book"
+      }
+     ],
+     "outcomes": [
+      "o"
+     ]
+    },
+    {
+     "id": "stage-2",
+     "title": "Stage 2",
+     "description": "d",
+     "topics": [
+      "linux"
+     ]
+    },
+    {
+     "id": "stage-3",
+     "title": "Stage 3",
+     "description": "d",
+     "topics": [
+      "linux"
+     ],
+     "optional": true,
+     "estHours": 10
+    }
+   ],
+   "isMock": true
+  }
+ ],
+ "weeklyIssue": [
+  {
+   "week": "2026-W50",
+   "title": "Tech Weekly",
+   "intro": "Hi",
+   "items": [
+    {
+     "kind": "news",
+     "title": "Item 1",
+     "url": "https://example.org/1",
+     "source": "Example",
+     "note": "Why it matters."
+    },
+    {
+     "kind": "repo",
+     "title": "Item 2",
+     "url": "https://example.org/2",
+     "source": "Example",
+     "note": "Why it matters.",
+     "repoStars": 120,
+     "repoLanguage": "Python",
+     "repoLicense": "MIT",
+     "linkedTitleIds": [
+      "T1551"
+     ],
+     "topics": [
+      "linux"
+     ]
+    },
+    {
+     "kind": "news",
+     "title": "Item 3",
+     "url": "https://example.org/3",
+     "source": "Example",
+     "note": "Why it matters."
+    },
+    {
+     "kind": "news",
+     "title": "Item 4",
+     "url": "https://example.org/4",
+     "source": "Example",
+     "note": "Why it matters."
+    },
+    {
+     "kind": "news",
+     "title": "Item 5",
+     "url": "https://example.org/5",
+     "source": "Example",
+     "note": "Why it matters."
+    }
+   ],
+   "isMock": true
+  }
+ ]
+}
