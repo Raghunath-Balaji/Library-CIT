@@ -11,6 +11,7 @@ import { QRScannerScreen } from './QRScannerScreen';
 import { ProfileScreen } from './ProfileScreen';
 import { BinderScreen } from './BinderScreen';
 import { RoadmapsScreen } from './RoadmapsScreen';
+import { ExploreScreen } from './ExploreScreen';
 import { BookDetailModal } from '../components/BookDetailModal';
 import { LibraryApiService } from '../services/api';
 import { Book, LayoutConfig, ShelfItem } from '../types';
@@ -116,7 +117,10 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
             {/* TAB 3: ROADMAPS (CAREER STUDY PATHS) */}
             {currentTab === 'roadmaps' && <RoadmapsScreen />}
 
-            {/* TAB 4: QR SCANNER */}
+            {/* TAB 4: EXPLORE (CLUB PODCASTS & BLOGS) */}
+            {currentTab === 'explore' && <ExploreScreen />}
+
+            {/* TAB 5: QR SCANNER */}
             {currentTab === 'scanner' && (
               <QRScannerScreen
                 onSuccessCheckout={() => setOverlayView('collections')}

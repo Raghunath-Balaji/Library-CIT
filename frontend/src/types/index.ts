@@ -273,4 +273,22 @@ export interface ILendingRepository {
   getAllActiveRequests(): Promise<ActiveRequest[]>;
 }
 
+export type ExploreItemType = 'podcast' | 'blog';
+
+export interface ExploreItem {
+  id: string;
+  type: ExploreItemType;
+  title: string;
+  clubName: string;
+  author: string;
+  publishedAt: string;
+  durationOrReadTime: string;
+  category: string;
+  accentColor: string;
+  summary: string;
+  content: string[];
+  highlights?: string[];
+  featured?: boolean;
+}
+
 

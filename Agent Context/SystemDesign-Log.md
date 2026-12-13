@@ -726,6 +726,40 @@ This log tracks every architectural and component design decision, the user requ
   - `frontend/src/components/Map3DView.tsx`
 - **Verification**: `npx tsc --noEmit` and `npx expo export --platform web --platform android --clear` verified.
 
+### [2026-12-13] Walkable 3D Library (v4) Architecture, Local Three.js, & Performance Decisions
+- **Domain**: frontend / 3D Map, Performance, Architecture Planning
+- **Requirement**:
+  - Upgrade `Map3DView.tsx` to a 24 × 18 × 4.8m walkable architectural library hall (walnut/brass racks, 2 study zones, 12m reception desk, 3 left-wall sunlit windows, back-wall CIT logo, right-wall brass door, low-poly people, and `#2FBFB0` teal path chevrons).
+  - Replace the Phase 1 `cdnjs.cloudflare.com` Three.js CDN script with a locally bundled `three.min.js` for 100% offline reliability, zero network latency, and deterministic versioning.
+  - Enforce mobile battery and low-end GPU budgets: `THREE.InstancedMesh` for books/racks/furniture (< 45 draw calls, < 95k triangles), render-on-demand (no idle 60fps loop), single-bake static shadow maps (`512×512`), and an FPS guard that auto-drops to a Lite tier.
+  - Skip heavy full-screen `UnrealBloomPass` and `Reflector` planar reflections on mobile WebViews in favor of low-roughness tiled materials and baked sunlight patches (avoiding 2–3× GPU/battery overhead).
+  - Preserve all 13 existing Firebase `shelfId`s (`SH-CS-1..SH-REF-1`, `SH-EST-1..6`) across the 4 double-sided racks (8 faces), back-wall shelves, and right-wall shelf so `books` and `bookLocations` require zero DB rewrites.
+  - Note: `books-summary-main/` is no longer needed at runtime once the 116 enriched books are in Firestore and `frontend/assets/data/books.json` (only `titles.csv` / `CIT_Library_Organized.xlsx` are needed if importing the remaining 4,106 titles later).
+- **Files Touched / Created**:
+  - `Agent Context/SystemDesign-Log.md`
+- **Verification**: Logged design decisions and polygon/battery budgets prior to Phase 1 implementation.
+
+### [2026-12-13] Main 3D Library Architectural Look & Layout Upgrade (Orbitable Isometric View)
+- **Domain**: frontend / 3D Map (`Map3DView.tsx`)
+- **Requirement**:
+  - Upgraded the main 3D library hall in `Map3DView.tsx` to the v4 architectural aesthetic while keeping the existing 360° orbitable isometric controls (deferring first-person walkable mode).
+  - Implemented the `24m × 18m × 4.5m` hall with warm light grey `#D2CCC1` walls, large-format `1.2m` tiled floor with subtle grout lines, 3 tall sunlit left-wall windows (`x=0`, dark aluminium frames, mullions, white stone sills, floor sun patches), right-wall brass entrance doorway (`x=24, z=15`), and back-wall CIT logo (`x=12, y=2.35`) with brass border and two picture lights flanked by 8-level walnut/brass wall bookshelves.
+  - Built 4 double-sided walnut/brass racks (`x=3.4, 9.8, 13.0, 19.4`, 7 levels, brass end/call-number plates) and 2 study zones (`x=6.6, 16.2`, 3 reading desks each with brass legs, green banker's lamps, and stylized seated readers), plus the 12m walnut & white-stone reception desk (`x=8.5, z=16.0`), 3 monitors, plants, right-wall small shelf (`x=23.75, z=12.4`), and Virtual Librarian.
+  - Consolidated all jewel-tone book spines across racks and wall shelves into a single `THREE.InstancedMesh` draw call, added `#2FBFB0` soft teal bay selection highlight + floor path chevrons from the entrance door, and preserved all 13 Firebase `shelfId`s (`SH-CS-1..SH-REF-1`, `SH-EST-1..6`) and Admin reshelve guide arrow support.
+- **Files Touched / Created**:
+  - `frontend/src/components/Map3DView.tsx`
+- **Verification**: `npx tsc --noEmit` -> exit 0; `npx expo export --platform web --platform android --clear` -> exit 0 (477 Web modules, 1221 Android modules).
+
+### [2026-12-13] Explore Section (Campus Club Podcasts & Blogs)
+- **Domain**: frontend / Explore (`ExploreScreen.tsx`, `exploreService.ts`, `BottomNavBar.tsx`, `StudentMapScreen.tsx`)
+- **Requirement**:
+  - Added an `Explore` tab to the student floating bottom navigation bar (`Home`, `Binder`, `Roadmaps`, `Explore`, `Scan QR`) with a matching outlined/filled compass icon.
+  - Built `ExploreService` (`exploreService.ts`) with modular campus club podcasts and engineering blogs (AI & Data Society, Robotics & Mechatronics Guild, CIT Coding Club, IEEE Student Branch, Aero & Design Club, Literary & Debate Society) plus `AsyncStorage` bookmark persistence.
+  - Built `ExploreScreen.tsx` with search filtering, `All` / `Podcasts` / `Club Blogs` / `Saved` filter pills, a Featured Podcast spotlight card, interactive podcast mini-player bar with progress scrub, and a center-island Reader / Show-Notes modal with timestamps and key takeaways.
+- **Files Touched / Created**:
+  - `frontend/src/types/index.ts`, `frontend/src/services/exploreService.ts`, `frontend/src/screens/ExploreScreen.tsx`, `frontend/src/components/BottomNavBar.tsx`, `frontend/src/screens/StudentMapScreen.tsx`
+- **Verification**: `npx tsc --noEmit` -> exit 0; `npx expo export --platform web --platform android` -> exit 0 (479 Web modules, 1223 Android modules).
+
 
 
 

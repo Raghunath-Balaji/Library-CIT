@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Path, Rect, Circle } from 'react-native-svg';
 
-export type NavTab = 'home' | 'binder' | 'roadmaps' | 'scanner';
+export type NavTab = 'home' | 'binder' | 'roadmaps' | 'explore' | 'scanner';
 export type AdminNavTab = 'home' | 'catalog' | 'reshelve' | 'profile';
 
 interface BottomNavBarProps {
@@ -163,11 +163,32 @@ const RoadmapsIcon: React.FC<{ active: boolean }> = ({ active }) => (
   </Svg>
 );
 
+const ExploreIcon: React.FC<{ active: boolean }> = ({ active }) => (
+  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+    <Circle
+      cx="12"
+      cy="12"
+      r="9"
+      stroke={active ? '#0284c7' : '#475569'}
+      strokeWidth={2}
+      fill={active ? '#0284c7' : 'none'}
+    />
+    <Path
+      d="M15.5 8.5l-2 5-5 2 2-5 5-2z"
+      stroke={active ? '#ffffff' : '#475569'}
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+      fill={active ? '#ffffff' : 'none'}
+    />
+  </Svg>
+);
+
 export const BottomNavBar: React.FC<BottomNavBarProps> = ({ currentTab, onSelectTab }) => {
   const tabs: { id: NavTab; label: string; icon: React.FC<{ active: boolean }> }[] = [
     { id: 'home', label: 'Home', icon: HomeIcon },
     { id: 'binder', label: 'Binder', icon: BinderIcon },
     { id: 'roadmaps', label: 'Roadmaps', icon: RoadmapsIcon },
+    { id: 'explore', label: 'Explore', icon: ExploreIcon },
     { id: 'scanner', label: 'Scan QR', icon: ScannerIcon }
   ];
 
@@ -204,7 +225,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({ currentTab, onSelect
               onPress={() => onSelectTab(tab.id)}
               hitSlop={16}
               style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
-              className="flex-col items-center justify-center py-1.5 px-3 bg-transparent"
+              className="flex-col items-center justify-center py-1.5 px-2 bg-transparent"
             >
               <Icon active={isActive} />
               <Text
