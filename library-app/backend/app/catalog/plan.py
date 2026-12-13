@@ -12,6 +12,22 @@ COPY_CATALOG_FIELDS = ("accNo", "titleId", "title", "author", "category", "depar
                        "callNo", "availDept", "dataFlags")
 
 
+POST_LAUNCH_WRITE_CAP = 8000  # Spark allows 20,000 writes a day; keep headroom for the app itself once students use it
+
+
+def write_cap(arg_cap: int | None, target: str | None) -> int | None:
+    """The per-run write cap of an incremental tool: the flag if given, else 8,000 on a real project, none on the emulator."""
+    if arg_cap is not None:
+        return arg_cap
+    return POST_LAUNCH_WRITE_CAP if target == "project" else None
+
+
+def enforce_write_cap(n_writes: int, cap: int | None) -> None:
+    if cap is not None and n_writes > cap:
+        raise SystemExit(f"refusing to run: this would write {n_writes} documents, over the cap of {cap} a day "
+                         "(--max-writes-per-day). A first load goes through scripts/first_load.py, which resumes across days.")
+
+
 @dataclass
 class WritePlan:
     ops: list = field(default_factory=list)  # (collection, id, data, merge)

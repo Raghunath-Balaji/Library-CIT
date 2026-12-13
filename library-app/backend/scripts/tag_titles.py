@@ -44,6 +44,8 @@ def parse_args(argv=None):
     p.add_argument("--apply", action="store_true")
     p.add_argument("--emit-batch")
     p.add_argument("--apply-llm-results")
+    p.add_argument("--max-writes-per-day", type=int, default=None,
+                   help="refuse a run that would write more (default 8000 on a real project, none on the emulator)")
     p.add_argument("--target", choices=["emulator", "project"], default=None)
     p.add_argument("--project")
     p.add_argument("--confirm-project")
@@ -119,6 +121,9 @@ def run(args, store) -> dict:
             report["batchRequests"] = len(reqs)
 
     if args.apply and ops:
+        from app.catalog.plan import enforce_write_cap, write_cap
+
+        enforce_write_cap(len(ops), write_cap(args.max_writes_per_day, args.target))
         store.commit(ops)
         Publisher(store, None).mark_dirty(["catalog"])  # the catalog pack carries the topics column
         report["applied"] = True

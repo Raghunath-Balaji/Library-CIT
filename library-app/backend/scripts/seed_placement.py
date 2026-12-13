@@ -47,6 +47,8 @@ def parse_args(argv=None):
     p.add_argument("--run-id")
     p.add_argument("--from-csv")
     p.add_argument("--apply", action="store_true")
+    p.add_argument("--max-writes-per-day", type=int, default=None,
+                   help="refuse a run that would write more (default 8000 on a real project, none on the emulator)")
     p.add_argument("--reseed-confirmed", action="store_true")
     p.add_argument("--target", choices=["emulator", "project"], default=None)
     p.add_argument("--project")
@@ -94,7 +96,7 @@ def run_id_for(assign: dict, given: str | None) -> str:
     return h[:10]
 
 
-def apply_to_db(db, cfg, assign, call_ranges, by_id, run_id, csv_path, summary, *, reseed_confirmed=False, now=None) -> dict:
+def apply_to_db(db, cfg, assign, call_ranges, by_id, run_id, csv_path, summary, *, reseed_confirmed=False, now=None, max_writes=None) -> dict:
     now = now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     ids = sorted(by_id)
     existing = db.get_many("books", ids)
@@ -180,6 +182,7 @@ def apply_to_db(db, cfg, assign, call_ranges, by_id, run_id, csv_path, summary, 
         written["run"] = 1
 
     allops = book_ops + ops
+    ic.enforce_write_cap(len(allops), max_writes)
     for i in range(0, len(allops), BATCH):
         db.commit(allops[i:i + BATCH])
     written["books"] = len(book_ops)
@@ -206,7 +209,8 @@ def main(argv=None) -> int:
         emulator = (args.target or "emulator") == "emulator"
         project = os.environ.get("GCLOUD_PROJECT", "demo-library") if emulator else args.project
         db = ic.FirestorePort(project, emulator)
-        report["applied"] = apply_to_db(db, cfg, assign, ranges, by_id, run_id, csv_path, summary, reseed_confirmed=args.reseed_confirmed)
+        report["applied"] = apply_to_db(db, cfg, assign, ranges, by_id, run_id, csv_path, summary, reseed_confirmed=args.reseed_confirmed,
+                                     max_writes=ic.write_cap(args.max_writes_per_day, args.target))
     print(json.dumps(report, sort_keys=True, indent=2))
     return 0
 

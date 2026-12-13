@@ -26,7 +26,8 @@ sys.path.insert(0, str(HERE.parents[1]))
 
 from app.catalog.importer import CatalogDocs, build_documents, compute_availability, read_workbook  # noqa: E402,F401
 from app.catalog.plan import (  # noqa: E402,F401  (re-exported: tests and other scripts import these from here)
-    BATCH, COPY_CATALOG_FIELDS, DEMO_ID, FirestorePort, WritePlan, _changed, apply_plan, load_existing, plan_writes, purge_demo)
+    BATCH, COPY_CATALOG_FIELDS, DEMO_ID, FirestorePort, WritePlan, _changed, apply_plan, enforce_write_cap, load_existing, plan_writes,
+    purge_demo, write_cap)
 
 REPO = HERE.parents[3]
 DEFAULT_XLSX = REPO / "data" / "CIT_Library_Organized.xlsx"
@@ -41,6 +42,8 @@ def parse_args(argv=None):
     p.add_argument("--target", choices=["emulator", "project"], default=None)
     p.add_argument("--project")
     p.add_argument("--confirm-project")
+    p.add_argument("--max-writes-per-day", type=int, default=None,
+                   help="refuse a run that would write more (default 8000 on a real project, none on the emulator)")
     p.add_argument("--purge-demo", action="store_true", help="delete demo copies (LIB1:CS01-1 style)")
     return p.parse_args(argv)
 
@@ -80,6 +83,7 @@ def main(argv=None) -> int:
     out = {"dryRun": args.dry_run, "readExisting": True, "target": args.target or "emulator",
            "summary": docs.summary(), "plan": plan.stats}
     if not args.dry_run:
+        enforce_write_cap(len(plan.ops), write_cap(args.max_writes_per_day, args.target))
         out["applied"] = apply_plan(db, plan)
         if args.purge_demo:
             out["purged"] = {k: len(v) for k, v in purge_demo(db).items()}
