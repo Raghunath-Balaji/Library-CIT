@@ -38,6 +38,8 @@ def parse_args(argv=None):
     p.add_argument("--project")
     p.add_argument("--confirm-project")
     p.add_argument("--bucket")
+    p.add_argument("--storage", choices=["gcs", "firestore"], default=None,
+                   help="where --upload puts the pack bytes; default firestore in the free edition, gcs in full")
     p.add_argument("--write-manifest", action="store_true")
     return p.parse_args(argv)
 
@@ -78,7 +80,16 @@ def main(argv=None) -> int:
     v = cur["v"] if unchanged else (cur["v"] + 1 if cur else 1)
     url = cur["url"] if unchanged else f"catalog.v{v}.json.gz"
 
-    if args.upload and not unchanged:
+    from app.edition import get_edition
+
+    where = args.storage or ("firestore" if get_edition() == "free" else "gcs")
+    if args.upload and not unchanged and where == "firestore":
+        from app.cms.firestore_store import FirestoreStore
+        from app.packs.firestore_storage import FirestorePackStorage
+
+        fs_store = FirestoreStore(args.project or os.environ.get("GCLOUD_PROJECT", "demo-library"), args.upload == "emulator")
+        url = FirestorePackStorage(fs_store).upload("catalog", v, blob)
+    elif args.upload and not unchanged:
         from google.cloud import storage as gcs
 
         host = os.environ.get("FIREBASE_STORAGE_EMULATOR_HOST") if args.upload == "emulator" else None

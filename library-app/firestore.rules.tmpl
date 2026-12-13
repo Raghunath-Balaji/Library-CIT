@@ -214,6 +214,15 @@ service cloud.firestore {
     match /insights/{x}      { allow read: if isAdmin(); allow write: if false; }
     match /auditLog/{x}      { allow read: if isAdmin(); allow write: if false; }
 
+    // @free begin
+    // ---- free edition: published packs live in Firestore (bytes docs, chunks above 750 KB); written by the admin tool only ----
+    match /packs/{id} {
+      allow read: if authed();
+      allow write: if false;
+      match /chunks/{c} { allow read: if authed(); allow write: if false; }
+    }
+    // @free end
+
     // --- V6 begin --- (append-only: lane V6 adds its match blocks here)
     // --- V6 end ---
     // --- V7 begin --- (append-only: lane V7 adds its match blocks here)

@@ -4,6 +4,7 @@ import { copyIdFromAccNo } from '../utils/bookId';
 import { searchItems } from './catalogSearch';
 import { firestoreManifestSource } from './packs/manifest';
 import { syncPack } from './packs/packCache';
+import { fetchFirestorePackText, isFsPackUrl } from './packs/firestorePackSource';
 import { defaultPackStore, PackStore } from './packs/packStore';
 
 export interface CatalogTitle {
@@ -137,6 +138,7 @@ export function catalogToBooks(c: CatalogIndex): Book[] {
 }
 
 export async function fetchPackText(url: string): Promise<string> {
+  if (isFsPackUrl(url)) return fetchFirestorePackText(url); // free edition: pack bytes in Firestore docs
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.text();

@@ -2,7 +2,7 @@ import { RulesTestEnvironment, assertFails, assertSucceeds } from '@firebase/rul
 import { collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import fs from 'fs';
 import path from 'path';
-import { UID, Who, db, itFree, itFull, makeEnv, seed } from './helpers';
+import { EDITION, UID, Who, db, itFree, itFull, makeEnv, seed } from './helpers';
 
 let env: RulesTestEnvironment;
 
@@ -31,7 +31,8 @@ const COVERED = new Set([
   'titles', 'titleContent', 'topics', 'clubs', 'posts', 'reels', 'roadmaps', 'weeklyIssues',
   'reshelveTasks', 'placementRuns', 'shelfModel', 'locationEvents',
   'feedback', 'bookRequests', 'userRoadmaps', 'requestVoters', 'requestOwners',
-  'userStats', 'leaderboards', 'usage', 'rateLimits', 'insights', 'auditLog', 'notifications', 'mailLog'
+  'userStats', 'leaderboards', 'usage', 'rateLimits', 'insights', 'auditLog', 'notifications', 'mailLog',
+  ...(EDITION === 'free' ? ['packs'] : [])
 ]);
 
 describe('coverage guard', () => {
@@ -352,6 +353,29 @@ describe('read-all / admin-write config collections', () => {
       await assertSucceeds(set('admin', `${col}/d1`, { a: 2 }));
     });
   }
+});
+
+describe('free edition: packs in Firestore', () => {
+  itFree('signed-in student reads a pack doc and its chunks; nobody but the Admin SDK writes', async () => {
+    await put('packs/catalog@v1', { name: 'catalog', v: 1, nChunks: 2 });
+    await put('packs/catalog@v1/chunks/0', { i: 0 });
+    await assertSucceeds(get('alice', 'packs/catalog@v1'));
+    await assertSucceeds(get('alice', 'packs/catalog@v1/chunks/0'));
+    await assertFails(set('alice', 'packs/catalog@v1', { v: 2 }));
+    await assertFails(set('admin', 'packs/catalog@v2', { v: 2 }));
+    await assertFails(upd('admin', 'packs/catalog@v1', { v: 2 }));
+    await assertFails(del('admin', 'packs/catalog@v1'));
+    await assertFails(set('admin', 'packs/catalog@v1/chunks/1', { i: 1 }));
+    await assertFails(set('alice', 'packs/catalog@v1/chunks/1', { i: 1 }));
+  });
+  itFree('anonymous and off-domain identities cannot read packs', async () => {
+    await put('packs/catalog@v1', { name: 'catalog' });
+    for (const who of BAD_IDENTITIES) await assertFails(get(who, 'packs/catalog@v1'));
+  });
+  itFull('the full edition has no packs collection (Storage is used)', async () => {
+    await put('packs/catalog@v1', { name: 'catalog' });
+    await assertFails(get('alice', 'packs/catalog@v1'));
+  });
 });
 
 describe('titles: admin only (students use the catalog pack)', () => {
