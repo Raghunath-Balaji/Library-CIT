@@ -1,0 +1,17 @@
+[
+ {
+  "slug": "linux",
+  "name": "Linux",
+  "isMock": true
+ },
+ {
+  "slug": "c-programming",
+  "name": "C programming",
+  "isMock": true
+ },
+ {
+  "slug": "operating-systems",
+  "name": "Operating systems",
+  "isMock": true
+ }
+]
