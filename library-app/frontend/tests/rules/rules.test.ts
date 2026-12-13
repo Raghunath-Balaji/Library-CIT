@@ -1,5 +1,5 @@
 import { RulesTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { Timestamp, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { Timestamp, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import fs from 'fs';
 import path from 'path';
 import { EDITION, UID, Who, db, itFree, itFull, makeEnv, seed } from './helpers';
@@ -710,13 +710,13 @@ describe('feedback', () => {
 
 describe('bookRequests', () => {
   const br = (over: object = {}) => ({ title: 'Rust', requestedBy: UID.alice, voteCount: 0, status: 'open', ...over });
-  it('students read; nobody creates from the client (API-only writes bypass no caps)', async () => {
+  itFull('students read; nobody creates from the client (API-only writes bypass no caps)', async () => {
     await put('bookRequests/b1', br());
     await assertSucceeds(get('bob', 'bookRequests/b1'));
     await assertFails(set('alice', 'bookRequests/b9', br()));
     await assertFails(set('admin', 'bookRequests/b9', br()));
   });
-  it('student cannot pre-load votes, set status, or create for another uid', async () => {
+  itFull('student cannot pre-load votes, set status, or create for another uid', async () => {
     await assertFails(set('alice', 'bookRequests/b2', br({ voteCount: 50 })));
     await assertFails(set('alice', 'bookRequests/b2', br({ status: 'ordered' })));
     await assertFails(set('alice', 'bookRequests/b2', br({ requestedBy: UID.bob })));
@@ -727,12 +727,90 @@ describe('bookRequests', () => {
     await assertSucceeds(upd('admin', 'bookRequests/b1', { status: 'ordered', adminNote: 'ordered' }));
     await assertFails(upd('admin', 'bookRequests/b1', { title: 'other' }));
   });
-  it('votes: owner reads/creates/deletes own vote only', async () => {
+  itFull('votes: owner reads/creates/deletes own vote only', async () => {
     await assertSucceeds(set('bob', `bookRequests/b1/votes/${UID.bob}`, { at: 'now' }));
     await assertSucceeds(get('bob', `bookRequests/b1/votes/${UID.bob}`));
     await assertFails(get('alice', `bookRequests/b1/votes/${UID.bob}`));
     await assertFails(set('alice', `bookRequests/b1/votes/${UID.bob}`, { at: 'now' }));
     await assertSucceeds(del('bob', `bookRequests/b1/votes/${UID.bob}`));
+  });
+
+  describe('free edition request ledger', () => {
+    const DAY = Math.floor(Date.now() / 86_400_000);
+    const REQ = (id: string) => `bookRequests/${id}`;
+    const newDoc = (over: object = {}) => ({ title: 'Rust in Action', normTitle: 'rust in action', status: 'open', voteCount: 1, createdAt: serverTimestamp(), ...over });
+    const priv = (uid: string) => `users/${uid}/private/requests`;
+    const batch = (who: Who, ops: (b: ReturnType<typeof writeBatch>, d: ReturnType<typeof db>) => void) => {
+      const d = db(env, who);
+      const b = writeBatch(d);
+      ops(b, d);
+      return b.commit();
+    };
+    const create = (who: Who, uid: string, id: string, over: { doc?: object; priv?: object; voter?: object | null } = {}) =>
+      batch(who, (b, d) => {
+        b.set(doc(d, REQ(id)), newDoc(over.doc));
+        if (over.voter !== null) b.set(doc(d, `${REQ(id)}/voters/${uid}`), over.voter ?? { at: serverTimestamp() });
+        b.set(doc(d, priv(uid)), over.priv ?? { ids: [id], day: DAY, dayCount: 1 });
+      });
+    const voteBatch = (who: Who, uid: string, id: string, count: number, withVoter = true) =>
+      batch(who, (b, d) => {
+        if (withVoter) b.set(doc(d, `${REQ(id)}/voters/${uid}`), { at: serverTimestamp() });
+        b.update(doc(d, REQ(id)), { voteCount: count });
+      });
+
+    itFree('creates a request with its voter doc and private ledger in one commit', async () => {
+      await assertSucceeds(create('alice', UID.alice, 'rust-in-action-1'));
+      await assertSucceeds(get('bob', REQ('rust-in-action-1')));
+    });
+    itFree('rejects a malformed create: count, status, extra field, no voter doc, no ledger entry, bad id', async () => {
+      await assertFails(create('alice', UID.alice, 'a-1', { doc: { voteCount: 5 } }));
+      await assertFails(create('alice', UID.alice, 'a-2', { doc: { status: 'ordered' } }));
+      await assertFails(create('alice', UID.alice, 'a-3', { doc: { requestedBy: UID.alice } }));
+      await assertFails(create('alice', UID.alice, 'a-4', { voter: null }));
+      await assertFails(create('alice', UID.alice, 'a-5', { priv: { ids: [], day: DAY, dayCount: 1 } }));
+      await assertFails(create('alice', UID.alice, 'A_6'));
+      await assertFails(create('alice', UID.alice, 'a-7', { doc: { title: 'x'.repeat(121) } }));
+    });
+    itFree('one vote per student: second vote and a vote without a voter doc are denied; counts move by exactly one', async () => {
+      await assertSucceeds(create('alice', UID.alice, 'b-1'));
+      await assertSucceeds(voteBatch('bob', UID.bob, 'b-1', 2));
+      await assertFails(voteBatch('bob', UID.bob, 'b-1', 3)); // double vote
+      await assertFails(voteBatch('alice', UID.alice, 'b-1', 3)); // the requester already voted
+      await assertFails(voteBatch('admin', UID.admin, 'b-1', 4)); // +2
+      await assertFails(voteBatch('admin', UID.admin, 'b-1', 3, false)); // bump with no voter doc
+      await assertFails(batch('admin', (b, d) => { b.set(doc(d, `${REQ('b-1')}/voters/${UID.bob}`), { at: serverTimestamp() }); b.update(doc(d, REQ('b-1')), { voteCount: 3 }); })); // voter for another uid
+    });
+    itFree('voter docs: only the owner can get, nobody lists, none update or delete', async () => {
+      await assertSucceeds(create('alice', UID.alice, 'c-1'));
+      await assertSucceeds(get('alice', `${REQ('c-1')}/voters/${UID.alice}`));
+      await assertFails(get('bob', `${REQ('c-1')}/voters/${UID.alice}`));
+      await assertFails(getDocs(collection(db(env, 'bob'), `${REQ('c-1')}/voters`)));
+      await assertFails(del('alice', `${REQ('c-1')}/voters/${UID.alice}`));
+      await assertFails(upd('alice', `${REQ('c-1')}/voters/${UID.alice}`, { at: new Date() }));
+    });
+    itFree('caps: a 21st open request and a 6th request in a day are denied; other students cannot touch the ledger', async () => {
+      const ids = Array.from({ length: 20 }, (_, i) => `old-${i}`);
+      await put(priv(UID.alice), { ids, day: DAY - 1, dayCount: 3 });
+      await assertFails(create('alice', UID.alice, 'new-21', { priv: { ids: [...ids, 'new-21'], day: DAY, dayCount: 1 } }));
+      await put(priv(UID.bob), { ids: ['x-1', 'x-2', 'x-3', 'x-4', 'x-5'], day: DAY, dayCount: 5 });
+      await assertFails(create('bob', UID.bob, 'new-6', { priv: { ids: ['x-1', 'x-2', 'x-3', 'x-4', 'x-5', 'new-6'], day: DAY, dayCount: 6 } }));
+      await assertFails(create('bob', UID.bob, 'new-6b', { priv: { ids: ['x-1', 'x-2', 'x-3', 'x-4', 'x-5', 'new-6b'], day: DAY, dayCount: 1 } })); // counter reset lie
+      await assertFails(get('alice', priv(UID.bob)));
+      await assertFails(set('alice', priv(UID.bob), { ids: [], day: DAY, dayCount: 0 }));
+      await assertFails(set('alice', priv(UID.alice), { ids: ['q'], day: DAY, dayCount: 0, extra: 1 })); // shape
+    });
+    itFree('the owner can drop closed requests from the ledger (shrink only), but not rewrite it', async () => {
+      await put(priv(UID.alice), { ids: ['a-1', 'a-2', 'a-3'], day: DAY, dayCount: 3 });
+      await assertSucceeds(set('alice', priv(UID.alice), { ids: ['a-1'], day: DAY, dayCount: 3 }));
+      await assertFails(set('alice', priv(UID.alice), { ids: ['a-1', 'z-9'], day: DAY, dayCount: 3 })); // append without a request doc
+      await assertFails(set('alice', priv(UID.alice), { ids: [], day: DAY, dayCount: 0 })); // resets the daily counter
+    });
+    itFree('admin changes status and note only; a student cannot', async () => {
+      await assertSucceeds(create('alice', UID.alice, 'd-1'));
+      await assertFails(upd('alice', REQ('d-1'), { status: 'ordered' }));
+      await assertSucceeds(upd('admin', REQ('d-1'), { status: 'ordered', adminNote: 'PO 7' }));
+      await assertFails(voteBatch('bob', UID.bob, 'd-1', 2)); // closed to votes
+    });
   });
 });
 

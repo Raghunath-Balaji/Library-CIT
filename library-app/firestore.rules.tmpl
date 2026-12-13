@@ -47,7 +47,16 @@ service cloud.firestore {
         && request.resource.data.get('pushTokens', []).size() <= 5);
       // @full end
       allow delete: if false;
+      // @free begin
+      // Owner-only. users/{u}/private/requests is the free edition's request ledger: its shape and caps are enforced here.
+      match /private/{d} {
+        allow read: if authed() && u == me();
+        allow write: if authed() && u == me() && (d != 'requests' || freeReqPrivOk());
+      }
+      // @free end
+      // @full begin
       match /private/{d} { allow read, write: if authed() && u == me(); }
+      // @full end
     }
 
     // ---- lending ----
@@ -224,6 +233,58 @@ service cloud.firestore {
         && request.resource.data.reason is string && request.resource.data.reason.size() <= 500;
       allow read: if isAdmin();
     }
+    // @free begin
+    // Free edition (no server): a student creates a request (voteCount 1) or adds one vote, in a single commit that also writes the
+    // voter doc and updates users/{uid}/private/requests (open cap 20, 5 new requests per UTC day). No document names the requester.
+    function reqDoc(b) { return /databases/$(database)/documents/bookRequests/$(b); }
+    function reqVoter(b) { return /databases/$(database)/documents/bookRequests/$(b)/voters/$(me()); }
+    function freeReqPrivOk() {
+      let n = request.resource.data;
+      let old = resource == null ? {'ids': [], 'day': 0, 'dayCount': 0} : resource.data;
+      let today = math.floor(request.time.toMillis() / 86400000);
+      return n.keys().hasOnly(['ids', 'day', 'dayCount'])
+        && n.ids is list && n.ids.size() <= 20 && n.day is int && n.dayCount is int
+        && ((n.ids.size() == old.ids.size() + 1 && n.ids.hasAll(old.ids)
+              && n.day == today && n.dayCount <= 5
+              && n.dayCount == (old.day == today ? old.dayCount : 0) + 1
+              && existsAfter(reqDoc(n.ids[n.ids.size() - 1])))
+            || (n.ids.size() < old.ids.size() && old.ids.hasAll(n.ids) && n.day == old.day && n.dayCount == old.dayCount));
+    }
+    function freeReqCreate(b) {
+      let n = request.resource.data;
+      return b.matches('^[a-z0-9-]{1,100}$')
+        && n.keys().hasOnly(['title', 'normTitle', 'author', 'topic', 'roadmapStageRef', 'status', 'voteCount', 'createdAt'])
+        && n.keys().hasAll(['title', 'normTitle', 'status', 'voteCount', 'createdAt'])
+        && n.status == 'open' && n.voteCount == 1 && n.createdAt == request.time
+        && n.title is string && n.title.size() >= 2 && n.title.size() <= 120
+        && n.normTitle is string && n.normTitle.size() <= 120
+        && (!('author' in n) || (n.author is string && n.author.size() <= 80))
+        && (!('topic' in n) || (n.topic is string && n.topic.size() <= 60))
+        && (!('roadmapStageRef' in n) || (n.roadmapStageRef is string && n.roadmapStageRef.size() <= 80))
+        && existsAfter(reqVoter(b))
+        && getAfter(/databases/$(database)/documents/users/$(me())/private/requests).data.ids.hasAny([b]);
+    }
+    function freeReqVote(b) {
+      return resource.data.status == 'open' && onlyKeys(['voteCount'])
+        && request.resource.data.voteCount == resource.data.voteCount + 1
+        && !exists(reqVoter(b)) && existsAfter(reqVoter(b));
+    }
+    match /bookRequests/{b} {
+      allow read: if authed();
+      allow create: if authed() && freeReqCreate(b);
+      allow update: if (isAdmin() && onlyKeys(['status', 'adminNote'])) || (authed() && freeReqVote(b));
+      match /voters/{u} {
+        allow get: if authed() && u == me();
+        allow list: if false;
+        allow create: if authed() && u == me()
+          && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+          && existsAfter(reqDoc(b))
+          && getAfter(reqDoc(b)).data.voteCount == (exists(reqDoc(b)) ? get(reqDoc(b)).data.voteCount : 0) + 1;
+        allow update, delete: if false;
+      }
+    }
+    // @free end
+    // @full begin
     match /bookRequests/{b} {
       allow read: if authed();
       // Created only by POST /v1/requests (title checks, rate and open caps, dedupe), never from the client.
@@ -234,6 +295,7 @@ service cloud.firestore {
         allow create, delete: if authed() && u == me();
       }
     }
+    // @full end
     // Dead since V8 (progress lives in users/{uid}/private/roadmapProgress). Closed, not removed, so the deny test stays.
     match /userRoadmaps/{u}/items/{r} {
       allow read, write: if false;

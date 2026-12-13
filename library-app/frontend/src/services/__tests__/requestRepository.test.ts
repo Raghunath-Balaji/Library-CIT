@@ -6,7 +6,7 @@ import { where } from 'firebase/firestore';
 import { apiFetch } from '../apiClient';
 import { listMyRequests } from '../requestRepository';
 
-describe('listMyRequests', () => {
+describeEdition('full', 'listMyRequests', () => {
   it('reads the caller\'s requests from the API, never by querying a requester field in Firestore', async () => {
     (apiFetch as jest.Mock).mockResolvedValue({ requests: [{ id: 'a', title: 'Clean Code', status: 'ordered', voteCount: 2, adminNote: 'PO 4' }] });
     const rs = await listMyRequests();

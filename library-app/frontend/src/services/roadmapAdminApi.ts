@@ -1,6 +1,7 @@
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { collection, doc, getDocs, limit, orderBy, query, updateDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { apiFetch } from './apiClient';
+import { isFree } from '../config/edition';
 import type { BookRequest, RequestStatus } from './requestRepository';
 
 export interface InsightTerm { term: string; count: number }
@@ -40,8 +41,14 @@ export async function listAllRequests(): Promise<BookRequest[]> {
 const post = <T>(path: string, body?: unknown) =>
   apiFetch<T>(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}), timeoutMs: 60000 });
 
+// Free edition: the admin updates the request document directly (the rules allow status and adminNote for admins only).
+const setRequestStatusFree = async (id: string, status: RequestStatus, adminNote?: string) => {
+  await updateDoc(doc(db, 'bookRequests', id), { status, ...(adminNote ? { adminNote } : {}) });
+  return { id, status, ...(adminNote ? { adminNote } : {}) };
+};
+
 export const setRequestStatus = (id: string, status: RequestStatus, adminNote?: string) =>
-  post<{ id: string; status: string; adminNote?: string }>(`/v1/admin/requests/${encodeURIComponent(id)}/status`, { status, ...(adminNote ? { adminNote } : {}) });
+  isFree() ? setRequestStatusFree(id, status, adminNote) : post<{ id: string; status: string; adminNote?: string }>(`/v1/admin/requests/${encodeURIComponent(id)}/status`, { status, ...(adminNote ? { adminNote } : {}) });
 export const getInsights = (weeks = 8) => apiFetch<Insights>(`/v1/admin/insights?weeks=${weeks}`);
 export const recomputeRoadmaps = () => post<RecomputeReport>('/v1/admin/roadmaps/recompute');
 

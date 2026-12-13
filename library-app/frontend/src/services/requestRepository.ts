@@ -1,6 +1,8 @@
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { apiFetch } from './apiClient';
+import { isFree } from '../config/edition';
+import { RequestError, createRequestFree, listMyRequestsFree, voteRequestFree } from './requestsFree';
 
 export type RequestStatus = 'open' | 'ordered' | 'arrived' | 'declined';
 export interface BookRequest {
@@ -37,6 +39,7 @@ export async function listTopRequests(): Promise<BookRequest[]> {
 
 /** The student's own requests, any status, newest first. Served by the API: no student-readable doc names the requester. */
 export async function listMyRequests(): Promise<BookRequest[]> {
+  if (isFree()) return (await listMyRequestsFree()).map((d) => decode(String(d.id), d));
   const r = await apiFetch<{ requests: Record<string, any>[] }>('/v1/requests/mine');
   return (r.requests ?? []).map((d) => decode(String(d.id), d));
 }
@@ -44,8 +47,11 @@ export async function listMyRequests(): Promise<BookRequest[]> {
 const post = <T>(path: string, body?: unknown) =>
   apiFetch<T>(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
 
-export const createRequest = (r: NewRequest) => post<{ id: string; duplicate: boolean; voteCount: number }>('/v1/requests', r);
-export const voteRequest = (id: string) => post<{ id: string; voteCount: number }>(`/v1/requests/${encodeURIComponent(id)}/vote`);
+export const createRequest = (r: NewRequest) =>
+  isFree() ? createRequestFree(r) : post<{ id: string; duplicate: boolean; voteCount: number }>('/v1/requests', r);
+export const voteRequest = (id: string) =>
+  isFree() ? voteRequestFree(id) : post<{ id: string; voteCount: number }>(`/v1/requests/${encodeURIComponent(id)}/vote`);
+export { RequestError };
 
 export function requestError(e: unknown): string {
   const code = (e as { code?: string })?.code;
@@ -58,6 +64,8 @@ export function requestError(e: unknown): string {
     request_not_open: 'This request is closed.',
     request_not_found: 'This request no longer exists.',
     rate_limited: 'Too many tries. Wait a minute and try again.',
+    topic_invalid: 'The topic is not valid.',
+    signin: 'Please sign in again.',
     network: 'No connection. Try again.',
     timeout: 'The server took too long. Try again.'
   };
