@@ -2,6 +2,11 @@ import { initializeTestEnvironment, RulesTestEnvironment } from '@firebase/rules
 
 export const DOMAIN = 'college.edu';
 
+/** Edition the rules under test were built for (EDITION env, default free). */
+export const EDITION: 'free' | 'full' = process.env.EDITION === 'full' ? 'full' : 'free';
+export const itFull = EDITION === 'full' ? it : it.skip;
+export const itFree = EDITION === 'free' ? it : it.skip;
+
 export async function makeEnv(): Promise<RulesTestEnvironment> {
   // Rules come from firebase.json -> generated firestore.rules (npm run rules:build).
   return initializeTestEnvironment({ projectId: 'demo-library', firestore: { host: '127.0.0.1', port: 8080 } });
