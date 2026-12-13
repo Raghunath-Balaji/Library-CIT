@@ -53,6 +53,42 @@ export interface Book {
   ratings?: BookReview[];
   averageRating?: number;
   ratingsCount?: number;
+  hook?: string;
+  moodTags?: string[];
+  keyTopics?: string[];
+  subjectsServed?: string[];
+  difficulty?: 'Beginner' | 'Intermediate' | 'Advanced';
+  similarInLibrary?: { title_id: string; title: string }[];
+}
+
+export interface UserPreferences {
+  studentId: string;
+  topicWeights: Record<string, number>;
+  moodWeights: Record<string, number>;
+  likedIds: string[];
+  skippedIds: string[];
+  activeRoadmapId?: string | null;
+  completedRoadmapNodes?: string[];
+  updatedAt?: string;
+}
+
+export interface RoadmapMilestone {
+  id: string;
+  title: string;
+  description: string;
+  level: 'Foundation' | 'Core' | 'Advanced';
+  topics: string[];
+  bookKeywords: string[];
+  resources: { label: string; kind: 'Course' | 'Docs' | 'Practice' }[];
+}
+
+export interface CareerRoadmap {
+  id: string;
+  title: string;
+  subtitle: string;
+  department: string;
+  accentColor: string;
+  milestones: RoadmapMilestone[];
 }
 
 export interface BookInput {
@@ -192,6 +228,7 @@ export interface IBookRepository {
   getBookById(id: string): Promise<Book | null>;
   addBook(input: BookInput): Promise<Book>;
   updateBook(id: string, input: BookInput): Promise<Book>;
+  updateBookLocation?(titleId: string, shelfId: string): Promise<void>;
   updateBookStatus(
     id: string,
     status: Book['status'],

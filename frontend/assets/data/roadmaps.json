@@ -1,0 +1,205 @@
+[
+  {
+    "id": "backend-systems",
+    "title": "Backend & Distributed Systems",
+    "subtitle": "From algorithms and databases to fault-tolerant cloud architecture",
+    "department": "Computer Science",
+    "accentColor": "#0284c7",
+    "milestones": [
+      {
+        "id": "bs-1",
+        "title": "Data Structures & Algorithms",
+        "description": "Master asymptotic complexity, trees, graphs, dynamic programming, and problem-solving patterns.",
+        "level": "Foundation",
+        "topics": ["Algorithms", "Graphs", "Trees", "Complexity"],
+        "bookKeywords": ["Algorithms", "CLRS", "Data Structures", "Cracking"],
+        "resources": [
+          { "label": "NeetCode 150 Practice Track", "kind": "Practice" },
+          { "label": "MIT 6.006 OpenCourseWare", "kind": "Course" }
+        ]
+      },
+      {
+        "id": "bs-2",
+        "title": "Operating Systems & Concurrency",
+        "description": "Understand processes, threads, locks, virtual memory, scheduling, and Linux kernel internals.",
+        "level": "Core",
+        "topics": ["OS", "Concurrency", "Memory", "Linux"],
+        "bookKeywords": ["Operating System", "Linux", "Modern Operating"],
+        "resources": [
+          { "label": "OSTEP (Operating Systems: Three Easy Pieces)", "kind": "Docs" }
+        ]
+      },
+      {
+        "id": "bs-3",
+        "title": "Databases & Storage Engines",
+        "description": "Learn relational modeling, B-Trees, ACID transactions, indexing, and query optimization.",
+        "level": "Core",
+        "topics": ["SQL", "Transactions", "B-Trees", "Indexing"],
+        "bookKeywords": ["Database System", "Data-Intensive"],
+        "resources": [
+          { "label": "CMU 15-445 Database Systems", "kind": "Course" }
+        ]
+      },
+      {
+        "id": "bs-4",
+        "title": "Networking & Distributed Consensus",
+        "description": "Deep dive into TCP/IP, HTTP, replication, partitioning, Raft/Paxos, and microservices.",
+        "level": "Advanced",
+        "topics": ["TCP/IP", "Distributed", "Microservices", "System Design"],
+        "bookKeywords": ["Networking", "Distributed", "System Design", "Microservices"],
+        "resources": [
+          { "label": "MIT 6.824 Distributed Systems", "kind": "Course" },
+          { "label": "System Design Primer", "kind": "Docs" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ai-ml-engineer",
+    "title": "AI & Machine Learning",
+    "subtitle": "Build mathematical foundations through deep learning and transformers",
+    "department": "Computer Science",
+    "accentColor": "#7c3aed",
+    "milestones": [
+      {
+        "id": "ai-1",
+        "title": "Linear Algebra & Probability",
+        "description": "Vectors, eigenvalues, SVD, Bayes theorem, and statistical distributions.",
+        "level": "Foundation",
+        "topics": ["Linear Algebra", "Probability", "Calculus"],
+        "bookKeywords": ["Linear Algebra", "Probability", "Calculus"],
+        "resources": [
+          { "label": "3Blue1Brown Essence of Linear Algebra", "kind": "Course" }
+        ]
+      },
+      {
+        "id": "ai-2",
+        "title": "Classical Machine Learning",
+        "description": "Regression, SVMs, decision trees, ensembles, and evaluation metrics.",
+        "level": "Core",
+        "topics": ["ML", "Pattern Recognition", "Statistics"],
+        "bookKeywords": ["Pattern Recognition", "Hands-On Machine Learning", "Data Science"],
+        "resources": [
+          { "label": "Scikit-Learn User Guide", "kind": "Docs" }
+        ]
+      },
+      {
+        "id": "ai-3",
+        "title": "Deep Learning & Neural Networks",
+        "description": "Backpropagation, CNNs, optimization, regularization, and PyTorch workflows.",
+        "level": "Core",
+        "topics": ["Deep Learning", "Neural Networks", "Optimization"],
+        "bookKeywords": ["Deep Learning", "Reinforcement Learning"],
+        "resources": [
+          { "label": "Karpathy Neural Networks: Zero to Hero", "kind": "Course" }
+        ]
+      },
+      {
+        "id": "ai-4",
+        "title": "Transformers & NLP Systems",
+        "description": "Attention mechanisms, LLM fine-tuning, retrieval-augmented generation, and inference.",
+        "level": "Advanced",
+        "topics": ["Transformers", "NLP", "LLMs"],
+        "bookKeywords": ["Transformers", "Artificial Intelligence", "Natural Language"],
+        "resources": [
+          { "label": "Hugging Face NLP Course", "kind": "Course" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "embedded-vlsi",
+    "title": "Embedded & VLSI Systems",
+    "subtitle": "Digital logic, microcontrollers, analog CMOS, and chip architecture",
+    "department": "Electronics",
+    "accentColor": "#ea580c",
+    "milestones": [
+      {
+        "id": "ev-1",
+        "title": "Digital Logic & Signals",
+        "description": "Boolean algebra, combinational/sequential circuits, Fourier transforms, and filtering.",
+        "level": "Foundation",
+        "topics": ["Digital", "Signals", "Logic"],
+        "bookKeywords": ["Digital Design", "Signals and Systems", "Art of Electronics"],
+        "resources": [
+          { "label": "HDLBits Verilog Practice", "kind": "Practice" }
+        ]
+      },
+      {
+        "id": "ev-2",
+        "title": "Microelectronic Circuits",
+        "description": "Op-amps, MOSFETs, biasing, small-signal analysis, and frequency response.",
+        "level": "Core",
+        "topics": ["Analog", "CMOS", "Circuits"],
+        "bookKeywords": ["Microelectronic Circuits", "Analog CMOS", "Electronic Devices"],
+        "resources": [
+          { "label": "Razavi Analog Electronics Lectures", "kind": "Course" }
+        ]
+      },
+      {
+        "id": "ev-3",
+        "title": "Embedded Firmware & ARM",
+        "description": "Interrupts, DMA, RTOS scheduling, SPI/I2C/UART, and bare-metal C.",
+        "level": "Core",
+        "topics": ["Embedded", "ARM", "RTOS"],
+        "bookKeywords": ["Embedded Systems", "ARM System"],
+        "resources": [
+          { "label": "STM32 & FreeRTOS Reference", "kind": "Docs" }
+        ]
+      },
+      {
+        "id": "ev-4",
+        "title": "CMOS VLSI & Timing Closure",
+        "description": "Physical layout, static timing analysis, low-power design, and synthesis.",
+        "level": "Advanced",
+        "topics": ["VLSI", "Timing", "ASIC"],
+        "bookKeywords": ["CMOS VLSI", "Digital Integrated Circuits"],
+        "resources": [
+          { "label": "OpenLane RTL-to-GDSII Flow", "kind": "Practice" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mech-robotics",
+    "title": "Mechanical & Robotics",
+    "subtitle": "Statics, thermodynamics, kinematics, and autonomous control",
+    "department": "Mechanical Engineering",
+    "accentColor": "#059669",
+    "milestones": [
+      {
+        "id": "mr-1",
+        "title": "Statics, Dynamics & Materials",
+        "description": "Force equilibrium, stress-strain, bending moments, and rigid-body kinematics.",
+        "level": "Foundation",
+        "topics": ["Statics", "Dynamics", "Materials"],
+        "bookKeywords": ["Mechanics of Materials", "Statics", "Dynamics", "Shigley"],
+        "resources": [
+          { "label": "MIT 2.001 Mechanics & Materials", "kind": "Course" }
+        ]
+      },
+      {
+        "id": "mr-2",
+        "title": "Thermodynamics & Fluid Flow",
+        "description": "Laws of thermodynamics, cycles, Navier-Stokes, and heat transfer.",
+        "level": "Core",
+        "topics": ["Thermodynamics", "Fluids", "Heat Transfer"],
+        "bookKeywords": ["Thermodynamics", "Fluid Mechanics", "Heat and Mass"],
+        "resources": [
+          { "label": "NPTEL Fluid Mechanics", "kind": "Course" }
+        ]
+      },
+      {
+        "id": "mr-3",
+        "title": "Robotics Kinematics & Control",
+        "description": "Forward/inverse kinematics, Jacobians, PID, and state-space control.",
+        "level": "Advanced",
+        "topics": ["Robotics", "Control", "Mechatronics"],
+        "bookKeywords": ["Robotics", "Control Systems", "Mechatronics"],
+        "resources": [
+          { "label": "Modern Robotics Specialization", "kind": "Course" }
+        ]
+      }
+    ]
+  }
+]

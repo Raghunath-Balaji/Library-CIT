@@ -42,6 +42,7 @@ import mockCategories from '../../assets/data/categories.json';
 import mockBooks from '../../assets/data/books.json';
 
 const BOOKS_COL = 'books';
+const BOOK_LOCATIONS_COL = 'bookLocations';
 const REQUESTS_COL = 'activeRequests';
 const LOANS_COL = 'loans';
 
@@ -91,21 +92,51 @@ async function ensureBooksSeeded(): Promise<void> {
  */
 export class FirestoreBookRepository implements IBookRepository {
   private cachedBooks: Book[] = [];
+  private locationMap = new Map<string, string>();
+
+  private mergeLocations(list: Book[]): Book[] {
+    if (this.locationMap.size === 0) return list;
+    return list.map((b) => {
+      const locShelf = this.locationMap.get(b.id);
+      return locShelf ? { ...b, shelfId: locShelf } : b;
+    });
+  }
 
   subscribeToBooks(listener: (books: Book[]) => void): () => void {
     ensureBooksSeeded();
-    const unsub = onSnapshot(
+    const unsubBooks = onSnapshot(
       collection(db, BOOKS_COL),
       (snapshot) => {
-        const list = snapshot.docs.map((d) => ({ ...(d.data() as Book), id: d.id }));
-        this.cachedBooks = list;
-        listener(list);
+        const rawList = snapshot.docs.map((d) => ({ ...(d.data() as Book), id: d.id }));
+        this.cachedBooks = this.mergeLocations(rawList);
+        listener(this.cachedBooks);
       },
       (err) => {
         console.warn('Firestore books snapshot error:', err);
       }
     );
-    return unsub;
+    const unsubLocs = onSnapshot(
+      collection(db, BOOK_LOCATIONS_COL),
+      (snapshot) => {
+        const nextMap = new Map<string, string>();
+        snapshot.docs.forEach((d) => {
+          const data = d.data() as { titleId?: string; shelfId?: string };
+          if (data.shelfId) nextMap.set(data.titleId || d.id, data.shelfId);
+        });
+        this.locationMap = nextMap;
+        if (this.cachedBooks.length > 0) {
+          this.cachedBooks = this.mergeLocations(this.cachedBooks);
+          listener(this.cachedBooks);
+        }
+      },
+      (err) => {
+        console.warn('Firestore bookLocations snapshot error:', err);
+      }
+    );
+    return () => {
+      unsubBooks();
+      unsubLocs();
+    };
   }
 
   async getLayout(): Promise<LayoutConfig> {
@@ -118,8 +149,20 @@ export class FirestoreBookRepository implements IBookRepository {
 
   async getBooks(category?: string, shelfId?: string): Promise<Book[]> {
     await ensureBooksSeeded();
-    const snap = await getDocs(collection(db, BOOKS_COL));
-    let list = snap.docs.map((d) => ({ ...(d.data() as Book), id: d.id }));
+    const [booksSnap, locsSnap] = await Promise.all([
+      getDocs(collection(db, BOOKS_COL)),
+      getDocs(collection(db, BOOK_LOCATIONS_COL))
+    ]);
+    const nextMap = new Map<string, string>();
+    locsSnap.docs.forEach((d) => {
+      const data = d.data() as { titleId?: string; shelfId?: string };
+      if (data.shelfId) nextMap.set(data.titleId || d.id, data.shelfId);
+    });
+    this.locationMap = nextMap;
+
+    let list = this.mergeLocations(
+      booksSnap.docs.map((d) => ({ ...(d.data() as Book), id: d.id }))
+    );
     this.cachedBooks = list;
 
     if (category) {
@@ -135,13 +178,15 @@ export class FirestoreBookRepository implements IBookRepository {
     const trimmed = id.trim();
     if (!trimmed) return null;
 
-    const exactRef = doc(db, BOOKS_COL, trimmed);
-    const exactSnap = await getDoc(exactRef);
-    if (exactSnap.exists()) {
-      return { ...(exactSnap.data() as Book), id: exactSnap.id };
+    if (!trimmed.includes('/')) {
+      const exactRef = doc(db, BOOKS_COL, trimmed);
+      const exactSnap = await getDoc(exactRef);
+      if (exactSnap.exists()) {
+        return { ...(exactSnap.data() as Book), id: exactSnap.id };
+      }
     }
 
-    // Fallback: match either Title ID (case-insensitive) or individual Copy ID (e.g. "CLRS-2")
+    // Fallback: match either Title ID (case-insensitive) or individual Copy ID (e.g. "T0001-2")
     const all = this.cachedBooks.length > 0 ? this.cachedBooks : await this.getBooks();
     const resolved = resolveBookAndCopy(all, trimmed);
     return resolved ? resolved.book : null;
@@ -195,19 +240,41 @@ export class FirestoreBookRepository implements IBookRepository {
       ratingsCount: 0
     };
 
-    await setDoc(doc(db, BOOKS_COL, newId), newBook);
+    await Promise.all([
+      setDoc(doc(db, BOOKS_COL, newId), newBook),
+      setDoc(doc(db, BOOK_LOCATIONS_COL, newId), {
+        titleId: newId,
+        shelfId: input.shelfId,
+        updatedAt: new Date().toISOString()
+      })
+    ]);
     return newBook;
+  }
+
+  async updateBookLocation(titleId: string, shelfId: string): Promise<void> {
+    await setDoc(
+      doc(db, BOOK_LOCATIONS_COL, titleId),
+      {
+        titleId,
+        shelfId,
+        updatedAt: new Date().toISOString()
+      },
+      { merge: true }
+    );
   }
 
   async updateBook(id: string, input: BookInput): Promise<Book> {
     const ref = doc(db, BOOKS_COL, id);
-    await updateDoc(ref, {
-      title: input.title,
-      author: input.author,
-      category: input.category,
-      shelfId: input.shelfId,
-      description: input.description || ''
-    });
+    await Promise.all([
+      updateDoc(ref, {
+        title: input.title,
+        author: input.author,
+        category: input.category,
+        shelfId: input.shelfId,
+        description: input.description || ''
+      }),
+      this.updateBookLocation(id, input.shelfId)
+    ]);
     const updated = await getDoc(ref);
     if (!updated.exists()) throw new Error('Book not found');
     return { ...(updated.data() as Book), id: updated.id };
@@ -336,7 +403,10 @@ export class FirestoreBookRepository implements IBookRepository {
         throw new Error('Cannot delete title while copies are borrowed or awaiting return.');
       }
     }
-    await deleteDoc(ref);
+    await Promise.all([
+      deleteDoc(ref),
+      deleteDoc(doc(db, BOOK_LOCATIONS_COL, id))
+    ]);
   }
 }
 
@@ -387,9 +457,11 @@ export class FirestoreLendingRepository implements ILendingRepository {
     bookIdOrCopyId: string,
     parentBookId?: string
   ): Promise<string | null> {
-    if (parentBookId) return parentBookId;
-    const direct = await getDoc(doc(db, BOOKS_COL, bookIdOrCopyId));
-    if (direct.exists()) return direct.id;
+    if (parentBookId && !parentBookId.includes('/')) return parentBookId;
+    if (!bookIdOrCopyId.includes('/')) {
+      const direct = await getDoc(doc(db, BOOKS_COL, bookIdOrCopyId));
+      if (direct.exists()) return direct.id;
+    }
     const allSnap = await getDocs(collection(db, BOOKS_COL));
     const allBooks = allSnap.docs.map((d) => ({ ...(d.data() as Book), id: d.id }));
     const resolved = resolveBookAndCopy(allBooks, bookIdOrCopyId);

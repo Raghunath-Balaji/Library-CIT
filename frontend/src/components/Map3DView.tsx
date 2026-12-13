@@ -151,9 +151,16 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
                 1000
               );
 
-              // Standard Isometric Camera Angle
+              // 360-degree Orbitable Isometric Camera (horizontal swipe rotates around Y-axis)
               const roomCenter = new THREE.Vector3(11.0, 1.2, 11.0);
-              const isoOffset = new THREE.Vector3(-24, 27, 24);
+              const orbitRadiusXZ = Math.hypot(24, 24);
+              const orbitHeightY = 27;
+              let orbitAngle = -Math.PI / 4; // Initial (-24, 27, 24)
+              const isoOffset = new THREE.Vector3(
+                Math.sin(orbitAngle) * orbitRadiusXZ,
+                orbitHeightY,
+                Math.cos(orbitAngle) * orbitRadiusXZ
+              );
               const cameraTarget = roomCenter.clone();
               camera.position.copy(cameraTarget).add(isoOffset);
               camera.lookAt(cameraTarget);
@@ -707,7 +714,7 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
               const eastShelfZStart = 7.5;
               const eastShelfZEnd = 21.0;
               const eastShelfZLen = eastShelfZEnd - eastShelfZStart; // 13.5m length
-              const eastBayCount = 4;
+              const eastBayCount = 6;
               const eastBayWidth = eastShelfZLen / eastBayCount;
 
               // Crown molding for East shelves
@@ -768,7 +775,10 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
                   new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 })
                 );
                 bayBox.position.set(roomW - eastShelfDepth / 2, shelfHeight / 2, bayCenterZ);
-                bayBox.userData = { shelfId: bayId, category: 'General Reference', aisle: 'East Wall', title: 'East Stacks ' + (eIdx + 1) };
+                const eastMeta = (layoutData.items || []).find(it => (it.shelfId || it.id) === bayId);
+                bayBox.userData = eastMeta
+                  ? eastMeta
+                  : { shelfId: bayId, category: 'General', aisle: 'East Shelf ' + (eIdx + 1), title: 'East Shelf ' + (eIdx + 1) };
                 scene.add(bayBox);
                 interactiveBays.push(bayBox);
                 bayMeshesMap[bayId] = bayBox;
@@ -1075,12 +1085,14 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
                 cameraTarget.z = Math.max(-marginZ, Math.min(roomD + marginZ, cameraTarget.z));
               }
 
-              // True screen-space translation:
-              // Dragging finger right (dx > 0) moves the scene right -> target moves -camRight
-              // Dragging finger up (dy < 0 in screen coords) moves the scene up -> target moves -camUp
+              // Horizontal swipe rotates around the vertical Y-axis (360 deg);
+              // Vertical swipe pans forward/back along the ground plane.
               function applyScreenDelta(dx, dy) {
+                orbitAngle -= dx * 0.0085;
+                isoOffset.x = Math.sin(orbitAngle) * orbitRadiusXZ;
+                isoOffset.z = Math.cos(orbitAngle) * orbitRadiusXZ;
+
                 const factor = (viewSize / 16.0) * panSpeed;
-                cameraTarget.addScaledVector(camRight, -dx * factor);
                 cameraTarget.addScaledVector(camUp, dy * factor);
                 clampTarget();
                 updateCamera();

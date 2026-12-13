@@ -192,19 +192,32 @@ export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheck
       } catch {}
     }
 
-    const matched = await LibraryApiService.getBookById(clean);
-    if (!matched) {
+    if (!clean || clean.includes('://') || clean.includes('/')) {
       setDetectedBook(null);
       setDetectedCopyId(undefined);
-      setScanError(`No book copy found for ID "${clean}".`);
+      setScanError('Not a library book QR code. Scan a book label.');
       return;
     }
 
-    const exactCopy = matched.copies?.find(
-      (c) => c.copyId.toUpperCase() === clean.toUpperCase()
-    );
-    setDetectedCopyId(exactCopy ? exactCopy.copyId : undefined);
-    setDetectedBook(matched);
+    try {
+      const matched = await LibraryApiService.getBookById(clean);
+      if (!matched) {
+        setDetectedBook(null);
+        setDetectedCopyId(undefined);
+        setScanError(`No book copy found for ID "${clean}".`);
+        return;
+      }
+
+      const exactCopy = matched.copies?.find(
+        (c) => c.copyId.toUpperCase() === clean.toUpperCase()
+      );
+      setDetectedCopyId(exactCopy ? exactCopy.copyId : undefined);
+      setDetectedBook(matched);
+    } catch (err: any) {
+      setDetectedBook(null);
+      setDetectedCopyId(undefined);
+      setScanError(err?.message || `Unable to look up ID "${clean}".`);
+    }
   };
 
   const handleBarcodeScanned = (event: { data: string }) => {

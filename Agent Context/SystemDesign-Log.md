@@ -699,6 +699,33 @@ This log tracks every architectural and component design decision, the user requ
   - `frontend/src/screens/QRScannerScreen.native.tsx`, `frontend/src/screens/QRScannerScreen.web.tsx`, `frontend/src/screens/AdminCatalogScreen.tsx`
 - **Verification**: `npx tsc --noEmit` passed with 0 errors; `npx expo export --platform web --platform android --clear` bundled Web (472 modules) and Android (1216 modules) with exit code 0.
 
+### [2026-12-13] Recommendation Engine, Binder Discovery Deck, Career Roadmaps & Student Nav Restructuring
+- **Domain**: frontend / recommendations, discovery UI, roadmaps, navigation
+- **Requirement**:
+  - Implement modular 3-stage hybrid `RecommendationService` backed by Firestore `userPreferences/{studentId}`.
+  - Build **Binder** (`BinderScreen.tsx`), a Tinder-style book discovery card stack where swiping right saves to `Read Later` + boosts topic/mood weights and swiping left skips.
+  - Build **Roadmaps** (`RoadmapsScreen.tsx`), modular `roadmap.sh`-style career learning paths (`roadmaps.json`) with milestone progress tracking and matched library books.
+  - Move **Profile** to a top-right circular avatar button on `StudentMapScreen`, move **Collections** inside `ProfileScreen`, and place **Home**, **Binder**, **Roadmaps**, and **Scan QR** on `BottomNavBar`.
+- **Files Touched / Created**:
+  - `Agent Context/Gemini-Instructions.md` (added modular architecture rule)
+  - `frontend/assets/data/roadmaps.json` (new), `frontend/src/services/roadmapService.ts` (new), `frontend/src/services/recommendationService.ts` (new)
+  - `frontend/src/screens/BinderScreen.tsx` (new), `frontend/src/screens/RoadmapsScreen.tsx` (new)
+  - `frontend/src/components/BottomNavBar.tsx`, `frontend/src/screens/StudentMapScreen.tsx`, `frontend/src/screens/ProfileScreen.tsx`, `frontend/src/types/index.ts`
+- **Verification**: `npx tsc --noEmit` and `npx expo export --platform web --platform android --clear` verified.
+
+### [2026-12-13] Real Library Data Port (`books-summary-main`), Modular `bookLocations` Split, & 360° 3D Orbit Rotation
+- **Domain**: frontend / Firestore, 3D Map, Catalog Data
+- **Requirement**:
+  - Snapshot existing Firestore DB into `backups/pre-real-catalog-*` prior to data porting.
+  - Separate Book metadata (`books/{titleId}`) from mutable shelf placement (`bookLocations/{titleId}`) so shelf reorganization never rewrites book summaries, copies, or reviews.
+  - Port all 116 summarized books from `books-summary-main/data/books.json` across all 13 departments mapped onto 7 North Wall shelves + 6 East Wall shelves (`layout.json`, `categories.json`).
+  - Add 360° vertical Y-axis rotation on horizontal swipe in `Map3DView.tsx` (and expand East Wall to 6 bays).
+- **Files Touched / Created**:
+  - `frontend/assets/data/layout.json`, `frontend/assets/data/categories.json`, `frontend/assets/data/books.json`
+  - `frontend/src/services/firestoreAdapter.ts`, `frontend/src/types/index.ts`
+  - `frontend/src/components/Map3DView.tsx`
+- **Verification**: `npx tsc --noEmit` and `npx expo export --platform web --platform android --clear` verified.
+
 
 
 

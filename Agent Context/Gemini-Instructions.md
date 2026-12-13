@@ -26,6 +26,7 @@ Build a mobile app (React Native, Expo, Tailwind CSS) for a college library. Stu
 8. **Git Readiness:** Keep `.gitignore` updated so that after every change, the repository is clean and ready to commit and push.
 9. **System Design Log:** Keep `Agent Context/SystemDesign-Log.md` continuously updated with every architectural, schema, and UI change.
 10. **Living Instructions:** Whenever the user gives a general instruction during conversation, automatically append it to this `Agent Context/Gemini-Instructions.md` file and follow it for all subsequent work.
+11. **Modular Architecture:** Keep architecture modular (data sources, recommendation engine, services, and UI screens cleanly decoupled behind interfaces) so any part can be changed or swapped independently without breaking other pipelines.
 
 ---
 

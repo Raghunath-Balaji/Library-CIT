@@ -12,6 +12,7 @@ import { formatShortSlashDate } from '../utils/dateUtils';
 
 interface ProfileScreenProps {
   onBack?: () => void;
+  onOpenCollections?: () => void;
   onSwitchToAdmin?: () => void;
 }
 
@@ -78,6 +79,24 @@ const BookmarkOutlineIcon: React.FC<{ color?: string }> = ({ color = '#334155' }
       strokeWidth={1.9}
       strokeLinecap="round"
       strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+const CollectionsBookIcon: React.FC<{ color?: string }> = ({ color = '#334155' }) => (
+  <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+      stroke={color}
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M8.5 7h7M8.5 11h5"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
     />
   </Svg>
 );
@@ -164,7 +183,10 @@ const StarIcon: React.FC<{ filled: boolean; size?: number }> = ({ filled, size =
   </Svg>
 );
 
-export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack }) => {
+export const ProfileScreen: React.FC<ProfileScreenProps> = ({
+  onBack,
+  onOpenCollections
+}) => {
   const insets = useSafeAreaInsets();
   const safeTopPadding = Math.max(insets.top, Platform.OS === 'android' ? 24 : 16);
 
@@ -325,6 +347,20 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack }) => {
 
         {/* Menu Rows with Extra Horizontal Padding & Icons */}
         <View className="px-4">
+          {onOpenCollections && (
+            <Pressable
+              onPress={onOpenCollections}
+              style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+              className="flex-row items-center justify-between py-3.5"
+            >
+              <View className="flex-row items-center">
+                <CollectionsBookIcon color="#334155" />
+                <Text className="text-sm font-bold text-slate-800 ml-3">Collections</Text>
+              </View>
+              <ChevronRightIcon color="#64748b" />
+            </Pressable>
+          )}
+
           <Pressable
             onPress={() => setReadLaterModalVisible(true)}
             style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-export type NavTab = 'home' | 'collections' | 'scanner' | 'profile';
+export type NavTab = 'home' | 'binder' | 'roadmaps' | 'scanner';
 export type AdminNavTab = 'home' | 'catalog' | 'reshelve' | 'profile';
 
 interface BottomNavBarProps {
@@ -108,12 +108,67 @@ const ProfileIcon: React.FC<{ active: boolean }> = ({ active }) => (
   </Svg>
 );
 
+const BinderIcon: React.FC<{ active: boolean }> = ({ active }) => (
+  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+    <Rect
+      x="6"
+      y="3"
+      width="13"
+      height="16"
+      rx="2.5"
+      stroke={active ? '#0284c7' : '#475569'}
+      strokeWidth={2}
+      fill={active ? '#0284c7' : 'none'}
+    />
+    <Path
+      d="M4 7v11a2.5 2.5 0 0 0 2.5 2.5H16"
+      stroke={active ? '#0284c7' : '#475569'}
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+    {active && (
+      <Path d="M9.5 8.5h6M9.5 12h4" stroke="#ffffff" strokeWidth={1.7} strokeLinecap="round" />
+    )}
+  </Svg>
+);
+
+const RoadmapsIcon: React.FC<{ active: boolean }> = ({ active }) => (
+  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+    <Rect
+      x="3"
+      y="4"
+      width="6"
+      height="6"
+      rx="2"
+      stroke={active ? '#0284c7' : '#475569'}
+      strokeWidth={2}
+      fill={active ? '#0284c7' : 'none'}
+    />
+    <Rect
+      x="15"
+      y="14"
+      width="6"
+      height="6"
+      rx="2"
+      stroke={active ? '#0284c7' : '#475569'}
+      strokeWidth={2}
+      fill={active ? '#0284c7' : 'none'}
+    />
+    <Path
+      d="M9 7h4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h0M15 17h-2a2 2 0 0 1-2-2v-3"
+      stroke={active ? '#0284c7' : '#475569'}
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
 export const BottomNavBar: React.FC<BottomNavBarProps> = ({ currentTab, onSelectTab }) => {
   const tabs: { id: NavTab; label: string; icon: React.FC<{ active: boolean }> }[] = [
     { id: 'home', label: 'Home', icon: HomeIcon },
-    { id: 'collections', label: 'Collections', icon: CollectionsIcon },
-    { id: 'scanner', label: 'Scan QR', icon: ScannerIcon },
-    { id: 'profile', label: 'Profile', icon: ProfileIcon }
+    { id: 'binder', label: 'Binder', icon: BinderIcon },
+    { id: 'roadmaps', label: 'Roadmaps', icon: RoadmapsIcon },
+    { id: 'scanner', label: 'Scan QR', icon: ScannerIcon }
   ];
 
   return (

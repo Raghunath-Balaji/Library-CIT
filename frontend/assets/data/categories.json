@@ -1,8 +1,15 @@
 [
-  { "id": "CS", "name": "Computer Science", "color": "#38bdf8", "shelfId": "SH-CS-1", "aisle": "North Shelves 1 & 2", "description": "Algorithms, Systems, AI, and Cybersecurity" },
-  { "id": "EC", "name": "Electronics", "color": "#fb923c", "shelfId": "SH-EC-1", "aisle": "North Shelf 3", "description": "Microcircuits, DSP, and Embedded Systems" },
-  { "id": "ME", "name": "Mechanical Engineering", "color": "#34d399", "shelfId": "SH-ME-1", "aisle": "North Shelf 4", "description": "Thermodynamics, Robotics, and CAD/CAM" },
-  { "id": "PH", "name": "Physics & Math", "color": "#a855f7", "shelfId": "SH-PH-1", "aisle": "North Shelf 5", "description": "Quantum Mechanics, Optics, and Applied Math" },
-  { "id": "CE", "name": "Civil & Structures", "color": "#facc15", "shelfId": "SH-CE-1", "aisle": "North Shelf 6", "description": "Structural Analysis, Concrete, and Surveying" },
-  { "id": "REF", "name": "General Reference", "color": "#fb7185", "shelfId": "SH-REF-1", "aisle": "North Shelf 7", "description": "Engineering Handbooks, Standards, and Journals" }
+  { "id": "CSE", "name": "CSE", "color": "#38bdf8", "shelfId": "SH-CS-1", "aisle": "North Shelf 1", "description": "Computer Science & Engineering" },
+  { "id": "ECE", "name": "ECE", "color": "#fb923c", "shelfId": "SH-CS-2", "aisle": "North Shelf 2", "description": "Electronics & Communication Engineering" },
+  { "id": "EEE", "name": "EEE", "color": "#f59e0b", "shelfId": "SH-EC-1", "aisle": "North Shelf 3", "description": "Electrical & Electronics Engineering" },
+  { "id": "Mech", "name": "Mech", "color": "#34d399", "shelfId": "SH-ME-1", "aisle": "North Shelf 4", "description": "Mechanical Engineering" },
+  { "id": "Civil", "name": "Civil", "color": "#facc15", "shelfId": "SH-PH-1", "aisle": "North Shelf 5", "description": "Civil Engineering" },
+  { "id": "Mctr", "name": "Mctr", "color": "#14b8a6", "shelfId": "SH-CE-1", "aisle": "North Shelf 6", "description": "Mechatronics Engineering" },
+  { "id": "BME", "name": "BME", "color": "#ec4899", "shelfId": "SH-REF-1", "aisle": "North Shelf 7", "description": "Biomedical Engineering" },
+  { "id": "Maths", "name": "Maths", "color": "#8b5cf6", "shelfId": "SH-EST-1", "aisle": "East Shelf 1", "description": "Engineering Mathematics" },
+  { "id": "Physics", "name": "Physics", "color": "#a855f7", "shelfId": "SH-EST-2", "aisle": "East Shelf 2", "description": "Applied & Engineering Physics" },
+  { "id": "Chemistry", "name": "Chemistry", "color": "#06b6d4", "shelfId": "SH-EST-3", "aisle": "East Shelf 3", "description": "Engineering Chemistry" },
+  { "id": "English", "name": "English", "color": "#f43f5e", "shelfId": "SH-EST-4", "aisle": "East Shelf 4", "description": "English & Communication" },
+  { "id": "S-H", "name": "S-H", "color": "#64748b", "shelfId": "SH-EST-5", "aisle": "East Shelf 5", "description": "Science & Humanities" },
+  { "id": "General", "name": "General", "color": "#fb7185", "shelfId": "SH-EST-6", "aisle": "East Shelf 6", "description": "General Reference" }
 ]
