@@ -9,6 +9,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "jest",
+    "test:full": "EXPO_PUBLIC_EDITION=full EXPO_PUBLIC_APP_ENV=development jest",
     "typecheck": "tsc --noEmit",
     "test:emulator": "firebase emulators:exec --only firestore,auth --project demo-library \"jest -c jest.emulator.config.js --forceExit --runInBand\"",
     "test:rules": "firebase emulators:exec --only firestore --project demo-library \"jest -c jest.rules.config.js --testPathIgnorePatterns storage\"",

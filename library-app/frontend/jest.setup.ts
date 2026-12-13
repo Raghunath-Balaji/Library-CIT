@@ -1,3 +1,9 @@
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
+
+// Edition helper: runs the block only for the edition under test (EXPO_PUBLIC_EDITION, default free).
+(globalThis as any).describeEdition = (edition: 'free' | 'full', name: string, fn: () => void) => {
+  const current = process.env.EXPO_PUBLIC_EDITION === 'full' ? 'full' : 'free';
+  (current === edition ? describe : describe.skip)(`[${edition}] ${name}`, fn);
+};
