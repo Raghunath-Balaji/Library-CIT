@@ -32,7 +32,7 @@ const COVERED = new Set([
   'reshelveTasks', 'placementRuns', 'shelfModel', 'locationEvents',
   'feedback', 'bookRequests', 'userRoadmaps', 'requestVoters', 'requestOwners',
   'userStats', 'leaderboards', 'usage', 'rateLimits', 'insights', 'auditLog', 'notifications', 'mailLog',
-  ...(EDITION === 'free' ? ['packs'] : [])
+  ...(EDITION === 'free' ? ['packs', 'ambientClips'] : [])
 ]);
 
 describe('coverage guard', () => {
@@ -375,6 +375,19 @@ describe('free edition: packs in Firestore', () => {
   itFull('the full edition has no packs collection (Storage is used)', async () => {
     await put('packs/catalog@v1', { name: 'catalog' });
     await assertFails(get('alice', 'packs/catalog@v1'));
+  });
+});
+
+describe('free edition: ambient clips in Firestore', () => {
+  itFree('signed-in student reads a clip; nobody writes from a client', async () => {
+    await put('ambientClips/soft-pad', { id: 'soft-pad' });
+    await assertSucceeds(get('alice', 'ambientClips/soft-pad'));
+    await assertSucceeds(get('editor', 'ambientClips/soft-pad'));
+    for (const who of BAD_IDENTITIES) await assertFails(get(who, 'ambientClips/soft-pad'));
+    await assertFails(set('alice', 'ambientClips/x', { a: 1 }));
+    await assertFails(set('admin', 'ambientClips/x', { a: 1 }));
+    await assertFails(upd('admin', 'ambientClips/soft-pad', { a: 1 }));
+    await assertFails(del('admin', 'ambientClips/soft-pad'));
   });
 });
 

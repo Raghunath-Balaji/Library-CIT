@@ -118,3 +118,29 @@ def test_script_refuses_without_emulator(monkeypatch, capsys):
     assert m.main([]) == 1
     assert "emulator only" in capsys.readouterr().err
     assert m.main(["--dry-run"]) == 0
+
+
+# ---- ambient clips in Firestore (free edition) ----
+def test_free_upload_writes_bytes_docs_and_a_config_without_urls():
+    store = MemoryStore()
+    res = A.upload_ambient_firestore(store)
+    assert res["uploaded"] == 4 and res["storage"] == "firestore"
+    ids = ["soft-pad", "rain-hush", "warm-drone", "night-bells"]
+    doc = store.get("config", "ambient")
+    assert [t["id"] for t in doc["tracks"]] == ids
+    assert all(set(t) == {"id", "label", "clip"} and t["clip"] == f"ambientClips/{t['id']}" for t in doc["tracks"])
+    for i in ids:
+        c = store.get("ambientClips", i)
+        assert isinstance(c["data"], bytes) and len(c["data"]) == c["bytes"] < 300 * 1024 and c["contentType"] == "audio/mp4"
+    again = A.upload_ambient_firestore(store)  # idempotent
+    assert again == res and store.list_ids("ambientClips") == sorted(ids)
+
+
+def test_free_script_refuses_without_the_firestore_emulator(monkeypatch, capsys):
+    spec = importlib.util.spec_from_file_location("seed_ambient", Path(__file__).resolve().parents[1] / "scripts" / "seed_ambient.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    monkeypatch.setenv("EDITION", "free")
+    monkeypatch.delenv("FIRESTORE_EMULATOR_HOST", raising=False)
+    assert m.main([]) == 1
+    assert "FIRESTORE_EMULATOR_HOST" in capsys.readouterr().err

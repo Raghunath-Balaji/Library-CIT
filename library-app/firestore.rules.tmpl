@@ -221,6 +221,8 @@ service cloud.firestore {
       allow write: if false;
       match /chunks/{c} { allow read: if authed(); allow write: if false; }
     }
+    // Ambient loops (about 100 KB bytes docs, read on the first unmute); written by the admin tool only.
+    match /ambientClips/{id} { allow read: if authed(); allow write: if false; }
     // @free end
 
     // --- V6 begin --- (append-only: lane V6 adds its match blocks here)

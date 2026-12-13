@@ -61,3 +61,15 @@ def upload_ambient(bucket_obj: Any, bucket_name: str, store: Any, *, emulator_ho
         tracks.append({"id": t["id"], "label": t["label"], "path": t["path"], "url": public_url(bucket_name, t["path"], t["sha256"], emulator_host)})
     store.set("config", "ambient", {"tracks": tracks})
     return {"uploaded": len(tracks), "tracks": [t["id"] for t in tracks]}
+
+
+def upload_ambient_firestore(store: Any, *, directory: Path = AMBIENT_DIR) -> dict:
+    """Free edition: each loop is a Firestore bytes doc `ambientClips/{id}` (about 100 KB, far under the 1 MiB doc cap);
+    `config/ambient` lists `{id, label, clip}` instead of Storage URLs. Idempotent (same ids, same content)."""
+    tracks = []
+    for t in plan(directory):
+        store.set("ambientClips", t["id"], {"id": t["id"], "label": t["label"], "contentType": CONTENT_TYPE,
+                                            "bytes": t["bytes"], "sha256": t["sha256"], "data": t["data"]})
+        tracks.append({"id": t["id"], "label": t["label"], "clip": f"ambientClips/{t['id']}"})
+    store.set("config", "ambient", {"tracks": tracks})
+    return {"uploaded": len(tracks), "tracks": [t["id"] for t in tracks], "storage": "firestore"}

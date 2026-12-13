@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Upload the four ambient loops and register them in config/ambient. EMULATOR ONLY (there is no project target).
+"""Register the four ambient loops in config/ambient. EMULATOR ONLY (there is no project target).
 
-    FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 GCLOUD_PROJECT=demo-library \\
+Free edition (default): the loops go into Firestore documents `ambientClips/{id}`; only the Firestore emulator is needed.
+
+    FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 GCLOUD_PROJECT=demo-library python backend/scripts/seed_ambient.py [--dry-run]
+
+Full edition (EDITION=full): upload to the Storage emulator instead (parked path, see FUTURE.md).
+
+    EDITION=full FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 GCLOUD_PROJECT=demo-library \\
     PACKS_BUCKET=demo-library.appspot.com python backend/scripts/seed_ambient.py [--dry-run]
 
 Run it once after `npm run seed:samples`. --dry-run checks the files against the Storage rules limits and writes nothing.
@@ -27,6 +33,19 @@ def main(argv=None) -> int:
         tracks = plan()
         if args.dry_run:
             print(json.dumps({"dryRun": True, "ok": True, "tracks": [{k: t[k] for k in ("id", "path", "bytes")} for t in tracks]}, indent=2))
+            return 0
+        from app.edition import get_edition
+
+        if get_edition() == "free":
+            if not os.environ.get("FIRESTORE_EMULATOR_HOST"):
+                print("refusing to run: FIRESTORE_EMULATOR_HOST must be set (emulator only)", file=sys.stderr)
+                return 1
+            from app.cms.firestore_store import FirestoreStore
+
+            project = os.environ.get("GCLOUD_PROJECT", "demo-library")
+            from app.reels.ambient_seed import upload_ambient_firestore
+
+            print(json.dumps(upload_ambient_firestore(FirestoreStore(project, True)), indent=2))
             return 0
         host = os.environ.get("FIREBASE_STORAGE_EMULATOR_HOST")
         if not os.environ.get("FIRESTORE_EMULATOR_HOST") or not host:
