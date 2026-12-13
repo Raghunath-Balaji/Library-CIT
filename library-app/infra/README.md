@@ -21,7 +21,7 @@ Spark deployment checklist (nothing here has been run against a real project yet
 9. Run `python backend/admin_local.py serve` on the owner's computer for publishing (loopback only; run ONE admin tool at a time). Optionally schedule `run-due` with the computer's own cron.
 10. Smoke test: sign in as a student on the web app; open the map, search, request a borrow, approve as admin, renew, check notices and the dashboard, ask the assistant.
     The browser network tab must show only Google identity and Firestore hosts plus the Hosting origin.
-11. After 7 days read the Usage page (reads, writes, egress) and record it in `docs/handoff/ledgers/FREE-EDITION.md`.
+11. After 7 days read the Usage page (reads, writes, egress) and record it.
 12. Android (optional): `npx expo prebuild -p android && cd android && ./gradlew assembleRelease` with `EXPO_PUBLIC_EDITION=free`, then sideload the APK.
 
 What the free edition cannot do (no push or email, no leaderboard, publishing only while the admin tool runs, no server rate limits, no fine-tuned assistant, no app stores)
