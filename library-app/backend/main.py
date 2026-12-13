@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.internal import router as internal_router
-from app.api.v1 import router as v1_router
+from app.api.v1 import build_router
 from app.settings import Settings, get_settings
 
 DEV_ORIGINS = ["http://localhost:8081", "http://localhost:19006"]
@@ -31,8 +30,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health_check():
         return {"status": "ok", "service": "library-backend"}
 
-    app.include_router(v1_router, prefix="/v1")
-    app.include_router(internal_router, prefix="/internal")
+    app.include_router(build_router(settings.edition), prefix="/v1")
+    if settings.edition == "full":
+        from app.api.internal import router as internal_router  # parked: scheduler hooks need Cloud Run (FUTURE.md)
+
+        app.include_router(internal_router, prefix="/internal")
 
     if dev:
         # Legacy unauthenticated JSON CRUD for local development only.

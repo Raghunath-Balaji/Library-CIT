@@ -15,6 +15,20 @@ class Notifier(Protocol):
     def send(self, uid: str, kind: str, title: str, body: str, loan_id: str | None, email: bool) -> None: ...
 
 
+class InAppNotifier:
+    """Free edition: writes the in-app notice only. Never builds an HTTP client, never pushes or emails."""
+
+    def __init__(self, store, now_iso):
+        self.store, self.now_iso = store, now_iso
+
+    def send(self, uid, kind, title, body, loan_id, email):
+        at = self.now_iso()
+        nid = f"{uid}-{kind}-{loan_id or 'x'}-{at}"
+        self.store.set("notifications", nid, {
+            "uid": uid, "type": kind, "loanId": loan_id, "title": title, "body": body, "createdAt": at, "readAt": None,
+        })
+
+
 class StoreNotifier:
     def __init__(self, store, now_iso, brevo_key: str = "", sender_email: str = "", http: httpx.Client | None = None):
         self.store, self.now_iso = store, now_iso

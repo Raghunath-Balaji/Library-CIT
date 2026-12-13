@@ -162,6 +162,7 @@ def test_every_mutating_route_audits_the_actor(env):
     assert set(acts.values()) == {"u1"}
 
 
+@pytest.mark.full_only
 def test_internal_publish_due_requires_oidc_and_publishes_due_docs(env, monkeypatch):
     client, store, st, as_ = env
     store.set("posts", "p1", post(publishAt="2026-12-11T00:00:00Z"))

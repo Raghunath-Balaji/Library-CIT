@@ -144,37 +144,44 @@ def patch_oidc(monkeypatch, result=None, exc=None):
     monkeypatch.setattr(auth_mod, "verify_google_oidc", fake)
 
 
+@pytest.mark.full_only
 def test_internal_requires_header(client):
     assert client.post("/internal/ping").status_code == 401
 
 
+@pytest.mark.full_only
 def test_internal_wrong_service_account_is_403(client, monkeypatch):
     patch_oidc(monkeypatch, {"email": "other@x", "email_verified": True})
     assert client.post("/internal/ping", headers=bearer()).status_code == 403
 
 
+@pytest.mark.full_only
 def test_internal_unverified_sa_email_is_403(client, monkeypatch):
     patch_oidc(monkeypatch, {"email": SA, "email_verified": False})
     assert client.post("/internal/ping", headers=bearer()).status_code == 403
 
 
+@pytest.mark.full_only
 def test_internal_correct_sa_is_200(client, monkeypatch):
     patch_oidc(monkeypatch, {"email": SA, "email_verified": True})
     r = client.post("/internal/ping", headers=bearer())
     assert r.status_code == 200 and r.json() == {"ok": True}
 
 
+@pytest.mark.full_only
 def test_internal_rejects_firebase_user_token(client, monkeypatch):
     patch_oidc(monkeypatch, exc=ValueError("Wrong issuer"))
     assert client.post("/internal/ping", headers=bearer()).status_code == 401
 
 
+@pytest.mark.full_only
 def test_internal_denies_when_sa_not_configured(monkeypatch):
     c = TestClient(create_app(make_settings(scheduler_sa_email="")))
     patch_oidc(monkeypatch, {"email": "", "email_verified": True})
     assert c.post("/internal/ping", headers=bearer()).status_code == 403
 
 
+@pytest.mark.full_only
 def test_firebase_token_not_accepted_as_oidc_even_if_firebase_verifier_would(client, monkeypatch):
     # /internal must not fall back to the Firebase verifier.
     patch_firebase(monkeypatch, GOOD)

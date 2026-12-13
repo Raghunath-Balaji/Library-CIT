@@ -4,6 +4,18 @@ from fastapi.testclient import TestClient
 from app.settings import Settings
 from main import create_app
 
+def pytest_collection_modifyitems(config, items):
+    """EDITION (default free) selects which edition-specific tests run; the rest are skipped, never faked."""
+    import os
+
+    edition = os.environ.get("EDITION", "free") or "free"
+    for item in items:
+        if edition == "free" and item.get_closest_marker("full_only"):
+            item.add_marker(pytest.mark.skip(reason="full edition only (parked in the free edition, see FUTURE.md)"))
+        if edition == "full" and item.get_closest_marker("free_only"):
+            item.add_marker(pytest.mark.skip(reason="free edition only"))
+
+
 SA = "sched@p.iam.gserviceaccount.com"
 
 

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from fastapi import Depends
 
 from app.cms.deps import get_store
-from app.ops.notify import Notifier, StoreNotifier
+from app.ops.notify import InAppNotifier, Notifier, StoreNotifier
 from app.settings import Settings, get_settings
 
 
@@ -15,4 +15,6 @@ def get_now() -> datetime:
 
 
 def get_notifier(store=Depends(get_store), settings: Settings = Depends(get_settings), now=Depends(get_now)) -> Notifier:
+    if settings.edition != "full":
+        return InAppNotifier(store, lambda: datetime.now(timezone.utc).isoformat())
     return StoreNotifier(store, lambda: datetime.now(timezone.utc).isoformat(), settings.brevo_api_key, settings.mail_sender)

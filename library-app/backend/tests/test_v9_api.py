@@ -26,11 +26,13 @@ def env(monkeypatch):
     return client, as_, bot
 
 
+@pytest.mark.full_only
 def test_auth_required(env):
     client, _, _ = env
     assert client.post("/v1/assistant/ask", json={"q": "hi"}).status_code == 401
 
 
+@pytest.mark.full_only
 def test_ask_schema_and_validation(env):
     client, as_, _ = env
     r = client.post("/v1/assistant/ask", json={"q": "where is T0003"}, headers=as_())
@@ -42,6 +44,7 @@ def test_ask_schema_and_validation(env):
     assert client.post("/v1/assistant/ask", json={"q": "  "}, headers=as_()).status_code == 422
 
 
+@pytest.mark.full_only
 def test_rate_limit_429(env):
     client, as_, _ = env
     h = as_()
@@ -51,12 +54,14 @@ def test_rate_limit_429(env):
     assert r.status_code == 429 and int(r.headers["Retry-After"]) >= 1
 
 
+@pytest.mark.full_only
 def test_index_failure_is_503(env):
     client, as_, bot = env
     bot.holder.get = lambda: (_ for _ in ()).throw(RuntimeError("boom"))
     assert client.post("/v1/assistant/ask", json={"q": "hello"}, headers=as_()).status_code == 503
 
 
+@pytest.mark.full_only
 def test_admin_stats_admin_only(env):
     client, as_, _ = env
     assert client.get("/v1/admin/assistant/stats", headers=as_()).status_code == 403

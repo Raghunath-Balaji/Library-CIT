@@ -50,6 +50,7 @@ def env(monkeypatch):
     return TestClient(app), store, app
 
 
+@pytest.mark.full_only
 def test_morning_runs_publish_due(env):
     c, store, _ = env
     r = c.post("/internal/jobs/morning", headers=H)
@@ -57,6 +58,7 @@ def test_morning_runs_publish_due(env):
     assert store.get("posts", "p1")["status"] == "published" and store.get("posts", "p2")["status"] == "draft"
 
 
+@pytest.mark.full_only
 def test_nightly_runs_publish_due(env):
     c, store, _ = env
     r = c.post("/internal/jobs/nightly", headers=H)
@@ -64,12 +66,14 @@ def test_nightly_runs_publish_due(env):
     assert store.get("posts", "p1")["status"] == "published"
 
 
+@pytest.mark.full_only
 def test_publish_due_twice_is_noop(env):
     c, _, _ = env
     assert c.post("/internal/jobs/morning", headers=H).json()["publishDue"]["published"] == ["p1"]
     assert c.post("/internal/jobs/nightly", headers=H).json()["publishDue"]["published"] == []
 
 
+@pytest.mark.full_only
 def test_morning_still_sends_reminders_when_publishing_unavailable(env):
     c, _, app = env
     app.dependency_overrides[get_optional_cms_service] = lambda: None

@@ -161,6 +161,7 @@ def api(monkeypatch):
 H = {"Authorization": "Bearer t"}
 
 
+@pytest.mark.full_only
 def test_renew_endpoint(api):
     c, _ = api
     assert c.post("/v1/loans/L1/renew").status_code == 401
@@ -170,12 +171,14 @@ def test_renew_endpoint(api):
     assert c.post("/v1/loans/zzz/renew", headers=H).status_code == 404
 
 
+@pytest.mark.full_only
 def test_renew_other_students_loan_is_403(api, monkeypatch):
     c, _ = api
     monkeypatch.setattr(auth_mod, "verify_firebase_token", lambda t: {**GOOD, "uid": "u2"})
     assert c.post("/v1/loans/L1/renew", headers=H).status_code == 403
 
 
+@pytest.mark.full_only
 def test_morning_endpoint_needs_scheduler(api, monkeypatch):
     c, _ = api
     assert c.post("/internal/jobs/morning").status_code == 401
