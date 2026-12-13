@@ -10,6 +10,7 @@ import { cmsApi } from '../../../services/cms/cmsApi';
 import { CmsDoc, cmsRepository } from '../../../services/cms/cmsRepository';
 import { techWeeklyApi } from '../../../services/cms/techWeeklyApi';
 import { errText, useCmsSession } from './session';
+import { AdminServerNote, adminServerAvailable } from './adminServer';
 
 const Btn: React.FC<{ id: string; label: string; onPress: () => void; tone?: 'green' | 'slate' | 'red'; disabled?: boolean }> = ({ id, label, onPress, tone = 'slate', disabled }) => (
   <Pressable testID={id} disabled={disabled} onPress={onPress} className={`px-3 py-2 rounded-full mr-2 mb-2 ${disabled ? 'opacity-40' : ''} ${tone === 'green' ? 'bg-emerald-600' : tone === 'red' ? 'bg-red-600' : 'bg-slate-200'}`}>
@@ -172,9 +173,10 @@ export const TechWeeklyEditor: React.FC = () => {
           <View className="flex-row flex-wrap mt-2">
             <Btn id="check" label="Check" onPress={() => { check(true); }} />
             <Btn id="save" label="Save draft" onPress={() => void save()} />
-            <Btn id="publish" label="Publish" tone="green" onPress={() => void publish()} />
-            {doc.status === 'published' ? <Btn id="unpublish" label="Unpublish" tone="red" onPress={() => void unpublish()} /> : null}
+            {adminServerAvailable() ? <Btn id="publish" label="Publish" tone="green" onPress={() => void publish()} /> : null}
+            {adminServerAvailable() && doc.status === 'published' ? <Btn id="unpublish" label="Unpublish" tone="red" onPress={() => void unpublish()} /> : null}
           </View>
+          {!adminServerAvailable() ? <AdminServerNote /> : null}
           {issues.map((m) => <Text key={m} className="text-xs text-red-700">{m}</Text>)}
         </View>
       ) : null}

@@ -9,7 +9,7 @@ beforeEach(() => {
   (global as any).fetch = jest.fn();
 });
 
-describe('assistantClient.ask', () => {
+describeEdition('full', 'assistantClient.ask', () => {
   it('posts q and context and returns the answer', async () => {
     (global.fetch as jest.Mock).mockResolvedValue(res(200, { intent: 'locate', answer: [], chips: [], citations: [] }));
     const r = await ask('where is T0001', { titleId: 'T0001', topic: null, roadmapId: null, intent: null });
@@ -38,7 +38,7 @@ describe('assistantClient.ask', () => {
   });
 });
 
-describe('writes only after confirmation', () => {
+describeEdition('full', 'writes only after confirmation', () => {
   it('confirm flag is set only on request_book and add_stage', () => {
     expect(needsConfirm({ type: 'request_book', title: 'X', confirm: true })).toBe(true);
     expect(needsConfirm({ type: 'add_stage', roadmapId: 'devops', title: 'K8s', confirm: true })).toBe(true);
@@ -62,5 +62,12 @@ describe('looksLikeQuestion', () => {
     expect(looksLikeQuestion('where is galvin')).toBe(true);
     expect(looksLikeQuestion('books on operating systems please')).toBe(true);
     expect(looksLikeQuestion('deadlocks?')).toBe(true);
+  });
+});
+
+describeEdition('free', 'assistantClient in the free edition', () => {
+  it('never calls the network; ask falls back to the local path', async () => {
+    expect(await ask('where is T0001')).toEqual({ fallback: 'local', reason: 'unavailable' });
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 });

@@ -8,6 +8,7 @@ import { parseCsv } from '../../../services/cms/csv';
 import { pickTextFile } from '../../../services/cms/filePicker';
 import { loadValidationCtx } from './validationCtx';
 import { errText } from './session';
+import { AdminServerNote, adminServerAvailable } from './adminServer';
 
 type Mode = ImportableType | 'register';
 const MODES: Mode[] = ['topic', 'club', 'article', 'podcast', 'event', 'titleContent', 'reel', 'roadmap', 'weeklyIssue', 'register'];
@@ -204,8 +205,12 @@ export const BulkImportScreen: React.FC = () => {
           {parsed.issues.slice(0, SHOW).map((i, k) => <Text key={k} testID="issue-row" className="text-xs text-red-700">{`Row ${i.row}, ${i.field || 'row'}: ${issueMessage(i.code)}`}</Text>)}
           {parsed.issues.length > SHOW ? <Text className="text-xs text-slate-500">{`and ${parsed.issues.length - SHOW} more problems`}</Text> : null}
           <View className="mt-3">
-            <Action id="import-draft" label={`Import ${validCount} valid rows as drafts`} disabled={busy || validCount === 0} onPress={() => void importRows(false)} />
-            <Action id="import-publish" tone="ok" label={`Import ${validCount} valid rows and publish`} disabled={busy || validCount === 0} onPress={() => void importRows(true)} />
+            {adminServerAvailable() ? (
+              <>
+                <Action id="import-draft" label={`Import ${validCount} valid rows as drafts`} disabled={busy || validCount === 0} onPress={() => void importRows(false)} />
+                <Action id="import-publish" tone="ok" label={`Import ${validCount} valid rows and publish`} disabled={busy || validCount === 0} onPress={() => void importRows(true)} />
+              </>
+            ) : <AdminServerNote />}
           </View>
         </View>
       ) : null}
@@ -214,8 +219,12 @@ export const BulkImportScreen: React.FC = () => {
         <View>
           <Text testID="books-counts" className="text-sm text-slate-800 mb-1">{`${parsed.name}: ${parsed.entries.length} books. Verified ${parsed.counts.verified}, partial ${parsed.counts.partial}, unverified ${parsed.counts.unverified}.`}</Text>
           <Text className="text-xs text-slate-500 mb-2">Only verified books can be published. Partial and unverified books go to Needs review for you to check.</Text>
-          <Action id="import-draft" label="Import as drafts and review" disabled={busy} onPress={() => void importRows(false)} />
-          <Action id="import-publish" tone="ok" label="Import and publish the verified books" disabled={busy} onPress={() => void importRows(true)} />
+          {adminServerAvailable() ? (
+            <>
+              <Action id="import-draft" label="Import as drafts and review" disabled={busy} onPress={() => void importRows(false)} />
+              <Action id="import-publish" tone="ok" label="Import and publish the verified books" disabled={busy} onPress={() => void importRows(true)} />
+            </>
+          ) : <AdminServerNote />}
         </View>
       ) : null}
 

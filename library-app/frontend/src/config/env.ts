@@ -32,6 +32,8 @@ export const APP_CONFIG = {
   TEST_CONSOLE: testConsole.enabled,
   // Origin only (no /api suffix). Android emulator localhost default; use the LAN IP on real devices
   BACKEND_URL: process.env.EXPO_PUBLIC_BACKEND_URL || 'http://10.0.2.2:8000',
+  // Free edition: true only in the admin web bundle served by backend/admin_local.py on the owner's computer.
+  ADMIN_LOCAL: process.env.EXPO_PUBLIC_ADMIN_LOCAL === 'true',
   COLLEGE_DOMAIN: process.env.EXPO_PUBLIC_COLLEGE_DOMAIN || '',
   USE_EMULATORS: process.env.EXPO_PUBLIC_USE_EMULATORS === 'true',
   DEFAULT_MAX_SHELVES: 10,

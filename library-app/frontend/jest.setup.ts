@@ -1,3 +1,6 @@
+// Admin tool actions (publish, import, pack tools) are on by default in tests; tests of the deployed free app turn them off by mocking features/admin/cms/adminServer.
+process.env.EXPO_PUBLIC_ADMIN_LOCAL = process.env.EXPO_PUBLIC_ADMIN_LOCAL ?? 'true';
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );

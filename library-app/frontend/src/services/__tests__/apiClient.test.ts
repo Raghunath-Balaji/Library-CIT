@@ -1,7 +1,7 @@
 jest.mock('../../config/env', () => ({ APP_CONFIG: { BACKEND_URL: 'http://api.test' } }));
 jest.mock('../../config/firebase', () => ({ auth: { currentUser: null } }));
 
-import { apiFetch, ApiError } from '../apiClient';
+import { apiFetch, ApiError, EditionError, assertFreeEditionAllows } from '../apiClient';
 import { auth } from '../../config/firebase';
 
 const mockAuth = auth as unknown as { currentUser: null | { getIdToken: jest.Mock } };
@@ -17,7 +17,7 @@ beforeEach(() => {
   (global as any).fetch = jest.fn();
 });
 
-describe('apiFetch', () => {
+describeEdition('full', 'apiFetch', () => {
   it('adds a bearer token when signed in', async () => {
     mockAuth.currentUser = { getIdToken: jest.fn().mockResolvedValue('TOK') };
     (global.fetch as jest.Mock).mockResolvedValue(okJson({ a: 1 }));
@@ -68,5 +68,38 @@ describe('apiFetch', () => {
   it('maps network errors to ApiError(0, network)', async () => {
     (global.fetch as jest.Mock).mockRejectedValue(new TypeError('Network request failed'));
     await expect(apiFetch('/x')).rejects.toMatchObject({ status: 0, code: 'network' });
+  });
+});
+
+describe('free edition guard (pure)', () => {
+  const LOCAL = 'http://127.0.0.1:8000';
+  it('allows only admin and dev routes on a loopback origin when ADMIN_LOCAL is on', () => {
+    expect(() => assertFreeEditionAllows('/v1/admin/packs', LOCAL, true, 'free')).not.toThrow();
+    expect(() => assertFreeEditionAllows('/v1/dev/health', 'http://localhost:8000', true, 'free')).not.toThrow();
+    expect(() => assertFreeEditionAllows('/v1/admin/packs', 'http://[::1]:8000', true, 'free')).not.toThrow();
+  });
+  it.each([
+    ['/v1/loans/L1/renew', 'http://127.0.0.1:8000', true],
+    ['/v1/assistant/ask', 'http://127.0.0.1:8000', true],
+    ['/v1/me', 'http://127.0.0.1:8000', true],
+    ['/v1/admin/packs', 'https://api.example.com', true],
+    ['/v1/admin/packs', 'http://127.0.0.1.evil.com', true],
+    ['/v1/admin/packs', 'http://localhost:8000@evil.com', true],
+    ['/v1/admin/packs', 'http://127.0.0.1:8000', false],
+    ['/v1admin/packs', 'http://127.0.0.1:8000', true]
+  ])('blocks %s on %s (adminLocal=%s)', (path, origin, adminLocal) => {
+    expect(() => assertFreeEditionAllows(path, origin, adminLocal as boolean, 'free')).toThrow(EditionError);
+  });
+  it('the full edition is never blocked', () => {
+    expect(() => assertFreeEditionAllows('/v1/loans/L1/renew', 'https://api.example.com', false, 'full')).not.toThrow();
+  });
+});
+
+describeEdition('free', 'apiFetch in the free edition makes no request for blocked routes', () => {
+  it('throws EditionError before calling fetch', async () => {
+    await expect(apiFetch('/v1/assistant/ask', { method: 'POST' })).rejects.toBeInstanceOf(EditionError);
+    await expect(apiFetch('/v1/loans/L1/renew', { method: 'POST' })).rejects.toMatchObject({ code: 'not_in_free_edition' });
+    await expect(apiFetch('/v1/admin/packs')).rejects.toBeInstanceOf(EditionError); // ADMIN_LOCAL is off in this mock
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 });

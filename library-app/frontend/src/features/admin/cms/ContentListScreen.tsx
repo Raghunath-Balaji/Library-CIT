@@ -7,6 +7,7 @@ import { CmsDoc } from '../../../services/cms/cmsRepository';
 import { cmsApi } from '../../../services/cms/cmsApi';
 import { StatusFilter, useCmsList } from './useCmsList';
 import { errText, useCmsSession } from './session';
+import { AdminServerNote, adminServerAvailable } from './adminServer';
 
 const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -33,7 +34,8 @@ export const ContentListScreen: React.FC<{ type: ContentType }> = ({ type }) => 
   const [message, setMessage] = useState<string | null>(null);
   const busy = useRef(false);
   const spec = SPECS[type];
-  const canPublish = role !== 'club_owner' || ['article', 'podcast', 'event'].includes(type);
+  const serverOk = adminServerAvailable();
+  const canPublish = serverOk && (role !== 'club_owner' || ['article', 'podcast', 'event'].includes(type));
 
   const run = async (fn: () => Promise<unknown>, done: string) => {
     if (busy.current) return; // double taps while a request is in flight do nothing
@@ -79,6 +81,7 @@ export const ContentListScreen: React.FC<{ type: ContentType }> = ({ type }) => 
         ))}
       </View>
 
+      {!serverOk ? <AdminServerNote /> : null}
       {message ? <Text testID="list-message" className="text-xs text-slate-700 mb-2">{message}</Text> : null}
       {list.error ? <Text className="text-xs text-red-600 mb-2">{list.error}</Text> : null}
 

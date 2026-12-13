@@ -1,5 +1,6 @@
 import { auth } from '../config/firebase';
 import { APP_CONFIG } from '../config/env';
+import { EDITION } from '../config/edition';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message?: string, public extra?: Record<string, unknown>) {
@@ -14,6 +15,28 @@ export class ApiError extends Error {
   }
 }
 
+/** Thrown, with no request made, when the free edition is asked to call a paid or unavailable server route. */
+export class EditionError extends Error {
+  code = 'not_in_free_edition';
+  constructor(public path: string) {
+    super('not_in_free_edition');
+    this.name = 'EditionError';
+  }
+}
+
+const LOOPBACK_ORIGIN = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/;
+const ADMIN_LOCAL_PATHS = ['/v1/admin/', '/v1/dev/'];
+
+/**
+ * The free edition has no cloud API. The only server it may talk to is the admin tool on the owner's computer
+ * (EXPO_PUBLIC_ADMIN_LOCAL=true, loopback origin, admin and dev routes). Everything else throws before any request.
+ */
+export function assertFreeEditionAllows(path: string, backendUrl: string, adminLocal: boolean, edition: string = EDITION): void {
+  if (edition !== 'free') return;
+  const ok = adminLocal && LOOPBACK_ORIGIN.test(backendUrl) && ADMIN_LOCAL_PATHS.some((p) => path.startsWith(p));
+  if (!ok) throw new EditionError(path);
+}
+
 type ApiInit = RequestInit & { timeoutMs?: number; auth?: boolean };
 
 /**
@@ -21,6 +44,7 @@ type ApiInit = RequestInit & { timeoutMs?: number; auth?: boolean };
  * or '/v1/me'. Adds the Firebase ID token when a user is signed in.
  */
 export async function apiFetch<T = unknown>(path: string, init: ApiInit = {}): Promise<T> {
+  assertFreeEditionAllows(path, APP_CONFIG.BACKEND_URL, APP_CONFIG.ADMIN_LOCAL === true);
   const { timeoutMs = 8000, auth: useAuth = true, headers, ...rest } = init;
   const hdrs: Record<string, string> = { ...((headers as Record<string, string>) || {}) };
 
