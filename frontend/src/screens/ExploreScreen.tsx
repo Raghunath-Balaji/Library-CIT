@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,50 +6,66 @@ import {
   Pressable,
   ScrollView,
   Modal,
-  Platform
+  Platform,
+  Dimensions
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path, Circle, Rect } from 'react-native-svg';
-import { ExploreItem } from '../types';
-import { ExploreService } from '../services/exploreService';
+import Svg, { Path, Circle, Rect, Defs, LinearGradient, Stop } from 'react-native-svg';
+import { Book, ExploreItem, UserPreferences, UserProfile } from '../types';
+import { CollegeAdSlide, ExploreService } from '../services/exploreService';
+import { LibraryApiService } from '../services/api';
+import { AuthService } from '../services/authService';
+import { RecommendationService } from '../services/recommendationService';
+import { RoadmapService } from '../services/roadmapService';
+import { PastelBookCoverIcon, getPastelBookTheme } from '../components/CollectionBookCardModal';
+import { BookDetailModal } from '../components/BookDetailModal';
+import { getReadableShelfName } from '../utils/shelfUtils';
 
-type ExploreFilter = 'all' | 'podcast' | 'blog' | 'saved';
+const BRONZE = '#9A5B25';
+const SCREEN_WIDTH = Dimensions.get('window').width;
+const CAROUSEL_CARD_W = Math.min(SCREEN_WIDTH - 56, 390);
+const CAROUSEL_GAP = 12;
+const SNAP_INTERVAL = CAROUSEL_CARD_W + CAROUSEL_GAP;
 
-const SearchIcon: React.FC<{ color?: string }> = ({ color = '#64748b' }) => (
+type ContentTypeFilter = 'all' | 'podcast' | 'blog';
+
+type CarouselSlide =
+  | { key: string; kind: 'podcast'; item: ExploreItem }
+  | { key: string; kind: 'blog'; item: ExploreItem }
+  | { key: string; kind: 'book'; book: Book }
+  | { key: string; kind: 'ad'; ad: CollegeAdSlide };
+
+const SearchIcon: React.FC<{ color?: string }> = ({ color = '#71717a' }) => (
   <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
-    <Circle cx="11" cy="11" r="7" stroke={color} strokeWidth={2.2} />
-    <Path d="M20 20l-3.5-3.5" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
+    <Circle cx="11" cy="11" r="7" stroke={color} strokeWidth={1.5} />
+    <Path d="M20 20l-3.5-3.5" stroke={color} strokeWidth={1.5} strokeLinecap="round" />
+  </Svg>
+);
+
+const FilterSlidersIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
+  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+    <Path d="M4 6h16M7 12h10M10 18h4" stroke={color} strokeWidth={1.5} strokeLinecap="round" />
   </Svg>
 );
 
 const HeadphonesIcon: React.FC<{ color?: string; size?: number }> = ({
-  color = '#0284c7',
-  size = 16
+  color = '#09090b',
+  size = 18
 }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <Path
-      d="M4 18v-6a8 8 0 0 1 16 0v6"
-      stroke={color}
-      strokeWidth={2}
-      strokeLinecap="round"
-    />
-    <Rect x="2" y="14" width="4" height="7" rx="1.5" stroke={color} strokeWidth={2} />
-    <Rect x="18" y="14" width="4" height="7" rx="1.5" stroke={color} strokeWidth={2} />
+    <Path d="M4 18v-6a8 8 0 0 1 16 0v6" stroke={color} strokeWidth={1.5} strokeLinecap="round" />
+    <Rect x="2" y="14" width="4" height="7" rx="1.5" stroke={color} strokeWidth={1.5} />
+    <Rect x="18" y="14" width="4" height="7" rx="1.5" stroke={color} strokeWidth={1.5} />
   </Svg>
 );
 
 const ArticleIcon: React.FC<{ color?: string; size?: number }> = ({
-  color = '#0d9488',
-  size = 16
+  color = '#09090b',
+  size = 18
 }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <Rect x="4" y="3" width="16" height="18" rx="2" stroke={color} strokeWidth={2} />
-    <Path
-      d="M8 8h8M8 12h8M8 16h5"
-      stroke={color}
-      strokeWidth={2}
-      strokeLinecap="round"
-    />
+    <Rect x="4" y="3" width="16" height="18" rx="1.5" stroke={color} strokeWidth={1.5} />
+    <Path d="M8 8h8M8 12h8M8 16h5" stroke={color} strokeWidth={1.5} strokeLinecap="round" />
   </Svg>
 );
 
@@ -74,26 +90,33 @@ const PauseIcon: React.FC<{ color?: string; size?: number }> = ({
 
 const BookmarkIcon: React.FC<{ filled: boolean; color?: string }> = ({
   filled,
-  color = '#0f172a'
+  color = '#09090b'
 }) => (
   <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
     <Path
       d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"
-      stroke={filled ? '#0284c7' : color}
-      strokeWidth={2}
+      stroke={filled ? '#09090b' : color}
+      strokeWidth={1.5}
       strokeLinejoin="round"
-      fill={filled ? '#0284c7' : 'none'}
+      fill={filled ? '#09090b' : 'none'}
     />
   </Svg>
 );
 
-const CloseIcon: React.FC<{ color?: string }> = ({ color = '#ffffff' }) => (
+const CloseIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
+  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+    <Path d="M18 6L6 18M6 6l12 12" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+  </Svg>
+);
+
+const CheckIcon: React.FC<{ color?: string }> = ({ color = '#ffffff' }) => (
   <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M18 6L6 18M6 6l12 12"
+      d="M5 13l4 4L19 7"
       stroke={color}
-      strokeWidth={2.4}
+      strokeWidth={1.8}
       strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </Svg>
 );
@@ -101,20 +124,46 @@ const CloseIcon: React.FC<{ color?: string }> = ({ color = '#ffffff' }) => (
 export const ExploreScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const safeTopPadding = Math.max(insets.top, Platform.OS === 'android' ? 24 : 16);
+  const carouselRef = useRef<any>(null);
 
-  const items = useMemo(() => ExploreService.getItems(), []);
-  const [filter, setFilter] = useState<ExploreFilter>('all');
+  const [exploreTick, setExploreTick] = useState(0);
+  const items = useMemo(() => ExploreService.getItems(), [exploreTick]);
+  const collegeAds = useMemo(() => ExploreService.getCollegeAds(), [exploreTick]);
+  const [typeFilter, setTypeFilter] = useState<ContentTypeFilter>('all');
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [selectedClub, setSelectedClub] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+
   const [query, setQuery] = useState('');
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [selectedItem, setSelectedItem] = useState<ExploreItem | null>(null);
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+
+  // Integrated Book Pick State
+  const [books, setBooks] = useState<Book[]>([]);
+  const [user, setUser] = useState<UserProfile | null>(() => AuthService.getCurrentUser());
+  const [prefs, setPrefs] = useState<UserPreferences>(() => RecommendationService.getPreferences());
+  const [detailBook, setDetailBook] = useState<Book | null>(null);
 
   // Podcast Playback Simulation State
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [progress, setProgress] = useState(0); // 0..100
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     ExploreService.loadSavedIds().then(setSavedIds);
+    LibraryApiService.getBooks().then(setBooks).catch(() => {});
+    const unsubBooks = LibraryApiService.subscribeToBooks(setBooks);
+    const unsubAuth = AuthService.subscribe(setUser);
+    const unsubPrefs = RecommendationService.subscribe(setPrefs);
+    const unsubExplore = ExploreService.subscribe(() => setExploreTick((t) => t + 1));
+    return () => {
+      unsubBooks();
+      unsubAuth();
+      unsubPrefs();
+      unsubExplore();
+    };
   }, []);
 
   useEffect(() => {
@@ -124,6 +173,96 @@ export const ExploreScreen: React.FC = () => {
     }, 500);
     return () => clearInterval(timer);
   }, [playingId, isPaused]);
+
+  const clubs = useMemo(
+    () => ['All', ...Array.from(new Set(items.map((i) => i.clubName)))],
+    [items]
+  );
+  const categories = useMemo(
+    () => ['All', ...Array.from(new Set(items.map((i) => i.category)))],
+    [items]
+  );
+
+  const hasExtraFilter =
+    savedOnly || selectedClub !== 'All' || selectedCategory !== 'All';
+
+  const activeRoadmap = useMemo(
+    () => RoadmapService.getRoadmapById(prefs.activeRoadmapId),
+    [prefs.activeRoadmapId]
+  );
+  const bookDeck = useMemo(
+    () => RecommendationService.getRecommendedBooks(books, user, prefs, activeRoadmap),
+    [books, user, prefs, activeRoadmap]
+  );
+  const topBookPick = bookDeck[0] || null;
+
+  const latestPodcast = useMemo(
+    () => items.find((i) => i.type === 'podcast') || null,
+    [items]
+  );
+  const latestArticle = useMemo(
+    () => items.find((i) => i.type === 'blog') || null,
+    [items]
+  );
+
+  // Randomized / varied Netflix-style carousel slides (Latest Podcast, Latest Article, Ad, Book Pick)
+  const baseSlides: CarouselSlide[] = useMemo(() => {
+    const pool: CarouselSlide[] = [];
+    if (latestPodcast) {
+      pool.push({ key: `pod-${latestPodcast.id}`, kind: 'podcast', item: latestPodcast });
+    }
+    if (latestArticle) {
+      pool.push({ key: `blog-${latestArticle.id}`, kind: 'blog', item: latestArticle });
+    }
+    if (collegeAds[0]) {
+      pool.push({ key: `ad-${collegeAds[0].id}`, kind: 'ad', ad: collegeAds[0] });
+    }
+    if (topBookPick) {
+      pool.push({ key: `book-${topBookPick.id}`, kind: 'book', book: topBookPick });
+    }
+    if (collegeAds[1]) {
+      pool.push({ key: `ad-${collegeAds[1].id}`, kind: 'ad', ad: collegeAds[1] });
+    }
+    return pool;
+  }, [latestPodcast, latestArticle, collegeAds, topBookPick]);
+
+  // Triple the slides for seamless infinite looping in both directions
+  const loopedSlides = useMemo(() => {
+    if (baseSlides.length <= 1) return baseSlides;
+    return [
+      ...baseSlides.map((s) => ({ ...s, loopKey: `pre-${s.key}` })),
+      ...baseSlides.map((s) => ({ ...s, loopKey: `mid-${s.key}` })),
+      ...baseSlides.map((s) => ({ ...s, loopKey: `post-${s.key}` }))
+    ];
+  }, [baseSlides]);
+
+  useEffect(() => {
+    if (baseSlides.length > 1 && carouselRef.current?.scrollTo) {
+      setTimeout(() => {
+        carouselRef.current?.scrollTo({
+          x: baseSlides.length * SNAP_INTERVAL,
+          animated: false
+        });
+      }, 60);
+    }
+  }, [baseSlides.length]);
+
+  const handleCarouselScrollEnd = (e: any) => {
+    if (baseSlides.length <= 1) return;
+    const offsetX = e?.nativeEvent?.contentOffset?.x || 0;
+    const rawIndex = Math.round(offsetX / SNAP_INTERVAL);
+    const n = baseSlides.length;
+    const modIndex = ((rawIndex % n) + n) % n;
+    setActiveSlideIdx(modIndex);
+
+    // Silently snap back to the middle copy when reaching outer copies
+    if (rawIndex < n || rawIndex >= n * 2) {
+      carouselRef.current?.scrollTo({
+        x: (n + modIndex) * SNAP_INTERVAL,
+        animated: false
+      });
+    }
+  };
 
   const handleTogglePlay = (item: ExploreItem) => {
     if (playingId === item.id) {
@@ -143,9 +282,11 @@ export const ExploreScreen: React.FC = () => {
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((item) => {
-      if (filter === 'podcast' && item.type !== 'podcast') return false;
-      if (filter === 'blog' && item.type !== 'blog') return false;
-      if (filter === 'saved' && !savedIds.has(item.id)) return false;
+      if (typeFilter === 'podcast' && item.type !== 'podcast') return false;
+      if (typeFilter === 'blog' && item.type !== 'blog') return false;
+      if (savedOnly && !savedIds.has(item.id)) return false;
+      if (selectedClub !== 'All' && item.clubName !== selectedClub) return false;
+      if (selectedCategory !== 'All' && item.category !== selectedCategory) return false;
 
       if (!q) return true;
       return (
@@ -155,20 +296,236 @@ export const ExploreScreen: React.FC = () => {
         item.author.toLowerCase().includes(q)
       );
     });
-  }, [items, filter, query, savedIds]);
+  }, [items, typeFilter, savedOnly, selectedClub, selectedCategory, query, savedIds]);
 
-  const featuredItem = useMemo(
-    () => (filter === 'all' && !query.trim() ? items.find((i) => i.featured) || null : null),
-    [items, filter, query]
-  );
-
-  const podcastItems = filteredItems.filter(
-    (i) => i.type === 'podcast' && i.id !== featuredItem?.id
-  );
-  const blogItems = filteredItems.filter((i) => i.type === 'blog');
   const activePlayingItem = items.find((i) => i.id === playingId) || null;
+  const showCarousel = typeFilter === 'all' && !query.trim() && !hasExtraFilter;
 
-  const renderCard = (item: ExploreItem) => {
+  const renderCarouselSlide = (slide: CarouselSlide & { loopKey?: string }, idx: number) => {
+    const key = slide.loopKey || `${slide.key}-${idx}`;
+
+    if (slide.kind === 'podcast') {
+      const item = slide.item;
+      return (
+        <Pressable
+          key={key}
+          onPress={() => setSelectedItem(item)}
+          style={{
+            width: CAROUSEL_CARD_W,
+            marginRight: CAROUSEL_GAP,
+            height: 205,
+            backgroundColor: BRONZE,
+            borderTopWidth: 1,
+            borderLeftWidth: 1,
+            borderBottomWidth: 1,
+            borderRightWidth: 1,
+            borderTopColor: '#F3CFA0',
+            borderLeftColor: '#E8B87E',
+            borderBottomColor: '#693B14',
+            borderRightColor: '#754218',
+            shadowColor: '#451a03',
+            shadowOffset: { width: 0, height: 3 },
+            shadowOpacity: 0.16,
+            shadowRadius: 6,
+            elevation: 4
+          }}
+          className="rounded-xl p-5 justify-between overflow-hidden relative"
+        >
+          <View pointerEvents="none" className="absolute inset-0">
+            <Svg width="100%" height="100%" preserveAspectRatio="none">
+              <Defs>
+                <LinearGradient id={`podCarouselSheen-${key}`} x1="0" y1="0" x2="1" y2="1">
+                  <Stop offset="0" stopColor="#BA753A" stopOpacity="0.65" />
+                  <Stop offset="0.45" stopColor="#9A5B25" stopOpacity="0.15" />
+                  <Stop offset="1" stopColor="#6E3D14" stopOpacity="0.55" />
+                </LinearGradient>
+              </Defs>
+              <Rect x="0" y="0" width="100%" height="100%" fill={`url(#podCarouselSheen-${key})`} />
+            </Svg>
+          </View>
+
+          <View>
+            <View className="flex-row items-center justify-between mb-2">
+              <View className="flex-row items-center">
+                <View className="bg-white/20 px-2.5 py-1 rounded-md mr-2">
+                  <Text className="text-[10px] font-bold uppercase tracking-wider text-white">
+                    Latest Podcast
+                  </Text>
+                </View>
+                <Text className="text-xs font-semibold text-white/80" numberOfLines={1}>
+                  {item.clubName}
+                </Text>
+              </View>
+              <Pressable onPress={() => handleToggleSave(item.id)} hitSlop={10}>
+                <BookmarkIcon filled={savedIds.has(item.id)} color="#ffffff" />
+              </Pressable>
+            </View>
+
+            <Text className="text-base font-extrabold text-white leading-snug mb-1" numberOfLines={2}>
+              {item.title}
+            </Text>
+            <Text className="text-xs text-white/85 leading-4" numberOfLines={2}>
+              {item.summary}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center justify-between">
+            <Text className="text-[11px] font-medium text-white/80">
+              {item.durationOrReadTime}
+            </Text>
+            <Pressable
+              onPress={() => handleTogglePlay(item)}
+              className="flex-row items-center bg-white px-3.5 py-1.5 rounded-lg"
+            >
+              {playingId === item.id && !isPaused ? (
+                <PauseIcon color={BRONZE} size={12} />
+              ) : (
+                <PlayIcon color={BRONZE} size={12} />
+              )}
+              <Text style={{ color: BRONZE }} className="text-xs font-bold ml-1.5">
+                {playingId === item.id && !isPaused ? 'Pause' : 'Play'}
+              </Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      );
+    }
+
+    if (slide.kind === 'blog') {
+      const item = slide.item;
+      return (
+        <Pressable
+          key={key}
+          onPress={() => setSelectedItem(item)}
+          style={{ width: CAROUSEL_CARD_W, marginRight: CAROUSEL_GAP, height: 205 }}
+          className="bg-white rounded-xl p-5 justify-between border border-zinc-200"
+        >
+          <View>
+            <View className="flex-row items-center justify-between mb-2">
+              <View className="flex-row items-center">
+                <View className="bg-zinc-100 px-2.5 py-1 rounded-md mr-2">
+                  <Text className="text-[10px] font-bold uppercase tracking-wider text-zinc-700">
+                    Latest Article
+                  </Text>
+                </View>
+                <Text className="text-xs font-semibold text-zinc-500" numberOfLines={1}>
+                  {item.clubName}
+                </Text>
+              </View>
+              <Pressable onPress={() => handleToggleSave(item.id)} hitSlop={10}>
+                <BookmarkIcon filled={savedIds.has(item.id)} color="#a1a1aa" />
+              </Pressable>
+            </View>
+
+            <Text className="text-base font-extrabold text-zinc-950 leading-snug mb-1" numberOfLines={2}>
+              {item.title}
+            </Text>
+            <Text className="text-xs text-zinc-500 leading-4" numberOfLines={2}>
+              {item.summary}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center justify-between">
+            <Text className="text-[11px] font-medium text-zinc-400">
+              {item.author} · {item.durationOrReadTime}
+            </Text>
+            <Text className="text-xs font-bold text-zinc-950">Read ›</Text>
+          </View>
+        </Pressable>
+      );
+    }
+
+    if (slide.kind === 'book') {
+      const book = slide.book;
+      return (
+        <View
+          key={key}
+          style={{ width: CAROUSEL_CARD_W, marginRight: CAROUSEL_GAP, height: 205 }}
+          className="bg-white rounded-xl p-5 justify-between border border-zinc-200"
+        >
+          <Pressable
+            onPress={() => setDetailBook(book)}
+            className="flex-row items-start"
+          >
+            <PastelBookCoverIcon
+              title={book.title}
+              theme={getPastelBookTheme(book.title.length % 3)}
+              size="md"
+            />
+            <View className="flex-1 ml-3.5">
+              <Text className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                Book Spotlight • {book.category}
+              </Text>
+              <Text
+                className="text-base font-extrabold text-zinc-950 leading-snug mt-0.5"
+                numberOfLines={2}
+              >
+                {book.title}
+              </Text>
+              <Text className="text-xs text-zinc-500 mt-0.5" numberOfLines={1}>
+                {book.author} • {getReadableShelfName(book.shelfId)}
+              </Text>
+            </View>
+          </Pressable>
+
+          <View className="flex-row items-center justify-between pt-2 border-t border-zinc-100">
+            <Pressable onPress={() => setDetailBook(book)} hitSlop={8}>
+              <Text className="text-xs font-bold text-zinc-500">View details ›</Text>
+            </Pressable>
+            <View className="flex-row items-center">
+              <Pressable
+                onPress={() => RecommendationService.recordSwipeLeft(book)}
+                hitSlop={8}
+                className="w-9 h-9 rounded-full bg-red-50 items-center justify-center mr-2"
+              >
+                <CloseIcon color="#dc2626" />
+              </Pressable>
+              <Pressable
+                onPress={() => RecommendationService.recordSwipeRight(book)}
+                hitSlop={8}
+                style={{ backgroundColor: '#22c55e' }}
+                className="w-9 h-9 rounded-full items-center justify-center"
+              >
+                <CheckIcon color="#ffffff" />
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      );
+    }
+
+    // College Ad Slide
+    const ad = slide.ad;
+    return (
+      <View
+        key={key}
+        style={{
+          width: CAROUSEL_CARD_W,
+          marginRight: CAROUSEL_GAP,
+          height: 205,
+          backgroundColor: ad.accentBg
+        }}
+        className="rounded-xl p-5 justify-between"
+      >
+        <View>
+          <View className="self-start bg-white/15 px-2.5 py-1 rounded-md mb-2">
+            <Text className="text-[10px] font-bold uppercase tracking-wider text-zinc-200">
+              {ad.badge}
+            </Text>
+          </View>
+          <Text className="text-base font-extrabold text-white leading-snug mb-1" numberOfLines={2}>
+            {ad.title}
+          </Text>
+          <Text className="text-xs text-zinc-300 leading-4" numberOfLines={3}>
+            {ad.subtitle}
+          </Text>
+        </View>
+        <Text className="text-[11px] font-bold text-zinc-400">{ad.ctaLabel}</Text>
+      </View>
+    );
+  };
+
+  const renderFeedCard = (item: ExploreItem) => {
     const isSaved = savedIds.has(item.id);
     const isThisPlaying = playingId === item.id && !isPaused;
 
@@ -177,55 +534,48 @@ export const ExploreScreen: React.FC = () => {
         key={item.id}
         onPress={() => setSelectedItem(item)}
         style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1 }]}
-        className="bg-white rounded-xl p-4 mb-3 shadow-sm"
+        className="bg-white rounded-xl p-4 mb-3"
       >
         <View className="flex-row items-center justify-between mb-2">
           <View className="flex-row items-center flex-1 pr-2">
-            <View
-              style={{ backgroundColor: item.accentColor + '18' }}
-              className="w-7 h-7 rounded-lg items-center justify-center mr-2"
-            >
+            <View className="w-7 h-7 rounded-lg bg-zinc-100 items-center justify-center mr-2">
               {item.type === 'podcast' ? (
-                <HeadphonesIcon color={item.accentColor} size={14} />
+                <HeadphonesIcon color="#09090b" size={14} />
               ) : (
-                <ArticleIcon color={item.accentColor} size={14} />
+                <ArticleIcon color="#09090b" size={14} />
               )}
             </View>
-            <Text className="text-xs font-extrabold text-slate-700" numberOfLines={1}>
+            <Text className="text-xs font-extrabold text-zinc-800" numberOfLines={1}>
               {item.clubName}
             </Text>
-            <Text className="text-xs text-slate-400 mx-1.5">•</Text>
-            <Text className="text-xs font-semibold text-slate-500" numberOfLines={1}>
+            <Text className="text-xs text-zinc-400 mx-1.5">•</Text>
+            <Text className="text-xs font-semibold text-zinc-500" numberOfLines={1}>
               {item.category}
             </Text>
           </View>
 
-          <Pressable
-            onPress={() => handleToggleSave(item.id)}
-            hitSlop={10}
-            className="p-1"
-          >
-            <BookmarkIcon filled={isSaved} color="#94a3b8" />
+          <Pressable onPress={() => handleToggleSave(item.id)} hitSlop={10} className="p-1">
+            <BookmarkIcon filled={isSaved} color="#a1a1aa" />
           </Pressable>
         </View>
 
-        <Text className="text-base font-black text-slate-900 leading-snug mb-1.5">
+        <Text className="text-base font-extrabold text-zinc-950 leading-snug mb-1.5 tracking-tight">
           {item.title}
         </Text>
 
-        <Text className="text-xs text-slate-500 leading-relaxed mb-3" numberOfLines={2}>
+        <Text className="text-xs text-zinc-500 leading-relaxed mb-3" numberOfLines={2}>
           {item.summary}
         </Text>
 
         <View className="flex-row items-center justify-between">
-          <Text className="text-[11px] font-semibold text-slate-400">
+          <Text className="text-[11px] font-medium text-zinc-400">
             {item.author} · {item.durationOrReadTime}
           </Text>
 
           {item.type === 'podcast' ? (
             <Pressable
               onPress={() => handleTogglePlay(item)}
-              className="flex-row items-center bg-slate-900 px-3 py-1.5 rounded-lg"
+              className="flex-row items-center bg-zinc-950 px-3 py-1.5 rounded-lg"
             >
               {isThisPlaying ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
               <Text className="text-white text-[11px] font-bold ml-1.5">
@@ -233,9 +583,7 @@ export const ExploreScreen: React.FC = () => {
               </Text>
             </Pressable>
           ) : (
-            <Text style={{ color: item.accentColor }} className="text-xs font-bold">
-              Read article ›
-            </Text>
+            <Text className="text-xs font-bold text-zinc-900">Read article ›</Text>
           )}
         </View>
       </Pressable>
@@ -247,167 +595,131 @@ export const ExploreScreen: React.FC = () => {
       <ScrollView
         className="flex-1 bg-appBg"
         contentContainerStyle={{
-          paddingTop: safeTopPadding + 8,
-          paddingHorizontal: 20,
-          paddingBottom: activePlayingItem ? 185 : 130
+          paddingTop: safeTopPadding + 18,
+          paddingBottom: activePlayingItem ? 210 : 165
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header (leaves room on top-right for Profile avatar) */}
-        <View className="pr-14 mb-4">
-          <Text className="text-2xl font-black text-slate-900 tracking-tight">Explore</Text>
-          <Text className="text-xs text-slate-500 mt-0.5">
-            Campus club podcasts, engineering blogs & study stories
+        {/* Header aligned with top-left < circle */}
+        <View className="px-5 pl-20 mb-5">
+          <Text className="text-xl font-extrabold text-zinc-950 tracking-tight">Explore</Text>
+          <Text className="text-xs text-zinc-500 mt-0.5">
+            Podcasts, club blogs, campus highlights & picks
           </Text>
         </View>
 
-        {/* Borderless Soft-Fill Search Bar */}
-        <View className="flex-row items-center bg-white/90 rounded-full px-4 py-2.5 mb-3 shadow-sm">
-          <SearchIcon color="#64748b" />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search podcasts, blogs, or clubs"
-            placeholderTextColor="#94a3b8"
-            className="flex-1 ml-2.5 text-sm text-slate-900 font-medium"
-          />
-          {query.length > 0 && (
-            <Pressable onPress={() => setQuery('')} hitSlop={8}>
-              <Text className="text-xs font-bold text-slate-400">Clear</Text>
-            </Pressable>
-          )}
+        {/* Inline Tall Search Bar + 3 Equal Big Circular Icon Buttons */}
+        <View className="px-5 flex-row items-center mb-5">
+          <View className="flex-1 flex-row items-center bg-white rounded-full px-4 h-12 mr-2">
+            <SearchIcon color="#71717a" />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search podcasts, blogs, clubs"
+              placeholderTextColor="#a1a1aa"
+              className="flex-1 ml-2.5 text-sm text-zinc-950 font-medium"
+            />
+            {query.length > 0 && (
+              <Pressable onPress={() => setQuery('')} hitSlop={8}>
+                <CloseIcon color="#a1a1aa" />
+              </Pressable>
+            )}
+          </View>
+
+          <Pressable
+            onPress={() => setFilterModalVisible(true)}
+            style={hasExtraFilter ? { backgroundColor: BRONZE } : undefined}
+            className={`w-12 h-12 rounded-full items-center justify-center mr-1.5 ${
+              hasExtraFilter ? '' : 'bg-white border border-zinc-200'
+            }`}
+          >
+            <FilterSlidersIcon color={hasExtraFilter ? '#ffffff' : '#09090b'} />
+          </Pressable>
+
+          <Pressable
+            onPress={() => setTypeFilter((prev) => (prev === 'podcast' ? 'all' : 'podcast'))}
+            style={typeFilter === 'podcast' ? { backgroundColor: BRONZE } : undefined}
+            className={`w-12 h-12 rounded-full items-center justify-center mr-1.5 ${
+              typeFilter === 'podcast' ? '' : 'bg-white border border-zinc-200'
+            }`}
+          >
+            <HeadphonesIcon
+              color={typeFilter === 'podcast' ? '#ffffff' : '#09090b'}
+              size={18}
+            />
+          </Pressable>
+
+          <Pressable
+            onPress={() => setTypeFilter((prev) => (prev === 'blog' ? 'all' : 'blog'))}
+            style={typeFilter === 'blog' ? { backgroundColor: BRONZE } : undefined}
+            className={`w-12 h-12 rounded-full items-center justify-center ${
+              typeFilter === 'blog' ? '' : 'bg-white border border-zinc-200'
+            }`}
+          >
+            <ArticleIcon color={typeFilter === 'blog' ? '#ffffff' : '#09090b'} size={18} />
+          </Pressable>
         </View>
 
-        {/* Filter Chips */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="flex-row mb-5"
-        >
-          {(
-            [
-              { id: 'all', label: 'All' },
-              { id: 'podcast', label: 'Podcasts' },
-              { id: 'blog', label: 'Club Blogs' },
-              { id: 'saved', label: `Saved (${savedIds.size})` }
-            ] as { id: ExploreFilter; label: string }[]
-          ).map((chip) => {
-            const active = filter === chip.id;
-            return (
-              <Pressable
-                key={chip.id}
-                onPress={() => setFilter(chip.id)}
-                className={`px-4 py-2 rounded-full mr-2 ${
-                  active ? 'bg-slate-900' : 'bg-white'
-                }`}
-              >
-                <Text
-                  className={`text-xs font-bold ${
-                    active ? 'text-white' : 'text-slate-700'
-                  }`}
-                >
-                  {chip.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        {/* Netflix-Style Infinite Looping Carousel Banner (Podcast, Article, Book Pick, Campus Ads) */}
+        {showCarousel && loopedSlides.length > 0 && (
+          <View className="mb-5">
+            <ScrollView
+              ref={carouselRef}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              decelerationRate="fast"
+              snapToInterval={SNAP_INTERVAL}
+              snapToAlignment="start"
+              onMomentumScrollEnd={handleCarouselScrollEnd}
+              contentContainerStyle={{ paddingHorizontal: 20 }}
+            >
+              {loopedSlides.map(renderCarouselSlide)}
+            </ScrollView>
 
-        {/* Featured Spotlight */}
-        {featuredItem && (
-          <Pressable
-            onPress={() => setSelectedItem(featuredItem)}
-            className="bg-slate-900 rounded-xl p-5 mb-5 shadow-sm"
-          >
-            <View className="flex-row items-center justify-between mb-2">
-              <View className="flex-row items-center">
-                <View className="bg-sky-500/20 px-2.5 py-1 rounded-md mr-2">
-                  <Text className="text-[10px] font-black uppercase tracking-wider text-sky-300">
-                    Featured Podcast
-                  </Text>
-                </View>
-                <Text className="text-xs font-bold text-slate-300">
-                  {featuredItem.clubName}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => handleToggleSave(featuredItem.id)}
-                hitSlop={10}
-              >
-                <BookmarkIcon filled={savedIds.has(featuredItem.id)} color="#94a3b8" />
-              </Pressable>
+            {/* Subtle Flick Indicator Dots */}
+            <View className="flex-row items-center justify-center mt-3">
+              {baseSlides.map((s, idx) => (
+                <View
+                  key={s.key}
+                  style={
+                    idx === activeSlideIdx
+                      ? { backgroundColor: BRONZE, width: 16 }
+                      : { backgroundColor: '#d4d4d8', width: 6 }
+                  }
+                  className="h-1.5 rounded-full mx-1"
+                />
+              ))}
             </View>
+          </View>
+        )}
 
-            <Text className="text-lg font-black text-white leading-snug mb-1.5">
-              {featuredItem.title}
-            </Text>
-            <Text className="text-xs text-slate-300 leading-relaxed mb-4">
-              {featuredItem.summary}
-            </Text>
+        {/* Main Feed */}
+        <View className="px-5">
+          {filteredItems.map(renderFeedCard)}
 
-            <View className="flex-row items-center justify-between">
-              <Text className="text-[11px] font-semibold text-slate-400">
-                {featuredItem.author} · {featuredItem.durationOrReadTime}
+          {filteredItems.length === 0 && (
+            <View className="bg-white rounded-xl p-6 items-center mt-4">
+              <Text className="text-sm font-bold text-zinc-800 mb-1">
+                No matching podcasts or blogs
               </Text>
-              <Pressable
-                onPress={() => handleTogglePlay(featuredItem)}
-                className="flex-row items-center bg-sky-500 px-3.5 py-2 rounded-lg"
-              >
-                {playingId === featuredItem.id && !isPaused ? (
-                  <PauseIcon size={12} />
-                ) : (
-                  <PlayIcon size={12} />
-                )}
-                <Text className="text-white text-xs font-extrabold ml-1.5">
-                  {playingId === featuredItem.id && !isPaused ? 'Pause' : 'Play Episode'}
-                </Text>
-              </Pressable>
+              <Text className="text-xs text-zinc-400 text-center">
+                Adjust your search or clear active filters.
+              </Text>
             </View>
-          </Pressable>
-        )}
-
-        {/* Podcasts Section */}
-        {podcastItems.length > 0 && (
-          <View className="mb-4">
-            <Text className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
-              Club Podcasts
-            </Text>
-            {podcastItems.map(renderCard)}
-          </View>
-        )}
-
-        {/* Club Blogs Section */}
-        {blogItems.length > 0 && (
-          <View className="mb-4">
-            <Text className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
-              Club Blogs & Notes
-            </Text>
-            {blogItems.map(renderCard)}
-          </View>
-        )}
-
-        {filteredItems.length === 0 && (
-          <View className="bg-white rounded-xl p-6 items-center mt-4">
-            <Text className="text-sm font-bold text-slate-700 mb-1">
-              No matching podcasts or blogs
-            </Text>
-            <Text className="text-xs text-slate-400 text-center">
-              Try a different keyword or switch back to All.
-            </Text>
-          </View>
-        )}
+          )}
+        </View>
       </ScrollView>
 
-      {/* Floating Mini Podcast Player Bar (when an episode is active) */}
+      {/* Floating Mini Podcast Player Bar */}
       {activePlayingItem && (
         <Pressable
           onPress={() => setSelectedItem(activePlayingItem)}
-          style={{ bottom: 96, left: 20, right: 20 }}
-          className="absolute bg-slate-900 rounded-xl px-4 py-3 shadow-lg z-40"
+          style={{ bottom: 168, left: 20, right: 20 }}
+          className="absolute bg-zinc-950 rounded-xl px-4 py-3 z-40"
         >
           <View className="flex-row items-center justify-between">
             <View className="flex-1 pr-3">
-              <Text className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
+              <Text className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                 {activePlayingItem.clubName}
               </Text>
               <Text className="text-xs font-bold text-white mt-0.5" numberOfLines={1}>
@@ -416,9 +728,13 @@ export const ExploreScreen: React.FC = () => {
             </View>
             <Pressable
               onPress={() => handleTogglePlay(activePlayingItem)}
-              className="w-9 h-9 rounded-full bg-sky-500 items-center justify-center mr-2"
+              className="w-9 h-9 rounded-full bg-white items-center justify-center mr-2"
             >
-              {isPaused ? <PlayIcon size={13} /> : <PauseIcon size={13} />}
+              {isPaused ? (
+                <PlayIcon color="#09090b" size={13} />
+              ) : (
+                <PauseIcon color="#09090b" size={13} />
+              )}
             </Pressable>
             <Pressable
               onPress={() => {
@@ -428,17 +744,116 @@ export const ExploreScreen: React.FC = () => {
               }}
               hitSlop={8}
             >
-              <CloseIcon color="#94a3b8" />
+              <CloseIcon color="#a1a1aa" />
             </Pressable>
           </View>
-          <View className="h-1 bg-slate-700 rounded-full mt-2.5 overflow-hidden">
-            <View
-              style={{ width: `${progress}%` }}
-              className="h-full bg-sky-400 rounded-full"
-            />
+          <View className="h-1 bg-zinc-800 rounded-full mt-2.5 overflow-hidden">
+            <View style={{ width: `${progress}%` }} className="h-full bg-white rounded-full" />
           </View>
         </Pressable>
       )}
+
+      {/* Filter Modal: Saved, Club Name, Big Categories */}
+      <Modal
+        visible={filterModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setFilterModalVisible(false)}
+      >
+        <Pressable
+          onPress={() => setFilterModalVisible(false)}
+          className="flex-1 bg-zinc-950/55 items-center justify-center px-5"
+        >
+          <Pressable onPress={(e) => e.stopPropagation()} className="w-full max-w-md">
+            <Pressable
+              onPress={() => setFilterModalVisible(false)}
+              className="w-10 h-10 rounded-full bg-white items-center justify-center mb-3"
+            >
+              <CloseIcon color="#09090b" />
+            </Pressable>
+
+            <View className="bg-white rounded-xl p-5 max-h-[75vh]">
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <View className="flex-row items-center justify-between mb-4">
+                  <Text className="text-lg font-extrabold text-zinc-950 tracking-tight">
+                    Filters
+                  </Text>
+                  {hasExtraFilter && (
+                    <Pressable
+                      onPress={() => {
+                        setSavedOnly(false);
+                        setSelectedClub('All');
+                        setSelectedCategory('All');
+                      }}
+                    >
+                      <Text className="text-xs font-bold text-red-600">Reset all</Text>
+                    </Pressable>
+                  )}
+                </View>
+
+                <Pressable
+                  onPress={() => setSavedOnly((v) => !v)}
+                  style={savedOnly ? { backgroundColor: BRONZE } : undefined}
+                  className={`flex-row items-center justify-between p-3.5 rounded-xl mb-4 ${
+                    savedOnly ? '' : 'bg-zinc-100'
+                  }`}
+                >
+                  <Text className={`text-sm font-bold ${savedOnly ? 'text-white' : 'text-zinc-900'}`}>
+                    Saved Podcasts & Blogs ({savedIds.size})
+                  </Text>
+                  <BookmarkIcon filled={savedOnly} color={savedOnly ? '#ffffff' : '#09090b'} />
+                </Pressable>
+
+                <Text className="text-xs font-extrabold uppercase tracking-wider text-zinc-400 mb-2.5">
+                  Categories
+                </Text>
+                <View className="flex-row flex-wrap mb-4">
+                  {categories.map((cat) => {
+                    const active = selectedCategory === cat;
+                    return (
+                      <Pressable
+                        key={cat}
+                        onPress={() => setSelectedCategory(cat)}
+                        style={active ? { backgroundColor: BRONZE } : undefined}
+                        className={`px-4 py-2.5 rounded-xl mr-2 mb-2 ${
+                          active ? '' : 'bg-zinc-100'
+                        }`}
+                      >
+                        <Text className={`text-sm font-bold ${active ? 'text-white' : 'text-zinc-800'}`}>
+                          {cat}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                <Text className="text-xs font-extrabold uppercase tracking-wider text-zinc-400 mb-2.5">
+                  By Club
+                </Text>
+                <View className="flex-row flex-wrap">
+                  {clubs.map((club) => {
+                    const active = selectedClub === club;
+                    return (
+                      <Pressable
+                        key={club}
+                        onPress={() => setSelectedClub(club)}
+                        style={active ? { backgroundColor: BRONZE } : undefined}
+                        className={`px-3.5 py-2 rounded-xl mr-2 mb-2 ${
+                          active ? '' : 'bg-zinc-100'
+                        }`}
+                      >
+                        <Text className={`text-xs font-bold ${active ? 'text-white' : 'text-zinc-800'}`}>
+                          {club}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </ScrollView>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       {/* Center Island Reader / Show-Notes Modal */}
       <Modal
@@ -447,48 +862,38 @@ export const ExploreScreen: React.FC = () => {
         animationType="fade"
         onRequestClose={() => setSelectedItem(null)}
       >
-        <View className="flex-1 bg-slate-900/60 items-center justify-center px-5 py-10">
+        <View className="flex-1 bg-zinc-950/55 items-center justify-center px-5 py-10">
           {selectedItem && (
             <View className="w-full max-w-md">
-              {/* Top-left circular X close button outside the card */}
               <Pressable
                 onPress={() => setSelectedItem(null)}
-                className="w-9 h-9 rounded-full bg-slate-800/80 items-center justify-center mb-2.5"
+                className="w-10 h-10 rounded-full bg-white items-center justify-center mb-3"
               >
-                <CloseIcon color="#ffffff" />
+                <CloseIcon color="#09090b" />
               </Pressable>
 
-              <View className="bg-white rounded-xl p-5 max-h-[75vh] shadow-xl">
+              <View className="bg-white rounded-xl p-5 max-h-[75vh]">
                 <ScrollView showsVerticalScrollIndicator={false}>
                   <View className="flex-row items-center justify-between mb-2.5">
                     <View className="flex-row items-center">
-                      <View
-                        style={{ backgroundColor: selectedItem.accentColor + '18' }}
-                        className="px-2.5 py-1 rounded-md mr-2"
-                      >
-                        <Text
-                          style={{ color: selectedItem.accentColor }}
-                          className="text-[11px] font-extrabold uppercase"
-                        >
+                      <View className="bg-zinc-100 px-2.5 py-1 rounded-md mr-2">
+                        <Text className="text-[11px] font-extrabold uppercase text-zinc-800">
                           {selectedItem.type === 'podcast' ? 'Podcast' : 'Club Blog'}
                         </Text>
                       </View>
-                      <Text className="text-xs font-bold text-slate-600">
+                      <Text className="text-xs font-bold text-zinc-600">
                         {selectedItem.clubName}
                       </Text>
                     </View>
-                    <Pressable
-                      onPress={() => handleToggleSave(selectedItem.id)}
-                      hitSlop={8}
-                    >
-                      <BookmarkIcon filled={savedIds.has(selectedItem.id)} color="#64748b" />
+                    <Pressable onPress={() => handleToggleSave(selectedItem.id)} hitSlop={8}>
+                      <BookmarkIcon filled={savedIds.has(selectedItem.id)} color="#71717a" />
                     </Pressable>
                   </View>
 
-                  <Text className="text-xl font-black text-slate-900 leading-snug mb-1.5">
+                  <Text className="text-xl font-extrabold text-zinc-950 leading-snug mb-1.5 tracking-tight">
                     {selectedItem.title}
                   </Text>
-                  <Text className="text-xs font-semibold text-slate-500 mb-4">
+                  <Text className="text-xs font-medium text-zinc-500 mb-4">
                     {selectedItem.author} • {selectedItem.publishedAt} •{' '}
                     {selectedItem.durationOrReadTime}
                   </Text>
@@ -496,14 +901,14 @@ export const ExploreScreen: React.FC = () => {
                   {selectedItem.type === 'podcast' && (
                     <Pressable
                       onPress={() => handleTogglePlay(selectedItem)}
-                      className="flex-row items-center justify-center bg-slate-900 py-3 rounded-xl mb-4"
+                      className="flex-row items-center justify-center bg-zinc-950 py-3 rounded-xl mb-4"
                     >
                       {playingId === selectedItem.id && !isPaused ? (
                         <PauseIcon size={14} />
                       ) : (
                         <PlayIcon size={14} />
                       )}
-                      <Text className="text-white text-xs font-extrabold ml-2">
+                      <Text className="text-white text-xs font-bold ml-2">
                         {playingId === selectedItem.id && !isPaused
                           ? 'Pause Episode'
                           : 'Listen to Episode'}
@@ -511,33 +916,23 @@ export const ExploreScreen: React.FC = () => {
                     </Pressable>
                   )}
 
-                  <View className="h-[1px] bg-slate-100 my-2" />
+                  <View className="h-[1px] bg-zinc-100 my-2" />
 
                   {selectedItem.content.map((para, idx) => (
-                    <Text
-                      key={idx}
-                      className="text-sm text-slate-700 leading-relaxed mt-3"
-                    >
+                    <Text key={idx} className="text-sm text-zinc-700 leading-relaxed mt-3">
                       {para}
                     </Text>
                   ))}
 
                   {selectedItem.highlights && selectedItem.highlights.length > 0 && (
-                    <View className="bg-slate-50 rounded-xl p-4 mt-5">
-                      <Text className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
-                        {selectedItem.type === 'podcast'
-                          ? 'Episode Timestamps'
-                          : 'Key Takeaways'}
+                    <View className="bg-zinc-50 rounded-xl p-4 mt-5">
+                      <Text className="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-2">
+                        {selectedItem.type === 'podcast' ? 'Episode Timestamps' : 'Key Takeaways'}
                       </Text>
                       {selectedItem.highlights.map((hl, idx) => (
                         <View key={idx} className="flex-row items-start mt-1.5">
-                          <View
-                            style={{ backgroundColor: selectedItem.accentColor }}
-                            className="w-1.5 h-1.5 rounded-full mt-1.5 mr-2.5"
-                          />
-                          <Text className="flex-1 text-xs text-slate-700 leading-relaxed">
-                            {hl}
-                          </Text>
+                          <View className="w-1.5 h-1.5 rounded-full bg-zinc-950 mt-1.5 mr-2.5" />
+                          <Text className="flex-1 text-xs text-zinc-700 leading-relaxed">{hl}</Text>
                         </View>
                       ))}
                     </View>
@@ -548,6 +943,12 @@ export const ExploreScreen: React.FC = () => {
           )}
         </View>
       </Modal>
+
+      <BookDetailModal
+        visible={!!detailBook}
+        book={detailBook ? books.find((b) => b.id === detailBook.id) || detailBook : null}
+        onClose={() => setDetailBook(null)}
+      />
     </View>
   );
 };

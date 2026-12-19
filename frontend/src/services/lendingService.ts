@@ -161,6 +161,34 @@ class LocalLendingRepository implements ILendingRepository {
       throw new Error('Cannot approve: copy is no longer available on the shelf.');
     }
 
+    return this.createActiveLoanForBook(liveBook, req.studentId, req.studentName, req.id, req);
+  }
+
+  async directIssueBook(
+    book: Book,
+    studentId: string,
+    studentName: string,
+    specificCopyId?: string
+  ): Promise<StudentLoan> {
+    const liveBook = await LibraryApiService.getBookById(specificCopyId || book.id);
+    if (!liveBook || liveBook.status !== 'on_shelf') {
+      throw new Error('Copy is no longer available on the shelf.');
+    }
+    return this.createActiveLoanForBook(
+      liveBook,
+      studentId.trim().toUpperCase(),
+      studentName.trim() || studentId,
+      'DESK-2QR'
+    );
+  }
+
+  private async createActiveLoanForBook(
+    liveBook: Book,
+    studentId: string,
+    studentName: string,
+    requestId: string,
+    req?: ActiveRequest
+  ): Promise<StudentLoan> {
     const issueDate = new Date();
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 14);
@@ -171,8 +199,8 @@ class LocalLendingRepository implements ILendingRepository {
     const issuedIso = issueDate.toISOString().split('T')[0];
 
     const owner: BookOwner = {
-      studentId: req.studentId,
-      studentName: req.studentName,
+      studentId,
+      studentName,
       borrowedDate: issuedIso,
       dueDate: formattedDueDate,
       loanId
@@ -180,34 +208,36 @@ class LocalLendingRepository implements ILendingRepository {
 
     const historyEntry: BookHistoryEntry = {
       loanId,
-      studentId: req.studentId,
-      studentName: req.studentName,
+      studentId,
+      studentName,
       borrowedDate: issuedIso,
       dueDate: formattedDueDate
     };
 
     await LibraryApiService.updateBookStatus(
-      req.bookId,
+      liveBook.id,
       'borrowed',
       formattedDueDate,
       owner,
       historyEntry
     );
 
-    req.status = 'approved';
-    req.loanId = loanId;
-    req.dueDate = formattedDueDate;
+    if (req) {
+      req.status = 'approved';
+      req.loanId = loanId;
+      req.dueDate = formattedDueDate;
+    }
 
     const loan: StudentLoan = {
       loanId,
-      requestId: req.id,
-      bookId: req.bookId,
-      bookTitle: req.bookTitle,
-      bookAuthor: req.bookAuthor,
-      category: req.category,
-      shelfId: req.shelfId,
-      studentId: req.studentId,
-      studentName: req.studentName,
+      requestId,
+      bookId: liveBook.id,
+      bookTitle: liveBook.title,
+      bookAuthor: liveBook.author,
+      category: liveBook.category,
+      shelfId: liveBook.shelfId,
+      studentId,
+      studentName,
       issueDate: issuedIso,
       dueDate: formattedDueDate,
       status: 'active',

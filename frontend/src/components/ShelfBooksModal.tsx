@@ -17,6 +17,7 @@ import Svg, { Path, Circle, Defs, LinearGradient, Stop, Rect } from 'react-nativ
 import { Book, ShelfItem } from '../types';
 import { searchBooksBySimilarity } from '../services/searchService';
 import { ReadLaterService } from '../services/readLaterService';
+import { getDepartmentColor } from '../utils/shelfUtils';
 
 interface ShelfBooksModalProps {
   visible: boolean;
@@ -30,37 +31,37 @@ interface ShelfBooksModalProps {
 }
 
 // iPhone-style chevron only (<, no line shaft)
-const ChevronLeftIcon: React.FC<{ color?: string }> = ({ color = '#0f172a' }) => (
+const ChevronLeftIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
   <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
     <Path
       d="M15 18l-6-6 6-6"
       stroke={color}
-      strokeWidth={2.5}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </Svg>
 );
 
-// Clean SVG Book Vector Icon with dynamic color fill (Zero Emojis)
+// Clean SVG Book Vector Icon with department color (Zero Emojis)
 const BookVectorIcon: React.FC<{ color: string }> = ({ color }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"
+      d="M4.5 19A2 2 0 0 1 6.5 17H19.5"
       stroke={color}
-      strokeWidth={2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <Path
-      d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+      d="M6.5 2.5H19.5v19H6.5A2 2 0 0 1 4.5 19.5v-15a2 2 0 0 1 2-2z"
       stroke={color}
-      strokeWidth={2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <Path
-      d="M8 7h8M8 11h6"
+      d="M9 7.5h6.5M9 11h4.5"
       stroke={color}
       strokeWidth={1.5}
       strokeLinecap="round"
@@ -95,24 +96,24 @@ const ButterflyIcon: React.FC<{ color: string }> = ({ color }) => (
 );
 
 // Magnifying glass icon for focused search action button
-const SearchGlassIcon: React.FC<{ color?: string }> = ({ color = '#64748b' }) => (
-  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-    <Circle cx="11" cy="11" r="7" stroke={color} strokeWidth={2.2} />
+const SearchGlassIcon: React.FC<{ color?: string }> = ({ color = '#71717a' }) => (
+  <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+    <Circle cx="11" cy="11" r="7" stroke={color} strokeWidth={1.5} />
     <Path
       d="M20 20l-3.5-3.5"
       stroke={color}
-      strokeWidth={2.2}
+      strokeWidth={1.5}
       strokeLinecap="round"
     />
   </Svg>
 );
 
 const BookmarkIcon: React.FC<{ saved: boolean }> = ({ saved }) => (
-  <Svg width={18} height={18} viewBox="0 0 24 24" fill={saved ? '#0284c7' : 'none'}>
+  <Svg width={18} height={18} viewBox="0 0 24 24" fill={saved ? '#09090b' : 'none'}>
     <Path
-      d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
-      stroke={saved ? '#0284c7' : '#94a3b8'}
-      strokeWidth={2}
+      d="M19 21l-7-5-7 5V5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 5z"
+      stroke={saved ? '#09090b' : '#a1a1aa'}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -418,23 +419,25 @@ export const ShelfBooksModal: React.FC<ShelfBooksModalProps> = ({
                       }`}
                     >
                       <View className="w-8 h-8 items-center justify-center mr-3">
-                        <BookVectorIcon color={isAvailable ? '#16a34a' : '#94a3b8'} />
+                        <BookVectorIcon
+                          color={isAvailable ? getDepartmentColor(item.category) : '#a1a1aa'}
+                        />
                       </View>
 
                       <View className="flex-1 mr-3">
                         <Text
                           numberOfLines={1}
                           className={`text-sm font-bold leading-5 ${
-                            isAvailable ? 'text-slate-900' : 'text-slate-400'
+                            isAvailable ? 'text-zinc-950' : 'text-zinc-400'
                           }`}
                         >
                           {item.title}
                         </Text>
-                        <Text numberOfLines={1} className="text-xs text-slate-500">
+                        <Text numberOfLines={1} className="text-xs text-zinc-500">
                           by {item.author} •{' '}
                           <Text
                             className={`font-bold ${
-                              isAvailable ? 'text-emerald-700' : 'text-slate-400'
+                              isAvailable ? 'text-emerald-700' : 'text-zinc-400'
                             }`}
                           >
                             {availQty} / {totalQty} available
@@ -511,17 +514,17 @@ export const ShelfBooksModal: React.FC<ShelfBooksModalProps> = ({
             style={{ paddingBottom: safeBottomPadding }}
             className="px-4 pt-2 bg-white flex-row items-center"
           >
-            <View className="flex-1 rounded-full bg-slate-100 px-5 min-h-[48px] justify-center">
+            <View className="flex-1 rounded-full bg-zinc-100 px-5 min-h-[48px] justify-center">
               <TextInput
                 placeholder={`Search from ${books.length} books`}
-                placeholderTextColor="#64748b"
+                placeholderTextColor="#71717a"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 onFocus={() => setIsSearchFocused(true)}
                 onBlur={() => setIsSearchFocused(false)}
                 returnKeyType="search"
                 onSubmitEditing={() => Keyboard.dismiss()}
-                className="text-sm text-slate-900 py-3 px-0"
+                className="text-sm text-zinc-950 font-medium py-3 px-0"
               />
             </View>
 
@@ -534,10 +537,10 @@ export const ShelfBooksModal: React.FC<ShelfBooksModalProps> = ({
                 }}
                 disabled={!hasTypedQuery}
                 className={`ml-2.5 w-12 h-12 rounded-full items-center justify-center ${
-                  hasTypedQuery ? 'bg-sky-500 active:bg-sky-600' : 'bg-slate-200'
+                  hasTypedQuery ? 'bg-zinc-950' : 'bg-zinc-200'
                 }`}
               >
-                <SearchGlassIcon color={hasTypedQuery ? '#ffffff' : '#94a3b8'} />
+                <SearchGlassIcon color={hasTypedQuery ? '#ffffff' : '#a1a1aa'} />
               </Pressable>
             )}
           </View>

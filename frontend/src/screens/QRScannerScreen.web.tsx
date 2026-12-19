@@ -323,17 +323,17 @@ export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheck
         <View className="flex-row items-center">
           <Pressable
             onPress={() => setManualInputOpen(!manualInputOpen)}
-            className="px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700 mr-2"
+            className="px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-700 mr-2"
           >
-            <Text className="text-xs font-bold text-sky-400">Enter ID</Text>
+            <Text className="text-xs font-bold text-white">Enter ID</Text>
           </Pressable>
 
           <Pressable
             onPress={() => fileInputRef.current?.click()}
-            className="px-3 py-1.5 rounded-full bg-sky-600 border border-sky-500 flex-row items-center"
+            className="px-3 py-1.5 rounded-full bg-white flex-row items-center"
           >
-            <ShutterIcon color="#ffffff" />
-            <Text className="text-xs font-bold text-white ml-1.5">Snap Photo</Text>
+            <ShutterIcon color="#09090b" />
+            <Text className="text-xs font-bold text-zinc-950 ml-1.5">Snap Photo</Text>
           </Pressable>
         </View>
       </View>
@@ -355,10 +355,10 @@ export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheck
         <View className="absolute top-16 left-5 right-5 z-30 flex-row items-center">
           <TextInput
             placeholder="Enter Book Copy ID"
-            placeholderTextColor="#cbd5e1"
+            placeholderTextColor="#a1a1aa"
             value={typedId}
             onChangeText={setTypedId}
-            className="flex-1 bg-slate-700/90 border border-slate-600/70 text-white font-mono px-3.5 py-2.5 rounded-lg text-xs mr-2 shadow-lg"
+            className="flex-1 bg-zinc-900/90 border border-zinc-700 text-white font-mono px-3.5 py-2.5 rounded-xl text-xs mr-2"
           />
           <Pressable
             onPress={() => {
@@ -366,21 +366,21 @@ export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheck
               processBarcode(typedId);
             }}
             style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1 }]}
-            className="w-10 h-10 bg-sky-300/80 rounded-lg items-center justify-center shadow-lg"
+            className="w-10 h-10 bg-white rounded-xl items-center justify-center"
           >
-            <SearchGlassIcon color="#1e293b" />
+            <SearchGlassIcon color="#09090b" />
           </Pressable>
         </View>
       )}
 
-      {/* Bigger Corner-Only Translucent Light-Blue Viewfinder (No Tint, No Text, No Animation) */}
+      {/* Bigger Corner-Only Translucent White Viewfinder (No Tint, No Text, No Animation) */}
       {!detectedBook && (
-        <View className="absolute inset-0 items-center justify-center pb-16">
+        <View className="absolute inset-0 items-center justify-center pb-28">
           <View className="w-72 h-72 relative">
-            <View className="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-sky-300/80 rounded-tl-md" />
-            <View className="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-sky-300/80 rounded-tr-md" />
-            <View className="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-sky-300/80 rounded-bl-md" />
-            <View className="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-sky-300/80 rounded-br-md" />
+            <View className="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-white/80 rounded-tl-md" />
+            <View className="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-white/80 rounded-tr-md" />
+            <View className="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-white/80 rounded-bl-md" />
+            <View className="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-white/80 rounded-br-md" />
           </View>
 
           {!isLiveActive && (

@@ -21,16 +21,16 @@ const BARCODE_SETTINGS = {
   barcodeTypes: ['qr' as const]
 };
 
-const CameraIcon: React.FC<{ color?: string }> = ({ color = '#38bdf8' }) => (
-  <Svg width={32} height={32} viewBox="0 0 24 24" fill="none">
+const CameraIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
+  <Svg width={28} height={28} viewBox="0 0 24 24" fill="none">
     <Path
       d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
       stroke={color}
-      strokeWidth={2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
-    <Circle cx="12" cy="13" r="4" stroke={color} strokeWidth={2} />
+    <Circle cx="12" cy="13" r="4" stroke={color} strokeWidth={1.5} />
   </Svg>
 );
 
@@ -38,8 +38,8 @@ const TorchIcon: React.FC<{ on: boolean }> = ({ on }) => (
   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
     <Path
       d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"
-      stroke={on ? '#fde047' : '#94a3b8'}
-      strokeWidth={2}
+      stroke={on ? '#fde047' : '#d4d4d8'}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       fill={on ? '#fde047' : 'none'}
@@ -54,23 +54,23 @@ const KeyboardIcon: React.FC<{ active: boolean }> = ({ active }) => (
       y="4"
       width="20"
       height="16"
-      rx="3"
-      stroke={active ? '#38bdf8' : '#e2e8f0'}
-      strokeWidth={2}
+      rx="2.5"
+      stroke={active ? '#ffffff' : '#d4d4d8'}
+      strokeWidth={1.5}
     />
     <Path
       d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"
-      stroke={active ? '#38bdf8' : '#e2e8f0'}
-      strokeWidth={2}
+      stroke={active ? '#ffffff' : '#d4d4d8'}
+      strokeWidth={1.6}
       strokeLinecap="round"
     />
   </Svg>
 );
 
-const SearchGlassIcon: React.FC<{ color?: string }> = ({ color = '#1e293b' }) => (
+const SearchGlassIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
   <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-    <Circle cx="11" cy="11" r="7" stroke={color} strokeWidth={1.6} />
-    <Path d="M20 20l-3.5-3.5" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+    <Circle cx="11" cy="11" r="7" stroke={color} strokeWidth={1.5} />
+    <Path d="M20 20l-3.5-3.5" stroke={color} strokeWidth={1.5} strokeLinecap="round" />
   </Svg>
 );
 
@@ -81,16 +81,16 @@ const VideoStatusIcon: React.FC<{ color: string }> = ({ color }) => (
       y="6"
       width="14"
       height="12"
-      rx="2.5"
+      rx="2"
       stroke={color}
-      strokeWidth={2.2}
+      strokeWidth={1.6}
       fill={color}
       fillOpacity={0.22}
     />
     <Path
       d="M16 10l5-3v10l-5-3v-4z"
       stroke={color}
-      strokeWidth={2.2}
+      strokeWidth={1.6}
       strokeLinejoin="round"
       fill={color}
       fillOpacity={0.22}
@@ -287,19 +287,21 @@ export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheck
   // State 2: Permission not granted
   if (!permission.granted) {
     return (
-      <View className="flex-1 bg-slate-950 items-center justify-center p-8">
-        <View className="w-20 h-20 rounded-2xl bg-slate-900 border border-slate-800 items-center justify-center mb-5 shadow-lg">
-          <CameraIcon color="#38bdf8" />
+      <View className="flex-1 bg-appBg items-center justify-center p-8">
+        <View className="w-16 h-16 rounded-full bg-white border border-zinc-200 items-center justify-center mb-5">
+          <CameraIcon color="#09090b" />
         </View>
-        <Text className="text-xl font-black text-white text-center">Camera Access Needed</Text>
-        <Text className="text-xs text-slate-400 text-center mt-2 max-w-xs leading-5">
+        <Text className="text-xl font-extrabold text-zinc-950 text-center tracking-tight">
+          Camera Access Needed
+        </Text>
+        <Text className="text-xs text-zinc-500 text-center mt-2 max-w-xs leading-5">
           Allow camera access to point your phone directly at book QR labels on the library shelves.
         </Text>
 
         <Pressable
           onPress={requestPermission}
           style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-          className="mt-6 w-full max-w-xs py-3.5 bg-sky-600 rounded-xl items-center justify-center shadow-lg"
+          className="mt-6 w-full max-w-xs py-3.5 bg-zinc-950 rounded-xl items-center justify-center"
         >
           <Text className="text-sm font-bold text-white">Enable Camera Access</Text>
         </Pressable>
@@ -311,7 +313,7 @@ export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheck
           }}
           className="mt-4 py-2 px-4 rounded-xl"
         >
-          <Text className="text-xs font-semibold text-slate-400">Or enter book ID manually</Text>
+          <Text className="text-xs font-semibold text-zinc-500">Or enter book ID manually</Text>
         </Pressable>
       </View>
     );
@@ -393,33 +395,33 @@ export const QRScannerScreen: React.FC<QRScannerScreenProps> = ({ onSuccessCheck
         >
           <TextInput
             placeholder="Enter Book Copy ID"
-            placeholderTextColor="#cbd5e1"
+            placeholderTextColor="#a1a1aa"
             value={typedId}
             onChangeText={setTypedId}
             autoCapitalize="characters"
-            className="flex-1 bg-slate-700/90 border border-slate-600/70 text-white font-mono px-3.5 py-2.5 rounded-lg text-xs mr-2 shadow-lg"
+            className="flex-1 bg-zinc-900/90 border border-zinc-700 text-white font-mono px-3.5 py-2.5 rounded-xl text-xs mr-2"
           />
           <Pressable
             onPress={handleManualSubmit}
             style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1 }]}
-            className="w-10 h-10 bg-sky-300/80 rounded-lg items-center justify-center shadow-lg"
+            className="w-10 h-10 bg-white rounded-xl items-center justify-center"
           >
-            <SearchGlassIcon color="#1e293b" />
+            <SearchGlassIcon color="#09090b" />
           </Pressable>
         </View>
       )}
 
-      {/* Bigger Corner-Only Translucent Light-Blue Viewfinder (No Tint, No Text, No Animation) */}
+      {/* Bigger Corner-Only Translucent White Viewfinder (No Tint, No Text, No Animation) */}
       {!detectedBook && (
         <View
           pointerEvents="box-none"
-          className="absolute inset-0 items-center justify-center pb-16"
+          className="absolute inset-0 items-center justify-center pb-28"
         >
           <View pointerEvents="none" className="w-72 h-72 relative">
-            <View className="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-sky-300/80 rounded-tl-md" />
-            <View className="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-sky-300/80 rounded-tr-md" />
-            <View className="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-sky-300/80 rounded-bl-md" />
-            <View className="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-sky-300/80 rounded-br-md" />
+            <View className="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-white/80 rounded-tl-md" />
+            <View className="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-white/80 rounded-tr-md" />
+            <View className="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-white/80 rounded-bl-md" />
+            <View className="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-white/80 rounded-br-md" />
           </View>
 
           {scanError && (

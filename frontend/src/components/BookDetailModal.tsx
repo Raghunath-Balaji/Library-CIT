@@ -207,9 +207,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 {reviews.length === 0 ? (
                   <View className="py-6 items-center">
                     <Text className="text-xs font-semibold text-slate-500">
-                      No reviews yet
+                      No ratings yet
                     </Text>
-                    <Text className="text-[11px] text-slate-400 mt-1 text-center">
+                    <Text className="text-[11px] text-zinc-400 mt-1 text-center">
                       Borrow and rate this book from your Collections timeline.
                     </Text>
                   </View>
@@ -217,9 +217,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   reviews.map((rev, idx) => (
                     <View
                       key={rev.id || `${rev.studentId}-${idx}`}
-                      className={idx === 0 ? 'pb-3' : 'py-3 border-t border-slate-200/70'}
+                      className={idx === 0 ? 'pb-3' : 'py-3 border-t border-zinc-200/70'}
                     >
-                      <View className="flex-row items-center justify-between mb-1">
+                      <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center">
                           {[1, 2, 3, 4, 5].map((star) => (
                             <View key={star} className="mr-0.5">
@@ -227,15 +227,10 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                             </View>
                           ))}
                         </View>
-                        <Text className="text-[11px] font-semibold text-slate-500">
+                        <Text className="text-[11px] font-semibold text-zinc-500">
                           {rev.studentName} • {rev.studentId}
                         </Text>
                       </View>
-                      {rev.comment ? (
-                        <Text className="text-xs text-slate-700 leading-4 mt-1">
-                          {rev.comment}
-                        </Text>
-                      ) : null}
                     </View>
                   ))
                 )}

@@ -102,11 +102,11 @@ export const ScannedBookBottomCard: React.FC<ScannedBookBottomCardProps> = ({
 
   return (
     <View
-      style={{ bottom: 100 }}
-      className="absolute left-4 right-4 z-40 bg-white/95 border border-slate-200 p-5 rounded-xl shadow-2xl"
+      style={{ bottom: 168 }}
+      className="absolute left-4 right-4 z-40 bg-white border border-zinc-200 p-5 rounded-xl"
     >
       {/* Top Row: Readable Shelf Location */}
-      <Text className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3">
+      <Text className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-3">
         {getReadableShelfName(book.shelfId)}
       </Text>
 
@@ -120,11 +120,11 @@ export const ScannedBookBottomCard: React.FC<ScannedBookBottomCardProps> = ({
           <Text
             adjustsFontSizeToFit
             minimumFontScale={0.78}
-            className="text-lg font-black text-slate-950 leading-6"
+            className="text-lg font-extrabold text-zinc-950 leading-6 tracking-tight"
           >
             {book.title}
           </Text>
-          <Text className="text-xs font-medium text-slate-500 mt-1">
+          <Text className="text-xs font-medium text-zinc-500 mt-1">
             {book.author} • {book.category}
           </Text>
         </View>
@@ -162,7 +162,7 @@ export const ScannedBookBottomCard: React.FC<ScannedBookBottomCardProps> = ({
             onPress={onBorrow}
             disabled={isSubmitting}
             style={({ pressed }) => [{ opacity: pressed || isSubmitting ? 0.8 : 1 }]}
-            className="flex-1 py-3.5 bg-slate-900 rounded-xl items-center justify-center mr-3 shadow-xs"
+            className="flex-1 py-3.5 bg-zinc-950 rounded-xl items-center justify-center mr-3"
           >
             <Text className="text-xs font-bold text-white uppercase tracking-wider">
               {isSubmitting ? 'Sending...' : 'Borrow'}
@@ -172,9 +172,9 @@ export const ScannedBookBottomCard: React.FC<ScannedBookBottomCardProps> = ({
           <Pressable
             onPress={onRescan}
             style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-            className="w-12 h-12 rounded-full bg-slate-200 items-center justify-center"
+            className="w-12 h-12 rounded-full bg-zinc-100 items-center justify-center"
           >
-            <RescanCycleIcon color="#0f172a" />
+            <RescanCycleIcon color="#09090b" />
           </Pressable>
         </View>
       )}
@@ -192,11 +192,11 @@ export const PendingBorrowBottomBar: React.FC<PendingBorrowBottomBarProps> = ({
   onOpenBill
 }) => (
   <View
-    style={{ bottom: 100 }}
-    className="absolute left-4 right-4 z-40 bg-white/95 border border-slate-200 px-4 py-3.5 rounded-xl shadow-2xl flex-row items-center justify-between"
+    style={{ bottom: 168 }}
+    className="absolute left-4 right-4 z-40 bg-white border border-zinc-200 px-4 py-3.5 rounded-xl flex-row items-center justify-between"
   >
     <Pressable onPress={onOpenBill} className="flex-1 pr-3">
-      <Text className="text-xs font-semibold text-slate-800 leading-4">
+      <Text className="text-xs font-semibold text-zinc-800 leading-4">
         Once admin approves your request you can take your books
       </Text>
     </Pressable>
@@ -204,9 +204,9 @@ export const PendingBorrowBottomBar: React.FC<PendingBorrowBottomBarProps> = ({
     <Pressable
       onPress={onAddMore}
       style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-      className="w-11 h-11 rounded-full bg-slate-200 items-center justify-center"
+      className="w-11 h-11 rounded-full bg-zinc-100 items-center justify-center"
     >
-      <PlusIcon color="#0f172a" />
+      <PlusIcon color="#09090b" />
     </Pressable>
   </View>
 );

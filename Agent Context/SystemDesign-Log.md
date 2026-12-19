@@ -760,6 +760,61 @@ This log tracks every architectural and component design decision, the user requ
   - `frontend/src/types/index.ts`, `frontend/src/services/exploreService.ts`, `frontend/src/screens/ExploreScreen.tsx`, `frontend/src/components/BottomNavBar.tsx`, `frontend/src/screens/StudentMapScreen.tsx`
 - **Verification**: `npx tsc --noEmit` -> exit 0; `npx expo export --platform web --platform android` -> exit 0 (479 Web modules, 1223 Android modules).
 
+### [2026-12-13] Corporate Neutral Aesthetic, Slim Icons, & Top-Left Smiley Profile Header
+- **Domain**: frontend / Design System, Navigation, & Screens
+- **Requirement**:
+  - Replaced the bluish `appBg` (`#e9f1f7`) and 3D scene backdrop (`#cbd5e1`) with neutral light grey (`#f4f4f5` / `#e4e4e7`) and crisp `#ffffff` surfaces in `tailwind.config.js` and `Map3DView.tsx`.
+  - Standardized `BottomNavBar.tsx` (both Student & Admin) and screen icons to slim, corporate `1.5` stroke width with lightly softened corners (`rx="1.5"`), switching selected icon/label accents from blue (`#0284c7`) to near-black (`#09090b`) and inactive to neutral grey (`#71717a`).
+  - Moved the Profile trigger in `StudentMapScreen.tsx` to the top-left (`left: 20`, `top: safeTopPadding + 10`) as an enlarged `48×48` white circle with a simple `1.5`-stroke line-art smiley avatar beside bold `Hello <Name>` and medium-grey `Welcome to CIT Library`, adjusting top padding on `BinderScreen.tsx`, `RoadmapsScreen.tsx`, and `ExploreScreen.tsx`.
+  - Applied semantic color discipline across neutral actions (black `#09090b` with white text), positive states (green), and negative states (red) across `ExploreScreen.tsx`, `RoadmapsScreen.tsx`, `BinderScreen.tsx`, `BookReviewModal.tsx`, `QRCodeModal.tsx`, and `AuthScreen.tsx`.
+- **Files Touched / Created**:
+  - `frontend/tailwind.config.js`, `frontend/src/components/BottomNavBar.tsx`, `frontend/src/screens/StudentMapScreen.tsx`, `frontend/src/components/Map3DView.tsx`, `frontend/src/screens/ExploreScreen.tsx`, `frontend/src/screens/RoadmapsScreen.tsx`, `frontend/src/screens/BinderScreen.tsx`, `frontend/src/components/BookReviewModal.tsx`, `frontend/src/components/QRCodeModal.tsx`, `frontend/src/screens/AuthScreen.tsx`
+- **Verification**: `npx tsc --noEmit` -> exit 0; `npx expo export --platform web --platform android` -> exit 0 (479 Web modules, 1223 Android modules).
+
+### [2026-12-14] Roadmaps Grid UI & Groq AI Study Mentor (User-Profile Custom Roadmaps)
+- **Domain**: frontend / Roadmaps, AI Chat, & User Profile Storage
+- **Requirement**:
+  - Updated `RoadmapsScreen.tsx` to display a 2-column grid of roadmap boxes that expand into the full milestone graph on tap (with an `All Roadmaps` back pill), plus an **AI Study Mentor** card at the top.
+  - Built `aiRoadmapService.ts` using the Groq API (`llama-3.3-70b-versatile` via `EXPO_PUBLIC_GROQ_API_KEY` in `frontend/.env`, with `keys.txt` added to `.gitignore`) focused on studying and grounded in library categories/books, outputting structured `<ROADMAP_JSON>...</ROADMAP_JSON>` blocks only when a roadmap is requested.
+  - Built `AIRoadmapChatModal.tsx` with inline roadmap preview cards and `"Do you want to add this roadmap?"` (`Yes, Add Roadmap` / `No`) actions.
+  - Stored user-created custom roadmaps directly inside `UserProfile.customRoadmaps` (`users/{uid}` in Firestore via `AuthService.saveCustomRoadmap`) rather than a separate collection, and merged them into `RoadmapService.getRoadmaps()`.
+- **Files Touched / Created**:
+  - `.gitignore`, `frontend/.env`, `frontend/src/types/index.ts`, `frontend/src/services/authService.ts`, `frontend/src/services/roadmapService.ts`, `frontend/src/services/aiRoadmapService.ts`, `frontend/src/components/AIRoadmapChatModal.tsx`, `frontend/src/screens/RoadmapsScreen.tsx`
+- **Verification**: `npx tsc --noEmit` -> exit 0; Metro bundled Web (`481` modules) and Android (`1225` modules) cleanly (asset export to `dist/assets/assets` hit transient Windows `EPERM` on `mkdir`).
+
+### [2026-12-14] Unified Corporate UI (Profile, Collections, Librarian), Collections Nav Tab, Explore Inline Filters, & 2-QR Offline Checkout
+- **Domain**: frontend / UI Consistency, Navigation, Explore, & Low-Connectivity Checkout
+- **Requirement**:
+  - Unified `ProfileScreen.tsx`, its Read Later / Reviews / Terms modals, `CollectionsScreen.tsx`, and `LibrarianModal.tsx` to match the neutral `zinc-*` / `#f4f4f5` palette, `48×48` `<` back button, `text-xl font-extrabold` headers, slim `1.5`-stroke icons, and `rounded-xl` corners.
+  - Added `collections` as the 2nd tab beside `Home` in `BottomNavBar.tsx` and wired it in `StudentMapScreen.tsx`.
+  - Redesigned `ExploreScreen.tsx`: replaced `Featured Podcast` with `Latest Podcast`, removed the `Binder` label and stacked sticky cards, and placed the search bar inline with 3 equal-size circular icon buttons (`Filter`, `Podcast`, `Blog`) where active filters turn the circle black (`bg-zinc-950`) and open a Filter modal with `Saved`, `By Club`, and large `Categories`.
+  - Implemented low-connectivity 2-QR checkout: cached `UserProfile` in `AsyncStorage` (`authService.ts`), added offline `My Library Pass QR` in `ProfileScreen.tsx`, added `directIssueBook` in `lendingService.ts` / `firestoreAdapter.ts`, and built `AdminDeskCheckoutModal.tsx` launched from `AdminCatalogScreen.tsx`.
+- **Files Touched / Created**:
+  - `frontend/src/screens/ProfileScreen.tsx`, `frontend/src/screens/CollectionsScreen.tsx`, `frontend/src/components/LibrarianModal.tsx`, `frontend/src/components/BottomNavBar.tsx`, `frontend/src/screens/StudentMapScreen.tsx`, `frontend/src/screens/ExploreScreen.tsx`, `frontend/src/services/authService.ts`, `frontend/src/services/lendingService.ts`, `frontend/src/services/firestoreAdapter.ts`, `frontend/src/types/index.ts`, `frontend/src/components/AdminDeskCheckoutModal.tsx`, `frontend/src/screens/AdminCatalogScreen.tsx`
+- **Verification**: `npx tsc --noEmit` -> exit 0.
+
+### [2026-12-14] Copper-Bronze Accent System, RAG AI Study Mentor, Roadmaps Long-Press & Completed Section, & Dept-Colored Shelves
+- **Domain**: frontend / Design System, AI RAG, Roadmaps, Explore, & Shelves
+- **Requirement**:
+  - Introduced rich copper-bronze (`#9A5B25`) for active bottom nav tabs (`BottomNavBar.tsx`), the Brain AI logo (`BottomNavBar.tsx`, `AIRoadmapChatModal.tsx`), Explore `Latest Podcast` card + active filter/podcast/blog circles (`ExploreScreen.tsx`), and custom roadmap bento cards (`RoadmapsScreen.tsx`).
+  - Built client-side hybrid RAG retrieval (`retrieveRelevantContext` in `aiRoadmapService.ts`) injecting top 18 matching books with exact shelf locations + top 10 curriculum/resource entries, plus clickable `url` links in `RoadmapsScreen.tsx` (`Linking.openURL`).
+  - Overhauled `RoadmapsScreen.tsx`: flush bottom emerald-green progress bars clipping cleanly to card corners, circle `+` / green-tick follow buttons, faded pastel-green `Completed Roadmaps` section below, and long-press modals for editing/deleting custom roadmaps or storing `{ [originalTitle]: customTitle }` overrides in `UserProfile.roadmapTitleOverrides` (`users/{uid}`).
+  - Unified `ShelfBooksModal.tsx` and `LibrarianModal.tsx` fonts, search bar, and department-colored book icons via `getDepartmentColor(category)` in `shelfUtils.ts`.
+- **Files Touched / Created**:
+  - `frontend/src/components/BottomNavBar.tsx`, `frontend/src/components/AIRoadmapChatModal.tsx`, `frontend/src/services/aiRoadmapService.ts`, `frontend/src/types/index.ts`, `frontend/src/services/authService.ts`, `frontend/src/screens/RoadmapsScreen.tsx`, `frontend/src/screens/ExploreScreen.tsx`, `frontend/src/utils/shelfUtils.ts`, `frontend/src/components/ShelfBooksModal.tsx`, `frontend/src/components/LibrarianModal.tsx`
+- **Verification**: `npx tsc --noEmit` -> exit 0.
+
+### [2026-12-15] Full Firebase Port (`roadmaps`, `exploreFeed`, `meta/versions`) & Per-Collection Local-First Cache
+- **Domain**: database / frontend (`cacheService.ts`, `firestoreAdapter.ts`, `roadmapService.ts`, `exploreService.ts`)
+- **Requirement**:
+  - Backed up existing Firestore collections (`books`: 116, `bookLocations`: 116, `users`: 3, `userPreferences`: 1, `readLater`: 2) into `backups/pre-port-firebase-*`.
+  - Ported built-in roadmaps (`roadmaps`: 4 docs) and Explore feed (`exploreFeed`: 8 docs covering podcasts, club blogs, and college ads) into Firestore along with `meta/versions` (`booksVersion`, `roadmapsVersion`, `exploreVersion`, `layoutVersion`).
+  - Built `cacheService.ts` using separate per-collection `AsyncStorage` keys (`@cit_cache_meta_v1`, `@cit_cache_books_v1`, `@cit_cache_roadmaps_v1`, `@cit_cache_explore_v1`, `@cit_cache_layout_v1`, `@cit_cache_loans_v1_*`) and version-guarded stale-while-revalidate sync.
+  - Wired cache-first reads + Firestore background sync into `firestoreAdapter.ts`, `roadmapService.ts`, `exploreService.ts`, `RoadmapsScreen.tsx`, and `ExploreScreen.tsx` so all read/browse/map/pass features work offline.
+- **Files Touched / Created**:
+  - `frontend/src/services/cacheService.ts`, `frontend/src/services/roadmapService.ts`, `frontend/src/services/exploreService.ts`, `frontend/src/services/firestoreAdapter.ts`, `frontend/src/screens/RoadmapsScreen.tsx`, `frontend/src/screens/ExploreScreen.tsx`
+- **Verification**: `npx tsc --noEmit` -> exit 0.
+
 
 
 

@@ -14,34 +14,34 @@ import { getReadableShelfName } from '../utils/shelfUtils';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SWIPE_THRESHOLD = 95;
 
-const CloseXIcon: React.FC<{ color?: string }> = ({ color = '#e11d48' }) => (
-  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+const CloseXIcon: React.FC<{ color?: string }> = ({ color = '#dc2626' }) => (
+  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
     <Path
       d="M18 6L6 18M6 6l12 12"
       stroke={color}
-      strokeWidth={2.6}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </Svg>
 );
 
-const BookmarkSaveIcon: React.FC<{ color?: string }> = ({ color = '#0284c7' }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill={color}>
+const BookmarkSaveIcon: React.FC<{ color?: string }> = ({ color = '#15803d' }) => (
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill={color}>
     <Path
-      d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
+      d="M19 21l-7-5-7 5V5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 5z"
       stroke={color}
-      strokeWidth={2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </Svg>
 );
 
-const InfoCircleIcon: React.FC<{ color?: string }> = ({ color = '#475569' }) => (
+const InfoCircleIcon: React.FC<{ color?: string }> = ({ color = '#52525b' }) => (
   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-    <Circle cx="12" cy="12" r="9.5" stroke={color} strokeWidth={2} />
-    <Path d="M12 16v-4M12 8h.01" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
+    <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth={1.5} />
+    <Path d="M12 16v-4M12 8h.01" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
   </Svg>
 );
 
@@ -148,13 +148,12 @@ export const BinderScreen: React.FC = () => {
 
   return (
     <View
-      style={{ paddingTop: safeTopPadding + 8, paddingBottom: 120 }}
+      style={{ paddingTop: safeTopPadding + 18, paddingBottom: 120 }}
       className="flex-1 bg-appBg px-5"
     >
-      {/* Header (leaves room on top-right for Profile avatar) */}
-      <View className="pr-14 mb-4">
-        <Text className="text-2xl font-black text-slate-900 tracking-tight">Binder</Text>
-        <Text className="text-xs text-slate-500 mt-0.5">
+      <View className="pl-16 mb-5">
+        <Text className="text-xl font-extrabold text-zinc-950 tracking-tight">Binder</Text>
+        <Text className="text-xs text-zinc-500 mt-0.5">
           Swipe right to save to Read Later • Left to skip
         </Text>
       </View>
@@ -171,7 +170,7 @@ export const BinderScreen: React.FC = () => {
             </Text>
             <Pressable
               onPress={() => RecommendationService.resetSkipped()}
-              className="px-5 py-2.5 bg-sky-600 rounded-full"
+              className="px-5 py-2.5 bg-zinc-950 rounded-full"
             >
               <Text className="text-xs font-bold text-white">Reset Deck</Text>
             </Pressable>
@@ -220,7 +219,7 @@ export const BinderScreen: React.FC = () => {
                     size="lg"
                   />
                   <View className="flex-1 ml-4">
-                    <Text className="text-[11px] font-bold text-sky-700 uppercase tracking-wider">
+                    <Text className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
                       {topBook.category}
                     </Text>
                     <Text className="text-lg font-black text-slate-900 leading-6 mt-1" numberOfLines={3}>
@@ -259,8 +258,8 @@ export const BinderScreen: React.FC = () => {
                     {[...(topBook.moodTags || []), ...(topBook.keyTopics || [])]
                       .slice(0, 4)
                       .map((tag) => (
-                        <View key={tag} className="bg-sky-50 px-2.5 py-1 rounded-full mr-1.5 mb-1.5">
-                          <Text className="text-[11px] font-semibold text-sky-800">{tag}</Text>
+                        <View key={tag} className="bg-zinc-100 px-2.5 py-1 rounded-full mr-1.5 mb-1.5">
+                          <Text className="text-[11px] font-semibold text-zinc-700">{tag}</Text>
                         </View>
                       ))}
                   </View>

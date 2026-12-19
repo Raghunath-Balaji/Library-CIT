@@ -72,6 +72,8 @@ coverage/
 .env.*
 !.env.example
 fbconfig.txt
+keys.txt
+frontend/src/config/firebase.ts
 *-firebase-adminsdk-*.json
 google-services.json
 GoogleService-Info.plist

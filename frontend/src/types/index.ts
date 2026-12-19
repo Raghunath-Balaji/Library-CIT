@@ -79,7 +79,7 @@ export interface RoadmapMilestone {
   level: 'Foundation' | 'Core' | 'Advanced';
   topics: string[];
   bookKeywords: string[];
-  resources: { label: string; kind: 'Course' | 'Docs' | 'Practice' }[];
+  resources: { label: string; kind: 'Course' | 'Docs' | 'Practice'; url?: string }[];
 }
 
 export interface CareerRoadmap {
@@ -197,6 +197,8 @@ export interface UserProfile {
   department: string;
   role: UserRole;
   createdAt: string;
+  customRoadmaps?: CareerRoadmap[];
+  roadmapTitleOverrides?: Record<string, string>;
 }
 
 export interface RegisterInput {
@@ -218,6 +220,9 @@ export interface IAuthRepository {
   registerWithEmail(input: RegisterInput): Promise<UserProfile>;
   signOut(): Promise<void>;
   switchRoleForDev?(role: UserRole): Promise<UserProfile | null>;
+  saveCustomRoadmap?(roadmap: CareerRoadmap): Promise<UserProfile | null>;
+  deleteCustomRoadmap?(roadmapId: string): Promise<UserProfile | null>;
+  setRoadmapTitleOverride?(originalTitle: string, customTitle: string): Promise<UserProfile | null>;
 }
 
 export interface IBookRepository {
@@ -257,6 +262,12 @@ export interface ILendingRepository {
     specificCopyId?: string
   ): Promise<ActiveRequest>;
   approveBorrowRequest(requestId: string): Promise<StudentLoan | null>;
+  directIssueBook?(
+    book: Book,
+    studentId: string,
+    studentName: string,
+    specificCopyId?: string
+  ): Promise<StudentLoan>;
   approveMultipleBorrowRequests?(requestIds: string[]): Promise<void>;
   approveOneAndDeclineRest?(keepRequestId: string, declineRequestIds: string[]): Promise<void>;
   declineBorrowRequest(requestId: string): Promise<boolean>;

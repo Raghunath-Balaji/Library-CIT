@@ -1,9 +1,79 @@
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '../config/firebase';
+import { APP_CONFIG } from '../config/env';
 import roadmapsData from '../../assets/data/roadmaps.json';
 import { Book, CareerRoadmap, RoadmapMilestone } from '../types';
+import { AuthService } from './authService';
+import { CacheService } from './cacheService';
+
+let builtInRoadmapsCache: CareerRoadmap[] = roadmapsData as CareerRoadmap[];
+const listeners = new Set<() => void>();
+let syncStarted = false;
+
+function notify() {
+  listeners.forEach((cb) => {
+    try {
+      cb();
+    } catch {
+      // Ignore listener errors
+    }
+  });
+}
+
+async function initAndSyncRoadmaps() {
+  if (syncStarted) return;
+  syncStarted = true;
+
+  const cached = await CacheService.getCachedRoadmaps();
+  if (cached && cached.length > 0) {
+    builtInRoadmapsCache = cached;
+    notify();
+  }
+
+  if (APP_CONFIG.DATA_PROVIDER !== 'firestore') return;
+
+  try {
+    const [localVer, remoteVer] = await Promise.all([
+      CacheService.getLocalVersions(),
+      CacheService.getRemoteVersions()
+    ]);
+
+    if (
+      !cached ||
+      !remoteVer ||
+      remoteVer.roadmapsVersion > localVer.roadmapsVersion
+    ) {
+      const snap = await getDocs(collection(db, 'roadmaps'));
+      if (!snap.empty) {
+        const docs = snap.docs
+          .map((d) => d.data() as CareerRoadmap & { order?: number })
+          .sort((a, b) => (a.order || 999) - (b.order || 999));
+        builtInRoadmapsCache = docs;
+        await CacheService.setCachedRoadmaps(docs);
+        if (remoteVer) {
+          await CacheService.setLocalVersions({ roadmapsVersion: remoteVer.roadmapsVersion });
+        }
+        notify();
+      }
+    }
+  } catch {
+    // Offline fallback uses cached / bundled roadmaps.json
+  }
+}
 
 export const RoadmapService = {
+  subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    initAndSyncRoadmaps();
+    return () => {
+      listeners.delete(listener);
+    };
+  },
+
   getRoadmaps(): CareerRoadmap[] {
-    return roadmapsData as CareerRoadmap[];
+    initAndSyncRoadmaps();
+    const custom = AuthService.getCurrentUser()?.customRoadmaps || [];
+    return [...custom, ...builtInRoadmapsCache];
   },
 
   getRoadmapById(id?: string | null): CareerRoadmap | null {

@@ -16,6 +16,7 @@ import { LibraryApiService } from '../services/api';
 import { LendingService } from '../services/lendingService';
 import { AuthService } from '../services/authService';
 import { QRCodeModal } from '../components/QRCodeModal';
+import { AdminDeskCheckoutModal } from '../components/AdminDeskCheckoutModal';
 import { Map3DView } from '../components/Map3DView';
 import { ShelfBooksModal } from '../components/ShelfBooksModal';
 import { AdminBottomNavBar, AdminNavTab } from '../components/BottomNavBar';
@@ -199,6 +200,7 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
   const [qrModalVisible, setQrModalVisible] = useState(false);
   const [selectedBookForQR, setSelectedBookForQR] = useState<Book | null>(null);
   const [termsModalVisible, setTermsModalVisible] = useState(false);
+  const [deskCheckoutOpen, setDeskCheckoutOpen] = useState(false);
 
   // Book Audit History Modal
   const [auditModalVisible, setAuditModalVisible] = useState(false);
@@ -648,6 +650,24 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
                 </Pressable>
               </View>
             )}
+
+            {/* Low-Connectivity 2-QR Desk Checkout Launcher */}
+            <Pressable
+              onPress={() => setDeskCheckoutOpen(true)}
+              className="bg-zinc-950 rounded-xl p-4 mb-4 flex-row items-center justify-between"
+            >
+              <View className="flex-1 pr-3">
+                <Text className="text-sm font-extrabold text-white tracking-tight">
+                  Desk Checkout (2-QR Mode)
+                </Text>
+                <Text className="text-xs text-zinc-300 mt-0.5">
+                  Scan student pass QR + book QR over Ethernet
+                </Text>
+              </View>
+              <View className="bg-white px-3.5 py-2 rounded-lg">
+                <Text className="text-xs font-bold text-zinc-950">Open</Text>
+              </View>
+            </Pressable>
 
             {/* Blue Box: Borrow Notifications */}
             <View className="bg-sky-50 rounded-xl p-4 mb-4">
@@ -1570,6 +1590,11 @@ export const AdminCatalogScreen: React.FC<AdminCatalogScreenProps> = ({ onSignOu
         visible={qrModalVisible}
         book={selectedBookForQR}
         onClose={() => setQrModalVisible(false)}
+      />
+
+      <AdminDeskCheckoutModal
+        visible={deskCheckoutOpen}
+        onClose={() => setDeskCheckoutOpen(false)}
       />
     </View>
   );

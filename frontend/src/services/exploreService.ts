@@ -1,4 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '../config/firebase';
+import { APP_CONFIG } from '../config/env';
+import { CacheService } from './cacheService';
 import { ExploreItem } from '../types';
 
 const SAVED_EXPLORE_KEY = '@cit_library_saved_explore_v1';
@@ -142,12 +146,121 @@ const EXPLORE_FEED: ExploreItem[] = [
   }
 ];
 
+export interface CollegeAdSlide {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  accentBg: string;
+}
+
+const COLLEGE_ADS: CollegeAdSlide[] = [
+  {
+    id: 'ad-techfest-2026',
+    badge: 'CIT Campus Event',
+    title: 'CIT TechFest & 24-Hr Hackathon',
+    subtitle: 'Registrations open for AI, Robotics & Systems tracks. Form teams of 3–4 at the Innovation Hub.',
+    ctaLabel: 'Main Auditorium • Dec 20',
+    accentBg: '#18181b'
+  },
+  {
+    id: 'ad-robotics-open-lab',
+    badge: 'Club Spotlight',
+    title: 'Robotics Guild Open Build Fridays',
+    subtitle: 'Test ROS 2 rovers, 3D-print brackets, and borrow LiDAR kits with your Student ID.',
+    ctaLabel: 'East Lab 301 • 4:00 PM',
+    accentBg: '#27272a'
+  }
+];
+
+let cachedItemsMemory: ExploreItem[] = EXPLORE_FEED;
+let cachedAdsMemory: CollegeAdSlide[] = COLLEGE_ADS;
 let savedIdsCache: Set<string> = new Set();
 let initialized = false;
+let exploreSyncStarted = false;
+const exploreListeners = new Set<() => void>();
+
+function notifyExplore() {
+  exploreListeners.forEach((cb) => {
+    try {
+      cb();
+    } catch {
+      // Ignore listener errors
+    }
+  });
+}
+
+async function initAndSyncExplore() {
+  if (exploreSyncStarted) return;
+  exploreSyncStarted = true;
+
+  const cached = await CacheService.getCachedExplore();
+  if (cached && cached.items?.length) {
+    cachedItemsMemory = cached.items;
+    if (cached.ads?.length) cachedAdsMemory = cached.ads;
+    notifyExplore();
+  }
+
+  if (APP_CONFIG.DATA_PROVIDER !== 'firestore') return;
+
+  try {
+    const [localVer, remoteVer] = await Promise.all([
+      CacheService.getLocalVersions(),
+      CacheService.getRemoteVersions()
+    ]);
+
+    if (
+      !cached ||
+      !remoteVer ||
+      remoteVer.exploreVersion > localVer.exploreVersion
+    ) {
+      const snap = await getDocs(collection(db, 'exploreFeed'));
+      if (!snap.empty) {
+        const docs = snap.docs
+          .map((d) => d.data() as any)
+          .sort((a, b) => (a.order || 999) - (b.order || 999));
+
+        const itemsList = docs.filter(
+          (d) => d.type === 'podcast' || d.type === 'blog'
+        ) as ExploreItem[];
+        const adsList = docs.filter((d) => d.type === 'ad') as CollegeAdSlide[];
+
+        if (itemsList.length > 0) cachedItemsMemory = itemsList;
+        if (adsList.length > 0) cachedAdsMemory = adsList;
+
+        await CacheService.setCachedExplore({
+          items: cachedItemsMemory,
+          ads: cachedAdsMemory
+        });
+        if (remoteVer) {
+          await CacheService.setLocalVersions({ exploreVersion: remoteVer.exploreVersion });
+        }
+        notifyExplore();
+      }
+    }
+  } catch {
+    // Offline fallback uses cached / bundled explore data
+  }
+}
 
 export const ExploreService = {
+  subscribe(listener: () => void): () => void {
+    exploreListeners.add(listener);
+    initAndSyncExplore();
+    return () => {
+      exploreListeners.delete(listener);
+    };
+  },
+
   getItems(): ExploreItem[] {
-    return EXPLORE_FEED;
+    initAndSyncExplore();
+    return cachedItemsMemory;
+  },
+
+  getCollegeAds(): CollegeAdSlide[] {
+    initAndSyncExplore();
+    return cachedAdsMemory;
   },
 
   async loadSavedIds(): Promise<Set<string>> {

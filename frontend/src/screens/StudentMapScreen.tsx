@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator, Pressable, Platform } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, ActivityIndicator, Pressable, Platform, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { Map3DView } from '../components/Map3DView';
 import { ShelfBooksModal } from '../components/ShelfBooksModal';
 import { LibrarianModal } from '../components/LibrarianModal';
@@ -9,27 +9,44 @@ import { BottomNavBar, NavTab } from '../components/BottomNavBar';
 import { CollectionsScreen } from './CollectionsScreen';
 import { QRScannerScreen } from './QRScannerScreen';
 import { ProfileScreen } from './ProfileScreen';
-import { BinderScreen } from './BinderScreen';
 import { RoadmapsScreen } from './RoadmapsScreen';
 import { ExploreScreen } from './ExploreScreen';
 import { BookDetailModal } from '../components/BookDetailModal';
+import { AIRoadmapChatModal } from '../components/AIRoadmapChatModal';
 import { LibraryApiService } from '../services/api';
-import { Book, LayoutConfig, ShelfItem } from '../types';
+import { AuthService } from '../services/authService';
+import { Book, LayoutConfig, ShelfItem, UserProfile } from '../types';
 
 interface StudentMapScreenProps {
   onSwitchToAdmin: () => void;
 }
 
-const TopRightProfileIcon: React.FC<{ color?: string }> = ({ color = '#0f172a' }) => (
+const SmileyAvatarIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
+  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M8.5 9.5v1.2M15.5 9.5v1.2"
+      stroke={color}
+      strokeWidth={1.6}
+      strokeLinecap="round"
+    />
+    <Path
+      d="M8 14.5a4.6 4.6 0 0 0 8 0"
+      stroke={color}
+      strokeWidth={1.5}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+const BackChevronIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
+      d="M15 18l-6-6 6-6"
       stroke={color}
-      strokeWidth={2}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
-    <Circle cx="12" cy="7" r="4" stroke={color} strokeWidth={2} />
   </Svg>
 );
 
@@ -41,6 +58,23 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
   const [books, setBooks] = useState<Book[]>([]);
   const [layout, setLayout] = useState<LayoutConfig | null>(null);
   const [loading, setLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(() =>
+    AuthService.getCurrentUser()
+  );
+
+  useEffect(() => {
+    const unsubAuth = AuthService.subscribe(setCurrentUser);
+    return () => unsubAuth();
+  }, []);
+
+  const tabAnim = useRef(new Animated.Value(currentTab === 'home' ? 0 : 1)).current;
+  useEffect(() => {
+    Animated.timing(tabAnim, {
+      toValue: currentTab === 'home' ? 0 : 1,
+      duration: 220,
+      useNativeDriver: true
+    }).start();
+  }, [currentTab, tabAnim]);
 
   // Interactive Modal States
   const [selectedShelf, setSelectedShelf] = useState<ShelfItem | null>(null);
@@ -48,6 +82,8 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
   const [librarianModalVisible, setLibrarianModalVisible] = useState(false);
   const [qrModalVisible, setQrModalVisible] = useState(false);
   const [selectedBookForQR, setSelectedBookForQR] = useState<Book | null>(null);
+  const [aiChatVisible, setAiChatVisible] = useState(false);
+  const [pendingAIPrompt, setPendingAIPrompt] = useState<string | null>(null);
 
   useEffect(() => {
     LibraryApiService.getLayout()
@@ -101,7 +137,7 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
           <>
             {/* TAB 1: HOME (3D MAP) */}
             {currentTab === 'home' && (
-              <View className="flex-1 bg-slate-200">
+              <View className="flex-1 bg-zinc-200">
                 <Map3DView
                   layout={layout}
                   selectedShelfId={selectedShelf?.shelfId || null}
@@ -111,47 +147,100 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
               </View>
             )}
 
-            {/* TAB 2: BINDER (TINDER-STYLE BOOK DISCOVERY) */}
-            {currentTab === 'binder' && <BinderScreen />}
+            {/* TAB 2: COLLECTIONS */}
+            {currentTab === 'collections' && <CollectionsScreen hideBackButton={true} />}
 
             {/* TAB 3: ROADMAPS (CAREER STUDY PATHS) */}
             {currentTab === 'roadmaps' && <RoadmapsScreen />}
 
-            {/* TAB 4: EXPLORE (CLUB PODCASTS & BLOGS) */}
+            {/* TAB 4: EXPLORE (BINDER, PODCASTS & BLOGS) */}
             {currentTab === 'explore' && <ExploreScreen />}
 
             {/* TAB 5: QR SCANNER */}
             {currentTab === 'scanner' && (
               <QRScannerScreen
-                onSuccessCheckout={() => setOverlayView('collections')}
+                onSuccessCheckout={() => setCurrentTab('collections')}
               />
             )}
           </>
         )}
       </View>
 
-      {/* Top-Right Profile Avatar Button (shown on main tabs except camera scanner) */}
+      {/* Top-Left Animated Circle: Smiley + Greeting on Home, morphs into < Back on other tabs */}
       {overlayView === 'none' && currentTab !== 'scanner' && (
         <View
-          style={{ top: safeTopPadding + 6, right: 16 }}
-          className="absolute z-50"
+          style={{ top: safeTopPadding + 18, left: 20 }}
+          className="absolute z-50 flex-row items-center"
+          pointerEvents="box-none"
         >
           <Pressable
-            onPress={() => setOverlayView('profile')}
+            onPress={() => {
+              if (currentTab === 'home') {
+                setOverlayView('profile');
+              } else {
+                setCurrentTab('home');
+              }
+            }}
             hitSlop={10}
-            style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1 }]}
-            className="w-10 h-10 rounded-full bg-white/95 items-center justify-center shadow-md"
+            style={({ pressed }) => [{ opacity: pressed ? 0.78 : 1 }]}
+            className="flex-row items-center"
           >
-            <TopRightProfileIcon color="#0f172a" />
+            <View className="w-12 h-12 rounded-full bg-white border border-zinc-200 items-center justify-center relative">
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  opacity: tabAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+                  transform: [
+                    {
+                      scale: tabAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.7] })
+                    }
+                  ]
+                }}
+              >
+                <SmileyAvatarIcon color="#09090b" />
+              </Animated.View>
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  opacity: tabAnim,
+                  transform: [
+                    {
+                      scale: tabAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] })
+                    }
+                  ]
+                }}
+              >
+                <BackChevronIcon color="#09090b" />
+              </Animated.View>
+            </View>
+
+            {currentTab === 'home' && (
+              <View className="ml-3">
+                <Text className="text-lg font-extrabold text-zinc-950 tracking-tight leading-tight">
+                  Hello {(currentUser?.name || 'Student').split(' ')[0]}
+                </Text>
+                <Text className="text-xs font-medium text-zinc-500 mt-0.5">
+                  {(() => {
+                    const hr = new Date().getHours();
+                    const period = hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'night';
+                    return `How are you doing this amazing ${period}`;
+                  })()}
+                </Text>
+              </View>
+            )}
           </Pressable>
         </View>
       )}
 
-      {/* Floating Bottom Nav Bar */}
+      {/* Floating 2-Floor Stacked Bottom Nav + AI Chat Bar */}
       {overlayView === 'none' && (
         <BottomNavBar
           currentTab={currentTab}
           onSelectTab={(tab) => setCurrentTab(tab)}
+          onSubmitAIChat={(prompt) => {
+            setPendingAIPrompt(prompt);
+            setAiChatVisible(true);
+          }}
         />
       )}
 
@@ -193,6 +282,19 @@ export const StudentMapScreen: React.FC<StudentMapScreenProps> = ({ onSwitchToAd
             : null
         }
         onClose={() => setQrModalVisible(false)}
+      />
+
+      {/* AI Study & Roadmap Chat Modal (pops up only when user submits a prompt) */}
+      <AIRoadmapChatModal
+        visible={aiChatVisible}
+        books={books}
+        pendingPrompt={pendingAIPrompt}
+        onConsumePendingPrompt={() => setPendingAIPrompt(null)}
+        onClose={() => setAiChatVisible(false)}
+        onRoadmapAdded={() => {
+          setAiChatVisible(false);
+          setCurrentTab('roadmaps');
+        }}
       />
     </View>
   );

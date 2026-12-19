@@ -332,7 +332,7 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({ visible, book, onClose
               <Pressable
                 onPress={handleDownloadLabel}
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-                className="w-full py-3 bg-sky-600 rounded-lg flex-row items-center justify-center mb-2"
+                className="w-full py-3 bg-zinc-950 rounded-lg flex-row items-center justify-center mb-2"
               >
                 <DownloadIcon color="#ffffff" />
                 <Text className="text-xs font-bold text-white uppercase tracking-wider ml-2">

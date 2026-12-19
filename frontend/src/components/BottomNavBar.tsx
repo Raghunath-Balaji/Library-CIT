@@ -1,13 +1,14 @@
-import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Pressable, TextInput, Keyboard, Platform } from 'react-native';
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
 
-export type NavTab = 'home' | 'binder' | 'roadmaps' | 'explore' | 'scanner';
+export type NavTab = 'home' | 'collections' | 'roadmaps' | 'explore' | 'scanner';
 export type AdminNavTab = 'home' | 'catalog' | 'reshelve' | 'profile';
 
 interface BottomNavBarProps {
   currentTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
+  onSubmitAIChat?: (prompt: string) => void;
 }
 
 interface AdminBottomNavBarProps {
@@ -16,22 +17,26 @@ interface AdminBottomNavBarProps {
   pendingCount?: number;
 }
 
-// Clean Vector SVG Icons (Zero Emojis) - Outlined when inactive, filled when active
+const ACTIVE_COLOR = '#9A5B25';
+const INACTIVE_COLOR = '#71717a';
+const ICON_STROKE = 1.5;
+
+// Slim, corporate SVG icons (outlined when inactive, filled near-black when active)
 const HomeIcon: React.FC<{ active: boolean }> = ({ active }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
+      d="M3.5 9.5L12 3l8.5 6.5V19.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V9.5z"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
-      fill={active ? '#0284c7' : 'none'}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
     {active && (
       <Path
-        d="M9 21v-6h6v6"
+        d="M9.5 21v-5.5h5V21"
         stroke="#ffffff"
-        strokeWidth={1.8}
+        strokeWidth={ICON_STROKE}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -40,204 +45,316 @@ const HomeIcon: React.FC<{ active: boolean }> = ({ active }) => (
 );
 
 const CollectionsIcon: React.FC<{ active: boolean }> = ({ active }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
+      d="M6.5 2.5H19.5v19H6.5A2 2 0 0 1 4.5 19.5v-15a2 2 0 0 1 2-2z"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
-      fill={active ? '#0284c7' : 'none'}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
     <Path
-      d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"
-      stroke={active ? '#ffffff' : '#475569'}
-      strokeWidth={1.8}
+      d="M4.5 19A2 2 0 0 1 6.5 17H19.5"
+      stroke={active ? '#ffffff' : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <Path
-      d="M8.5 7h7M8.5 11h5"
-      stroke={active ? '#ffffff' : '#475569'}
-      strokeWidth={1.6}
+      d="M9 7.5h6.5M9 11h4.5"
+      stroke={active ? '#ffffff' : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
     />
   </Svg>
 );
 
 const ScannerIcon: React.FC<{ active: boolean }> = ({ active }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2.2}
+      d="M3.5 7.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5M16.5 3.5H19A1.5 1.5 0 0 1 20.5 5v2.5M20.5 16.5V19a1.5 1.5 0 0 1-1.5 1.5h-2.5M7.5 20.5H5A1.5 1.5 0 0 1 3.5 19v-2.5"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <Rect
-      x="7"
-      y="7"
-      width="10"
-      height="10"
-      rx="2"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
-      fill={active ? '#0284c7' : 'none'}
+      x="7.5"
+      y="7.5"
+      width="9"
+      height="9"
+      rx="1.5"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
   </Svg>
 );
 
 const ProfileIcon: React.FC<{ active: boolean }> = ({ active }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2z"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
+      d="M19.5 20.5v-1.5a4 4 0 0 0-4-4h-7a4 4 0 0 0-4 4v1.5z"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
-      fill={active ? '#0284c7' : 'none'}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
-    <Path
-      d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill={active ? '#0284c7' : 'none'}
+    <Circle
+      cx="12"
+      cy="7.5"
+      r="3.5"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
   </Svg>
 );
 
 const BinderIcon: React.FC<{ active: boolean }> = ({ active }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none">
     <Rect
-      x="6"
-      y="3"
-      width="13"
-      height="16"
-      rx="2.5"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
-      fill={active ? '#0284c7' : 'none'}
+      x="6.5"
+      y="3.5"
+      width="12.5"
+      height="15.5"
+      rx="1.8"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
     <Path
-      d="M4 7v11a2.5 2.5 0 0 0 2.5 2.5H16"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
+      d="M4.5 7.5v11a2 2 0 0 0 2 2H16"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
     />
     {active && (
-      <Path d="M9.5 8.5h6M9.5 12h4" stroke="#ffffff" strokeWidth={1.7} strokeLinecap="round" />
+      <Path d="M10 8.5h5.5M10 12h4" stroke="#ffffff" strokeWidth={ICON_STROKE} strokeLinecap="round" />
     )}
   </Svg>
 );
 
 const RoadmapsIcon: React.FC<{ active: boolean }> = ({ active }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none">
     <Rect
-      x="3"
+      x="3.5"
       y="4"
-      width="6"
-      height="6"
-      rx="2"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
-      fill={active ? '#0284c7' : 'none'}
+      width="5.5"
+      height="5.5"
+      rx="1.5"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
     <Rect
       x="15"
-      y="14"
-      width="6"
-      height="6"
-      rx="2"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
-      fill={active ? '#0284c7' : 'none'}
+      y="14.5"
+      width="5.5"
+      height="5.5"
+      rx="1.5"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
     <Path
-      d="M9 7h4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h0M15 17h-2a2 2 0 0 1-2-2v-3"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
+      d="M9 6.75h3.5a2 2 0 0 1 2 2v6.5a2 2 0 0 0 2 2H15M15 17.25h-2.5a2 2 0 0 1-2-2v-3"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
     />
   </Svg>
 );
 
 const ExploreIcon: React.FC<{ active: boolean }> = ({ active }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none">
     <Circle
       cx="12"
       cy="12"
-      r="9"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
-      fill={active ? '#0284c7' : 'none'}
+      r="8.5"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
     <Path
-      d="M15.5 8.5l-2 5-5 2 2-5 5-2z"
-      stroke={active ? '#ffffff' : '#475569'}
-      strokeWidth={1.8}
+      d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5 4.5-1.9z"
+      stroke={active ? '#ffffff' : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinejoin="round"
       fill={active ? '#ffffff' : 'none'}
     />
   </Svg>
 );
 
-export const BottomNavBar: React.FC<BottomNavBarProps> = ({ currentTab, onSelectTab }) => {
+const BrainBronzeIcon: React.FC<{ color?: string; size?: number }> = ({
+  color = '#9A5B25',
+  size = 19
+}) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M9.5 4.5a3 3 0 0 0-5.2 2.1A3.2 3.2 0 0 0 3 9.2a3.2 3.2 0 0 0 1 2.4 3.3 3.3 0 0 0 .5 5.4A3.1 3.1 0 0 0 9.5 19.5V4.5z"
+      stroke={color}
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M14.5 4.5a3 3 0 0 1 5.2 2.1 3.2 3.2 0 0 1 1.3 2.6 3.2 3.2 0 0 1-1 2.4 3.3 3.3 0 0 1-.5 5.4 3.1 3.1 0 0 1-5 2.5V4.5z"
+      stroke={color}
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M12 4.5v15M9.5 9.5h-2M14.5 9.5h2M9.5 14h-1.5M14.5 14h1.5"
+      stroke={color}
+      strokeWidth={1.4}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+const SendArrowIcon: React.FC<{ color?: string }> = ({ color = '#ffffff' }) => (
+  <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M12 19V5M5 12l7-7 7 7"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const BottomNavBar: React.FC<BottomNavBarProps> = ({
+  currentTab,
+  onSelectTab,
+  onSubmitAIChat
+}) => {
+  const [chatInput, setChatInput] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      setKeyboardHeight(e.endCoordinates?.height || 0);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
   const tabs: { id: NavTab; label: string; icon: React.FC<{ active: boolean }> }[] = [
     { id: 'home', label: 'Home', icon: HomeIcon },
-    { id: 'binder', label: 'Binder', icon: BinderIcon },
+    { id: 'collections', label: 'Collections', icon: CollectionsIcon },
     { id: 'roadmaps', label: 'Roadmaps', icon: RoadmapsIcon },
     { id: 'explore', label: 'Explore', icon: ExploreIcon },
     { id: 'scanner', label: 'Scan QR', icon: ScannerIcon }
   ];
+
+  const handleSendPrompt = () => {
+    const trimmed = chatInput.trim();
+    if (!trimmed) return;
+    setChatInput('');
+    setIsFocused(false);
+    Keyboard.dismiss();
+    onSubmitAIChat?.(trimmed);
+  };
+
+  const isDockedAboveKeyboard = isFocused && keyboardHeight > 0;
 
   return (
     <View
       pointerEvents="box-none"
       style={{
         position: 'absolute',
-        bottom: 24,
-        left: 20,
-        right: 20,
+        bottom: isDockedAboveKeyboard ? keyboardHeight + 10 : 22,
+        left: 16,
+        right: 16,
         alignItems: 'center',
         zIndex: 1000
       }}
     >
       <View
         pointerEvents="auto"
-        style={{
-          elevation: 10,
-          shadowColor: '#0f172a',
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: 0.15,
-          shadowRadius: 16
-        }}
-        className="flex-row items-center justify-around bg-white px-3 py-2 rounded-full border border-slate-300 w-full max-w-md"
+        style={{ borderRadius: isDockedAboveKeyboard ? 9999 : 44 }}
+        className="bg-white border border-zinc-200 w-full max-w-md overflow-hidden"
       >
-        {tabs.map((tab) => {
-          const isActive = currentTab === tab.id;
-          const Icon = tab.icon;
-
-          return (
+        {/* Top Storey: Inline AI Chat Box (sticks alone above keyboard when focused) */}
+        <View
+          style={{ height: isDockedAboveKeyboard ? 56 : 66 }}
+          className="flex-row items-center px-7"
+        >
+          <BrainBronzeIcon color="#9A5B25" size={19} />
+          <TextInput
+            value={chatInput}
+            onChangeText={setChatInput}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setTimeout(() => setIsFocused(false), 120)}
+            onSubmitEditing={handleSendPrompt}
+            returnKeyType="send"
+            placeholder="Ask AI to study or build a roadmap..."
+            placeholderTextColor="#a1a1aa"
+            className="flex-1 ml-3 text-sm font-medium text-zinc-950"
+          />
+          {isFocused && (
             <Pressable
-              key={tab.id}
-              onPress={() => onSelectTab(tab.id)}
-              hitSlop={16}
-              style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
-              className="flex-col items-center justify-center py-1.5 px-2 bg-transparent"
+              onPress={handleSendPrompt}
+              disabled={!chatInput.trim()}
+              hitSlop={8}
+              className={`w-8 h-8 rounded-full items-center justify-center ml-2 ${
+                chatInput.trim() ? 'bg-zinc-950' : 'bg-zinc-200'
+              }`}
             >
-              <Icon active={isActive} />
-              <Text
-                className={`text-[10px] mt-1 font-bold ${
-                  isActive ? 'text-sky-800' : 'text-slate-600'
-                }`}
-              >
-                {tab.label}
-              </Text>
+              <SendArrowIcon color={chatInput.trim() ? '#ffffff' : '#a1a1aa'} />
             </Pressable>
-          );
-        })}
+          )}
+        </View>
+
+        {!isDockedAboveKeyboard && (
+          <>
+            {/* Inset Thin Separator Line (Does not touch edges) */}
+            <View className="mx-8 h-[1px] bg-zinc-200" />
+
+            {/* Bottom Storey: Navigation Tabs (66px height for generous headroom) */}
+            <View style={{ height: 66 }} className="flex-row items-center justify-around px-5">
+              {tabs.map((tab) => {
+                const isActive = currentTab === tab.id;
+                const Icon = tab.icon;
+
+                return (
+                  <Pressable
+                    key={tab.id}
+                    onPress={() => onSelectTab(tab.id)}
+                    hitSlop={16}
+                    style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
+                    className="flex-col items-center justify-center px-1.5 bg-transparent"
+                  >
+                    <Icon active={isActive} />
+                    <Text
+                      style={isActive ? { color: '#9A5B25' } : undefined}
+                      className={`text-[10px] mt-1 tracking-tight ${
+                        isActive ? 'font-bold' : 'text-zinc-500 font-medium'
+                      }`}
+                    >
+                      {tab.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        )}
       </View>
     </View>
   );
@@ -245,29 +362,29 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({ currentTab, onSelect
 
 // Admin-specific Desk Clipboard Icon (outlined when inactive, filled when active)
 const DeskClipboardIcon: React.FC<{ active: boolean }> = ({ active }) => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
+      d="M9 5H7a1.5 1.5 0 0 0-1.5 1.5v12.5A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6.5A1.5 1.5 0 0 0 17 5h-2"
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
-      fill={active ? '#0284c7' : 'none'}
+      fill={active ? ACTIVE_COLOR : 'none'}
     />
     <Rect
       x="9"
-      y="3"
+      y="3.2"
       width="6"
-      height="4"
+      height="3.6"
       rx="1"
-      stroke={active ? '#0284c7' : '#475569'}
-      strokeWidth={2}
+      stroke={active ? ACTIVE_COLOR : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       fill={active ? '#ffffff' : 'none'}
     />
     <Path
-      d="M9 12l2 2 4-4"
-      stroke={active ? '#ffffff' : '#475569'}
-      strokeWidth={2}
+      d="M9.2 12.2l2 2 3.8-4"
+      stroke={active ? '#ffffff' : INACTIVE_COLOR}
+      strokeWidth={ICON_STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -292,22 +409,15 @@ export const AdminBottomNavBar: React.FC<AdminBottomNavBarProps> = ({
       style={{
         position: 'absolute',
         bottom: 24,
-        left: 20,
-        right: 20,
+        left: 16,
+        right: 16,
         alignItems: 'center',
         zIndex: 1000
       }}
     >
       <View
         pointerEvents="auto"
-        style={{
-          elevation: 10,
-          shadowColor: '#0f172a',
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: 0.15,
-          shadowRadius: 16
-        }}
-        className="flex-row items-center justify-around bg-white px-3 py-2 rounded-full border border-slate-300 w-full max-w-md"
+        className="flex-row items-center justify-around bg-white px-3 py-3 rounded-full border border-zinc-200 w-full max-w-md"
       >
         {tabs.map((tab) => {
           const isActive = currentTab === tab.id;
@@ -319,19 +429,30 @@ export const AdminBottomNavBar: React.FC<AdminBottomNavBarProps> = ({
               onPress={() => onSelectTab(tab.id)}
               hitSlop={16}
               style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
-              className="flex-col items-center justify-center py-1.5 px-3 bg-transparent relative"
+              className="flex-col items-center justify-center py-2 px-3 bg-transparent relative"
             >
               <View className="relative">
                 <Icon active={isActive} />
                 {tab.id === 'reshelve' && pendingCount > 0 && (
-                  <View className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 items-center justify-center">
-                    <Text className="text-[9px] font-bold text-white">{pendingCount}</Text>
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: -4,
+                      right: -8,
+                      minWidth: 16,
+                      height: 16,
+                      borderRadius: 8
+                    }}
+                    className="bg-red-600 items-center justify-center px-1"
+                  >
+                    <Text className="text-[9px] font-black text-white">{pendingCount}</Text>
                   </View>
                 )}
               </View>
               <Text
-                className={`text-[10px] mt-1 font-bold ${
-                  isActive ? 'text-sky-800' : 'text-slate-600'
+                style={isActive ? { color: '#9A5B25' } : undefined}
+                className={`text-[10px] mt-1 tracking-tight ${
+                  isActive ? 'font-bold' : 'text-zinc-500 font-medium'
                 }`}
               >
                 {tab.label}

@@ -9,6 +9,7 @@ import { ReadLaterService } from '../services/readLaterService';
 import { Book, BookReview, UserProfile } from '../types';
 import { BookDetailModal } from '../components/BookDetailModal';
 import { formatShortSlashDate } from '../utils/dateUtils';
+import { generateQRCode } from '../services/qrEngine';
 
 interface ProfileScreenProps {
   onBack?: () => void;
@@ -17,19 +18,19 @@ interface ProfileScreenProps {
 }
 
 // iPhone-style chevron only (<, no line shaft)
-const ChevronLeftIcon: React.FC<{ color?: string }> = ({ color = '#0f172a' }) => (
+const ChevronLeftIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
   <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
     <Path
       d="M15 18l-6-6 6-6"
       stroke={color}
-      strokeWidth={2.5}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </Svg>
 );
 
-// Clean Apple-style solid silhouette avatar clipped inside a circle
+// Clean Apple-style solid silhouette avatar clipped inside a circle (neutral grey)
 const ProfileAvatar: React.FC<{ size?: number }> = ({ size = 110 }) => (
   <Svg width={size} height={size} viewBox="0 0 100 100">
     <Defs>
@@ -37,22 +38,22 @@ const ProfileAvatar: React.FC<{ size?: number }> = ({ size = 110 }) => (
         <Circle cx="50" cy="50" r="50" />
       </ClipPath>
     </Defs>
-    <Rect x="0" y="0" width="100" height="100" rx="50" fill="#cbd5e1" />
-    <Circle cx="50" cy="36" r="17" fill="#64748b" clipPath="url(#avatarCircleClip)" />
+    <Rect x="0" y="0" width="100" height="100" rx="50" fill="#e4e4e7" />
+    <Circle cx="50" cy="36" r="17" fill="#71717a" clipPath="url(#avatarCircleClip)" />
     <Path
       d="M16 96c2-20 16-32 34-32s32 12 34 32"
-      fill="#64748b"
+      fill="#71717a"
       clipPath="url(#avatarCircleClip)"
     />
   </Svg>
 );
 
-const ChevronRightIcon: React.FC<{ color?: string }> = ({ color = '#64748b' }) => (
+const ChevronRightIcon: React.FC<{ color?: string }> = ({ color = '#71717a' }) => (
   <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
     <Path
       d="M9 18l6-6-6-6"
       stroke={color}
-      strokeWidth={2.2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -64,82 +65,82 @@ const CloseXIcon: React.FC<{ color?: string }> = ({ color = '#ffffff' }) => (
     <Path
       d="M18 6L6 18M6 6l12 12"
       stroke={color}
-      strokeWidth={2.5}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </Svg>
 );
 
-const BookmarkOutlineIcon: React.FC<{ color?: string }> = ({ color = '#334155' }) => (
+const BookmarkOutlineIcon: React.FC<{ color?: string }> = ({ color = '#18181b' }) => (
   <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
+      d="M19 21l-7-5-7 5V5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 5z"
       stroke={color}
-      strokeWidth={1.9}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </Svg>
 );
 
-const CollectionsBookIcon: React.FC<{ color?: string }> = ({ color = '#334155' }) => (
+const CollectionsBookIcon: React.FC<{ color?: string }> = ({ color = '#18181b' }) => (
   <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+      d="M6.5 2.5H19.5v19H6.5A2 2 0 0 1 4.5 19.5v-15a2 2 0 0 1 2-2z"
       stroke={color}
-      strokeWidth={1.9}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <Path
-      d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M8.5 7h7M8.5 11h5"
+      d="M4.5 19A2 2 0 0 1 6.5 17H19.5M9 7.5h6.5M9 11h4.5"
       stroke={color}
-      strokeWidth={1.8}
+      strokeWidth={1.5}
       strokeLinecap="round"
     />
   </Svg>
 );
 
-const HistoryClockIcon: React.FC<{ color?: string }> = ({ color = '#334155' }) => (
+const HistoryClockIcon: React.FC<{ color?: string }> = ({ color = '#18181b' }) => (
   <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
     <Path
       d="M3 12a9 9 0 1 0 3-6.7L3 8"
       stroke={color}
-      strokeWidth={1.9}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <Path
       d="M3 3v5h5"
       stroke={color}
-      strokeWidth={1.9}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <Path
       d="M12 7v5l3 2"
       stroke={color}
-      strokeWidth={1.9}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </Svg>
 );
 
-const TermsDocIcon: React.FC<{ color?: string }> = ({ color = '#334155' }) => (
+const TermsDocIcon: React.FC<{ color?: string }> = ({ color = '#18181b' }) => (
   <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+      d="M14 2.5H6.5a1.5 1.5 0 0 0-1.5 1.5v16a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V7.5z"
       stroke={color}
-      strokeWidth={1.9}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <Path
-      d="M14 2v6h6M8 13h8M8 17h6"
+      d="M14 2.5v5h5M8.5 13h7M8.5 17h5"
       stroke={color}
-      strokeWidth={1.9}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -148,23 +149,38 @@ const TermsDocIcon: React.FC<{ color?: string }> = ({ color = '#334155' }) => (
 
 const LogoutArrowCircleIcon: React.FC<{ color?: string }> = ({ color = '#dc2626' }) => (
   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-    <Circle cx="12" cy="12" r="9.5" stroke={color} strokeWidth={1.9} />
+    <Circle cx="12" cy="12" r="9.25" stroke={color} strokeWidth={1.5} />
     <Path
       d="M8.5 12h7M12.5 9l3 3-3 3"
       stroke={color}
-      strokeWidth={1.9}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </Svg>
 );
 
-const BookmarkFilledIcon: React.FC<{ color?: string }> = ({ color = '#0284c7' }) => (
+const BookmarkFilledIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
   <Svg width={16} height={16} viewBox="0 0 24 24" fill={color}>
     <Path
-      d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
+      d="M19 21l-7-5-7 5V5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 5z"
       stroke={color}
-      strokeWidth={2}
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+const QRPassIcon: React.FC<{ color?: string }> = ({ color = '#18181b' }) => (
+  <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
+    <Rect x="3.5" y="3.5" width="7" height="7" rx="1" stroke={color} strokeWidth={1.5} />
+    <Rect x="13.5" y="3.5" width="7" height="7" rx="1" stroke={color} strokeWidth={1.5} />
+    <Rect x="3.5" y="13.5" width="7" height="7" rx="1" stroke={color} strokeWidth={1.5} />
+    <Path
+      d="M14 14h2.5v2.5H14zM18 14h2.5v6.5H14V18"
+      stroke={color}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -202,6 +218,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [readLaterModalVisible, setReadLaterModalVisible] = useState(false);
   const [reviewsModalVisible, setReviewsModalVisible] = useState(false);
   const [termsModalVisible, setTermsModalVisible] = useState(false);
+  const [passModalVisible, setPassModalVisible] = useState(false);
+
+  const studentPassPayload = useMemo(
+    () =>
+      JSON.stringify({
+        type: 'student',
+        studentId: user?.studentId || 'STU-9921',
+        name: user?.name || 'Student',
+        department: user?.department || 'CSE'
+      }),
+    [user?.studentId, user?.name, user?.department]
+  );
+
+  const studentQrMatrix = useMemo(
+    () => generateQRCode(studentPassPayload),
+    [studentPassPayload]
+  );
 
   useEffect(() => {
     const syncStats = async (targetUser: UserProfile | null) => {
@@ -264,25 +297,30 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         className="flex-1 bg-appBg"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          paddingTop: safeTopPadding + 8,
+          paddingTop: safeTopPadding + 18,
           paddingHorizontal: 20,
-          paddingBottom: 130
+          paddingBottom: 150
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Top Header: Translucent Round iPhone '<' Button + "Profile" */}
-        <View className="flex-row items-center mb-8">
+        {/* Top Header: Matching 48x48 Round '<' Button + "Profile" */}
+        <View className="flex-row items-center mb-7">
           <Pressable
             onPress={onBack}
             hitSlop={10}
             style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
-            className="w-9 h-9 rounded-full bg-slate-400/25 items-center justify-center mr-3"
+            className="w-12 h-12 rounded-full bg-white border border-zinc-200 items-center justify-center mr-4"
           >
-            <ChevronLeftIcon color="#0f172a" />
+            <ChevronLeftIcon color="#09090b" />
           </Pressable>
-          <Text className="text-xl font-black text-slate-900 tracking-tight">
-            Profile
-          </Text>
+          <View>
+            <Text className="text-xl font-extrabold text-zinc-950 tracking-tight">
+              Profile
+            </Text>
+            <Text className="text-xs text-zinc-500 mt-0.5">
+              Account, library pass & activity
+            </Text>
+          </View>
         </View>
 
         {/* Identity Section: Large Avatar (~32% width) + Generous Gap + Heavy Name (~15 chars/line) */}
@@ -294,19 +332,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <View className="flex-1">
             <Text
               style={{ fontWeight: '900' }}
-              className="text-[26px] font-black text-slate-900 leading-8 tracking-tight"
+              className="text-[26px] font-black text-zinc-950 leading-8 tracking-tight"
               numberOfLines={2}
             >
               {user?.name || 'Guest Student'}
             </Text>
             <Text
-              className="text-sm font-normal text-slate-400 mt-2"
+              className="text-sm font-normal text-zinc-400 mt-2"
               numberOfLines={1}
             >
               {user?.email || 'student@campus.edu'}
             </Text>
             <Text
-              className="text-sm font-semibold text-slate-600 mt-1"
+              className="text-sm font-semibold text-zinc-600 mt-1"
               numberOfLines={1}
             >
               {user?.department || 'Computer Science'} • {user?.studentId || 'STU-9921'}
@@ -317,36 +355,48 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         {/* Stats Row: No Rectangle Box, Large Heavy Numbers Matching Name Weight/Size */}
         <View className="py-2 flex-row items-center mb-5">
           <View className="flex-1 flex-row items-baseline justify-center">
-            <Text style={{ fontWeight: '900' }} className="text-[26px] font-black text-slate-900">
+            <Text style={{ fontWeight: '900' }} className="text-[26px] font-black text-zinc-950">
               {activeLoansCount}
             </Text>
-            <Text className="text-xs font-semibold text-slate-500 ml-1.5">Active</Text>
+            <Text className="text-xs font-semibold text-zinc-500 ml-1.5">Active</Text>
           </View>
 
-          <View className="w-[1px] h-6 bg-slate-300/50" />
+          <View className="w-[1px] h-6 bg-zinc-300/70" />
 
           <View className="flex-1 flex-row items-baseline justify-center">
-            <Text style={{ fontWeight: '900' }} className="text-[26px] font-black text-slate-900">
+            <Text style={{ fontWeight: '900' }} className="text-[26px] font-black text-zinc-950">
               {pendingCount}
             </Text>
-            <Text className="text-xs font-semibold text-slate-500 ml-1.5">Pending</Text>
+            <Text className="text-xs font-semibold text-zinc-500 ml-1.5">Pending</Text>
           </View>
 
-          <View className="w-[1px] h-6 bg-slate-300/50" />
+          <View className="w-[1px] h-6 bg-zinc-300/70" />
 
           <View className="flex-1 flex-row items-baseline justify-center">
-            <Text style={{ fontWeight: '900' }} className="text-[26px] font-black text-slate-900">
+            <Text style={{ fontWeight: '900' }} className="text-[26px] font-black text-zinc-950">
               {historyCount}
             </Text>
-            <Text className="text-xs font-semibold text-slate-500 ml-1.5">Returned</Text>
+            <Text className="text-xs font-semibold text-zinc-500 ml-1.5">Returned</Text>
           </View>
         </View>
 
         {/* Divider Line 1 (Inset, Narrower than Stats Ends) */}
-        <View className="mx-5 h-[1px] bg-slate-300/60 mb-3" />
+        <View className="mx-5 h-[1px] bg-zinc-200 mb-3" />
 
         {/* Menu Rows with Extra Horizontal Padding & Icons */}
         <View className="px-4">
+          <Pressable
+            onPress={() => setPassModalVisible(true)}
+            style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+            className="flex-row items-center justify-between py-3.5"
+          >
+            <View className="flex-row items-center">
+              <QRPassIcon color="#18181b" />
+              <Text className="text-sm font-bold text-zinc-900 ml-3">My Library Pass QR</Text>
+            </View>
+            <ChevronRightIcon color="#71717a" />
+          </Pressable>
+
           {onOpenCollections && (
             <Pressable
               onPress={onOpenCollections}
@@ -354,10 +404,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               className="flex-row items-center justify-between py-3.5"
             >
               <View className="flex-row items-center">
-                <CollectionsBookIcon color="#334155" />
-                <Text className="text-sm font-bold text-slate-800 ml-3">Collections</Text>
+                <CollectionsBookIcon color="#18181b" />
+                <Text className="text-sm font-bold text-zinc-900 ml-3">Collections</Text>
               </View>
-              <ChevronRightIcon color="#64748b" />
+              <ChevronRightIcon color="#71717a" />
             </Pressable>
           )}
 
@@ -367,10 +417,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             className="flex-row items-center justify-between py-3.5"
           >
             <View className="flex-row items-center">
-              <BookmarkOutlineIcon color="#334155" />
-              <Text className="text-sm font-bold text-slate-800 ml-3">Read Later</Text>
+              <BookmarkOutlineIcon color="#18181b" />
+              <Text className="text-sm font-bold text-zinc-900 ml-3">Read Later</Text>
             </View>
-            <ChevronRightIcon color="#64748b" />
+            <ChevronRightIcon color="#71717a" />
           </Pressable>
 
           <Pressable
@@ -379,15 +429,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             className="flex-row items-center justify-between py-3.5"
           >
             <View className="flex-row items-center">
-              <HistoryClockIcon color="#334155" />
-              <Text className="text-sm font-bold text-slate-800 ml-3">Reviews History</Text>
+              <HistoryClockIcon color="#18181b" />
+              <Text className="text-sm font-bold text-zinc-900 ml-3">Ratings History</Text>
             </View>
-            <ChevronRightIcon color="#64748b" />
+            <ChevronRightIcon color="#71717a" />
           </Pressable>
         </View>
 
         {/* Divider Line 2 (Exact Same Length as Divider Line 1) */}
-        <View className="mx-5 h-[1px] bg-slate-300/60 my-3" />
+        <View className="mx-5 h-[1px] bg-zinc-200 my-3" />
 
         {/* Terms & Conditions + Log Out */}
         <View className="px-4">
@@ -397,12 +447,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             className="flex-row items-center justify-between py-3.5"
           >
             <View className="flex-row items-center">
-              <TermsDocIcon color="#334155" />
-              <Text className="text-sm font-bold text-slate-800 ml-3">
+              <TermsDocIcon color="#18181b" />
+              <Text className="text-sm font-bold text-zinc-900 ml-3">
                 Terms and Conditions
               </Text>
             </View>
-            <ChevronRightIcon color="#64748b" />
+            <ChevronRightIcon color="#71717a" />
           </Pressable>
 
           <Pressable
@@ -411,7 +461,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             className="flex-row items-center py-3.5"
           >
             <LogoutArrowCircleIcon color="#dc2626" />
-            <Text className="text-sm font-bold text-rose-600 ml-3">Log Out</Text>
+            <Text className="text-sm font-bold text-red-600 ml-3">Log Out</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -425,7 +475,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       >
         <Pressable
           onPress={() => setReadLaterModalVisible(false)}
-          className="flex-1 bg-slate-900/50 items-center justify-center px-5"
+          className="flex-1 bg-zinc-950/55 items-center justify-center px-5"
         >
           <Pressable
             onPress={(e) => e.stopPropagation()}
@@ -434,19 +484,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <View className="mb-3 items-start">
               <Pressable
                 onPress={() => setReadLaterModalVisible(false)}
-                className="w-9 h-9 rounded-full bg-slate-400/40 items-center justify-center"
+                className="w-10 h-10 rounded-full bg-white items-center justify-center"
               >
-                <CloseXIcon color="#ffffff" />
+                <CloseXIcon color="#09090b" />
               </Pressable>
             </View>
 
-            <View className="bg-white rounded-xl p-5 max-h-[75%] shadow-2xl">
-              <Text className="text-lg font-black text-slate-900 mb-3">
+            <View className="bg-white rounded-xl p-5 max-h-[75%]">
+              <Text className="text-lg font-extrabold text-zinc-950 tracking-tight mb-3">
                 Read Later ({readLaterBooks.length})
               </Text>
               <ScrollView showsVerticalScrollIndicator={false}>
                 {readLaterBooks.length === 0 ? (
-                  <Text className="text-xs text-slate-400 py-8 text-center">
+                  <Text className="text-xs text-zinc-400 py-8 text-center">
                     No books saved yet. Tap the bookmark icon on any shelf book to save it.
                   </Text>
                 ) : (
@@ -460,24 +510,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           setSelectedBook(book);
                         }}
                         className={`flex-row items-center justify-between py-3 ${
-                          idx > 0 ? 'border-t border-slate-100' : ''
+                          idx > 0 ? 'border-t border-zinc-100' : ''
                         } ${isAvailable ? '' : 'opacity-55'}`}
                       >
                         <View
                           className={`w-2.5 h-2.5 rounded-full mr-3 ${
-                            isAvailable ? 'bg-emerald-500' : 'bg-slate-300'
+                            isAvailable ? 'bg-emerald-600' : 'bg-zinc-300'
                           }`}
                         />
                         <View className="flex-1 mr-3">
                           <Text
                             numberOfLines={1}
                             className={`text-sm font-bold ${
-                              isAvailable ? 'text-slate-900' : 'text-slate-500'
+                              isAvailable ? 'text-zinc-950' : 'text-zinc-500'
                             }`}
                           >
                             {book.title}
                           </Text>
-                          <Text numberOfLines={1} className="text-xs text-slate-500">
+                          <Text numberOfLines={1} className="text-xs text-zinc-500 mt-0.5">
                             by {book.author} • {book.category}
                           </Text>
                         </View>
@@ -489,9 +539,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           hitSlop={8}
                           className="p-1.5 mr-1"
                         >
-                          <BookmarkFilledIcon color="#0284c7" />
+                          <BookmarkFilledIcon color="#09090b" />
                         </Pressable>
-                        <ChevronRightIcon color="#94a3b8" />
+                        <ChevronRightIcon color="#71717a" />
                       </Pressable>
                     );
                   })
@@ -511,7 +561,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       >
         <Pressable
           onPress={() => setReviewsModalVisible(false)}
-          className="flex-1 bg-slate-900/50 items-center justify-center px-5"
+          className="flex-1 bg-zinc-950/55 items-center justify-center px-5"
         >
           <Pressable
             onPress={(e) => e.stopPropagation()}
@@ -520,20 +570,20 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <View className="mb-3 items-start">
               <Pressable
                 onPress={() => setReviewsModalVisible(false)}
-                className="w-9 h-9 rounded-full bg-slate-400/40 items-center justify-center"
+                className="w-10 h-10 rounded-full bg-white items-center justify-center"
               >
-                <CloseXIcon color="#ffffff" />
+                <CloseXIcon color="#09090b" />
               </Pressable>
             </View>
 
-            <View className="bg-white rounded-xl p-5 max-h-[75%] shadow-2xl">
-              <Text className="text-lg font-black text-slate-900 mb-3">
-                Reviews History ({userReviews.length})
+            <View className="bg-white rounded-xl p-5 max-h-[75%]">
+              <Text className="text-lg font-extrabold text-zinc-950 tracking-tight mb-3">
+                Ratings History ({userReviews.length})
               </Text>
               <ScrollView showsVerticalScrollIndicator={false}>
                 {userReviews.length === 0 ? (
-                  <Text className="text-xs text-slate-400 py-8 text-center">
-                    No reviews submitted yet. Rate any book from your Collections timeline.
+                  <Text className="text-xs text-zinc-400 py-8 text-center">
+                    No ratings submitted yet. Rate any book from your Collections timeline.
                   </Text>
                 ) : (
                   userReviews.map(({ book, review }, idx) => (
@@ -543,13 +593,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                         setReviewsModalVisible(false);
                         setSelectedBook(book);
                       }}
-                      className={`py-3 ${idx > 0 ? 'border-t border-slate-100' : ''}`}
+                      className={`py-3 ${idx > 0 ? 'border-t border-zinc-100' : ''}`}
                     >
                       <View className="flex-row items-center justify-between">
-                        <Text className="text-sm font-bold text-slate-900 flex-1 pr-2" numberOfLines={1}>
+                        <Text className="text-sm font-bold text-zinc-950 flex-1 pr-2" numberOfLines={1}>
                           {book.title}
                         </Text>
-                        <Text className="text-[11px] font-mono text-slate-400">
+                        <Text className="text-[11px] font-mono text-zinc-400">
                           {formatShortSlashDate(review.createdAt)}
                         </Text>
                       </View>
@@ -559,15 +609,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                             <StarIcon filled={star <= review.rating} />
                           </View>
                         ))}
-                        <Text className="text-[11px] text-slate-500 ml-1.5">
+                        <Text className="text-[11px] text-zinc-500 ml-1.5">
                           {review.rating}/5
                         </Text>
                       </View>
-                      {review.comment ? (
-                        <Text className="text-xs text-slate-600 mt-1.5 leading-4">
-                          {review.comment}
-                        </Text>
-                      ) : null}
                     </Pressable>
                   ))
                 )}
@@ -586,7 +631,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       >
         <Pressable
           onPress={() => setTermsModalVisible(false)}
-          className="flex-1 bg-slate-900/50 items-center justify-center px-5"
+          className="flex-1 bg-zinc-950/55 items-center justify-center px-5"
         >
           <Pressable
             onPress={(e) => e.stopPropagation()}
@@ -595,24 +640,94 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <View className="mb-3 items-start">
               <Pressable
                 onPress={() => setTermsModalVisible(false)}
-                className="w-9 h-9 rounded-full bg-slate-400/40 items-center justify-center"
+                className="w-10 h-10 rounded-full bg-white items-center justify-center"
               >
-                <CloseXIcon color="#ffffff" />
+                <CloseXIcon color="#09090b" />
               </Pressable>
             </View>
 
-            <View className="bg-white rounded-xl p-5 shadow-2xl">
-              <Text className="text-lg font-black text-slate-900 mb-3">
+            <View className="bg-white rounded-xl p-5">
+              <Text className="text-lg font-extrabold text-zinc-950 tracking-tight mb-3">
                 Terms and Conditions
               </Text>
-              <Text className="text-xs text-slate-600 leading-5 mb-2">
+              <Text className="text-xs text-zinc-600 leading-5 mb-2">
                 1. Borrowed books are issued for a standard 21-day lending window and must be returned at the circulation desk.
               </Text>
-              <Text className="text-xs text-slate-600 leading-5 mb-2">
+              <Text className="text-xs text-zinc-600 leading-5 mb-2">
                 2. QR borrow and return requests require physical verification and librarian approval before status updates finalize.
               </Text>
-              <Text className="text-xs text-slate-600 leading-5">
+              <Text className="text-xs text-zinc-600 leading-5">
                 3. Reviews and comments submitted by students are subject to campus library moderation guidelines.
+              </Text>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Student Pass QR Modal (Works 100% Offline) */}
+      <Modal
+        visible={passModalVisible}
+        animationType="fade"
+        transparent={true}
+        onRequestClose={() => setPassModalVisible(false)}
+      >
+        <Pressable
+          onPress={() => setPassModalVisible(false)}
+          className="flex-1 bg-zinc-950/55 items-center justify-center px-5"
+        >
+          <Pressable onPress={(e) => e.stopPropagation()} className="w-full max-w-sm">
+            <View className="mb-3 items-start">
+              <Pressable
+                onPress={() => setPassModalVisible(false)}
+                className="w-10 h-10 rounded-full bg-white items-center justify-center"
+              >
+                <CloseXIcon color="#09090b" />
+              </Pressable>
+            </View>
+
+            <View className="bg-white rounded-xl p-6 items-center">
+              <Text className="text-lg font-extrabold text-zinc-950 tracking-tight">
+                Student Library Pass
+              </Text>
+              <Text className="text-xs text-zinc-500 mt-0.5 text-center">
+                Show this QR at the desk for offline checkout
+              </Text>
+
+              <View className="bg-white p-4 rounded-xl border border-zinc-200 my-5">
+                <Svg
+                  width={180}
+                  height={180}
+                  viewBox={`0 0 ${studentQrMatrix.size} ${studentQrMatrix.size}`}
+                >
+                  <Rect
+                    x="0"
+                    y="0"
+                    width={studentQrMatrix.size}
+                    height={studentQrMatrix.size}
+                    fill="#ffffff"
+                  />
+                  {studentQrMatrix.modules.map((rowArr, r) =>
+                    rowArr.map((cell, c) =>
+                      cell ? (
+                        <Rect
+                          key={`${r}-${c}`}
+                          x={c}
+                          y={r}
+                          width={1}
+                          height={1}
+                          fill="#09090b"
+                        />
+                      ) : null
+                    )
+                  )}
+                </Svg>
+              </View>
+
+              <Text className="text-base font-extrabold text-zinc-950">
+                {user?.name || 'Guest Student'}
+              </Text>
+              <Text className="text-xs font-semibold text-zinc-500 mt-0.5">
+                {user?.studentId || 'STU-9921'} • {user?.department || 'CSE'}
               </Text>
             </View>
           </Pressable>

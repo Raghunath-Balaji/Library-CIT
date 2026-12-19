@@ -295,7 +295,7 @@ export const AuthScreen: React.FC = () => {
               <Pressable
                 onPress={() => handleQuickLogin('raghu@college.edu', 'student123')}
                 disabled={isLoading}
-                className="flex-row items-center justify-between bg-sky-50 rounded-xl p-3.5 mb-2.5 active:bg-sky-100"
+                className="flex-row items-center justify-between bg-zinc-100 rounded-xl p-3.5 mb-2.5 active:bg-zinc-200"
               >
                 <View>
                   <Text className="text-xs font-bold text-slate-900">Raghu (Student 1)</Text>
@@ -303,7 +303,7 @@ export const AuthScreen: React.FC = () => {
                     raghu@college.edu • STU-9921
                   </Text>
                 </View>
-                <View className="px-3 py-1.5 rounded-full bg-sky-600">
+                <View className="px-3 py-1.5 rounded-full bg-zinc-950">
                   <Text className="text-[10px] font-bold text-white">Sign In</Text>
                 </View>
               </Pressable>

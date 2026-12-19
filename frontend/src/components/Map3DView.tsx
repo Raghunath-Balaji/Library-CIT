@@ -90,7 +90,7 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
           <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
           <style>
             * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-            body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #d5dde6; user-select: none; -webkit-user-select: none; }
+            body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #e4e4e7; user-select: none; -webkit-user-select: none; }
             #canvas-container { width: 100%; height: 100%; cursor: grab; }
             #canvas-container:active { cursor: grabbing; }
 
@@ -139,7 +139,7 @@ export const Map3DView: React.FC<Map3DViewProps> = ({
               const wallT = 0.35;
 
               const scene = new THREE.Scene();
-              scene.background = new THREE.Color(0xcbd5e1);
+              scene.background = new THREE.Color(0xe4e4e7);
 
               const aspect = window.innerWidth / window.innerHeight;
               let viewSize = 13.8;

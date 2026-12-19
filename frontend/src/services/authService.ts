@@ -4,10 +4,11 @@ import {
   signOut as firebaseSignOut,
   onAuthStateChanged
 } from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import { APP_CONFIG } from '../config/env';
-import { IAuthRepository, RegisterInput, UserProfile, UserRole } from '../types';
+import { IAuthRepository, RegisterInput, UserProfile, UserRole, CareerRoadmap } from '../types';
 
 interface StoredAccount {
   profile: UserProfile;
@@ -57,6 +58,7 @@ const SEEDED_ACCOUNTS: StoredAccount[] = [
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERS_COL = 'users';
+const CACHED_USER_KEY = '@cit_library_cached_user_profile_v1';
 
 function mapFirebaseAuthError(err: any): string {
   const code = err?.code || '';
@@ -186,6 +188,45 @@ class LocalAuthManager implements IAuthRepository {
     this.notifyListeners();
     return this.currentUser;
   }
+
+  async saveCustomRoadmap(roadmap: CareerRoadmap): Promise<UserProfile | null> {
+    if (!this.currentUser) return null;
+    const existing = this.currentUser.customRoadmaps || [];
+    const nextRoadmaps = [roadmap, ...existing.filter((r) => r.id !== roadmap.id)];
+    this.currentUser = { ...this.currentUser, customRoadmaps: nextRoadmaps };
+    const accIdx = this.accounts.findIndex((a) => a.profile.uid === this.currentUser?.uid);
+    if (accIdx >= 0) {
+      this.accounts[accIdx].profile = { ...this.currentUser };
+    }
+    this.notifyListeners();
+    return this.currentUser;
+  }
+
+  async deleteCustomRoadmap(roadmapId: string): Promise<UserProfile | null> {
+    if (!this.currentUser) return null;
+    const nextRoadmaps = (this.currentUser.customRoadmaps || []).filter((r) => r.id !== roadmapId);
+    this.currentUser = { ...this.currentUser, customRoadmaps: nextRoadmaps };
+    const accIdx = this.accounts.findIndex((a) => a.profile.uid === this.currentUser?.uid);
+    if (accIdx >= 0) this.accounts[accIdx].profile = { ...this.currentUser };
+    this.notifyListeners();
+    return this.currentUser;
+  }
+
+  async setRoadmapTitleOverride(originalTitle: string, customTitle: string): Promise<UserProfile | null> {
+    if (!this.currentUser) return null;
+    const nextOverrides = { ...(this.currentUser.roadmapTitleOverrides || {}) };
+    const clean = customTitle.trim();
+    if (!clean || clean === originalTitle) {
+      delete nextOverrides[originalTitle];
+    } else {
+      nextOverrides[originalTitle] = clean;
+    }
+    this.currentUser = { ...this.currentUser, roadmapTitleOverrides: nextOverrides };
+    const accIdx = this.accounts.findIndex((a) => a.profile.uid === this.currentUser?.uid);
+    if (accIdx >= 0) this.accounts[accIdx].profile = { ...this.currentUser };
+    this.notifyListeners();
+    return this.currentUser;
+  }
 }
 
 /**
@@ -197,7 +238,32 @@ class FirebaseAuthManager implements IAuthRepository {
   private authUnsub: (() => void) | null = null;
 
   constructor() {
+    this.hydrateCachedProfile();
     this.initAuthListener();
+  }
+
+  private async hydrateCachedProfile() {
+    try {
+      const raw = await AsyncStorage.getItem(CACHED_USER_KEY);
+      if (raw && !this.currentUser) {
+        this.currentUser = JSON.parse(raw) as UserProfile;
+        this.notifyListeners();
+      }
+    } catch {
+      // Ignore cache errors
+    }
+  }
+
+  private async cacheProfile(profile: UserProfile | null) {
+    try {
+      if (profile) {
+        await AsyncStorage.setItem(CACHED_USER_KEY, JSON.stringify(profile));
+      } else {
+        await AsyncStorage.removeItem(CACHED_USER_KEY);
+      }
+    } catch {
+      // Ignore cache errors
+    }
   }
 
   private initAuthListener() {
@@ -205,6 +271,7 @@ class FirebaseAuthManager implements IAuthRepository {
     this.authUnsub = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
         this.currentUser = null;
+        this.cacheProfile(null);
         this.notifyListeners();
         return;
       }
@@ -214,6 +281,7 @@ class FirebaseAuthManager implements IAuthRepository {
         const snap = await getDoc(userRef);
         if (snap.exists()) {
           this.currentUser = snap.data() as UserProfile;
+          this.cacheProfile(this.currentUser);
         } else {
           const email = (fbUser.email || '').toLowerCase();
           const seeded = SEEDED_ACCOUNTS.find((a) => a.profile.email === email);
@@ -292,6 +360,7 @@ class FirebaseAuthManager implements IAuthRepository {
           };
       await setDoc(doc(db, USERS_COL, cred.user.uid), profile);
       this.currentUser = profile;
+      this.cacheProfile(profile);
       this.notifyListeners();
       return profile;
     } catch (err: any) {
@@ -352,6 +421,7 @@ class FirebaseAuthManager implements IAuthRepository {
 
       await setDoc(doc(db, USERS_COL, cred.user.uid), profile);
       this.currentUser = profile;
+      this.cacheProfile(profile);
       this.notifyListeners();
       return profile;
     } catch (err: any) {
@@ -362,6 +432,7 @@ class FirebaseAuthManager implements IAuthRepository {
   async signOut(): Promise<void> {
     await firebaseSignOut(auth);
     this.currentUser = null;
+    this.cacheProfile(null);
     this.notifyListeners();
   }
 
@@ -370,6 +441,80 @@ class FirebaseAuthManager implements IAuthRepository {
     const seeded = SEEDED_ACCOUNTS.find((a) => a.profile.role === role);
     if (!seeded) return null;
     return this.signInWithEmail(seeded.profile.email, seeded.password);
+  }
+
+  async saveCustomRoadmap(roadmap: CareerRoadmap): Promise<UserProfile | null> {
+    if (!this.currentUser) return null;
+    const existing = this.currentUser.customRoadmaps || [];
+    const nextRoadmaps = [roadmap, ...existing.filter((r) => r.id !== roadmap.id)];
+    const updatedProfile: UserProfile = {
+      ...this.currentUser,
+      customRoadmaps: nextRoadmaps
+    };
+    this.currentUser = updatedProfile;
+    this.notifyListeners();
+
+    try {
+      await setDoc(
+        doc(db, USERS_COL, updatedProfile.uid),
+        { customRoadmaps: nextRoadmaps },
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn('Failed to save custom roadmap to user profile:', err);
+    }
+    this.cacheProfile(updatedProfile);
+    return updatedProfile;
+  }
+
+  async deleteCustomRoadmap(roadmapId: string): Promise<UserProfile | null> {
+    if (!this.currentUser) return null;
+    const nextRoadmaps = (this.currentUser.customRoadmaps || []).filter((r) => r.id !== roadmapId);
+    const updatedProfile: UserProfile = {
+      ...this.currentUser,
+      customRoadmaps: nextRoadmaps
+    };
+    this.currentUser = updatedProfile;
+    this.cacheProfile(updatedProfile);
+    this.notifyListeners();
+    try {
+      await setDoc(
+        doc(db, USERS_COL, updatedProfile.uid),
+        { customRoadmaps: nextRoadmaps },
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn('Failed to delete custom roadmap:', err);
+    }
+    return updatedProfile;
+  }
+
+  async setRoadmapTitleOverride(originalTitle: string, customTitle: string): Promise<UserProfile | null> {
+    if (!this.currentUser) return null;
+    const nextOverrides = { ...(this.currentUser.roadmapTitleOverrides || {}) };
+    const clean = customTitle.trim();
+    if (!clean || clean === originalTitle) {
+      delete nextOverrides[originalTitle];
+    } else {
+      nextOverrides[originalTitle] = clean;
+    }
+    const updatedProfile: UserProfile = {
+      ...this.currentUser,
+      roadmapTitleOverrides: nextOverrides
+    };
+    this.currentUser = updatedProfile;
+    this.cacheProfile(updatedProfile);
+    this.notifyListeners();
+    try {
+      await setDoc(
+        doc(db, USERS_COL, updatedProfile.uid),
+        { roadmapTitleOverrides: nextOverrides },
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn('Failed to save roadmap title override:', err);
+    }
+    return updatedProfile;
   }
 }
 

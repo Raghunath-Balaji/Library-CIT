@@ -20,6 +20,7 @@ import {
 
 interface CollectionsScreenProps {
   onBack?: () => void;
+  hideBackButton?: boolean;
 }
 
 interface TimelineCheckpoint {
@@ -45,12 +46,12 @@ const TimelineStarIcon: React.FC<{ filled: boolean }> = ({ filled }) => (
 );
 
 // iPhone-style chevron only (<, no line shaft)
-const ChevronLeftIcon: React.FC<{ color?: string }> = ({ color = '#0f172a' }) => (
+const ChevronLeftIcon: React.FC<{ color?: string }> = ({ color = '#09090b' }) => (
   <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
     <Path
       d="M15 18l-6-6 6-6"
       stroke={color}
-      strokeWidth={2.5}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -62,7 +63,7 @@ const TickMarkIcon: React.FC<{ color?: string }> = ({ color = '#ffffff' }) => (
     <Path
       d="M5 13l4 4L19 7"
       stroke={color}
-      strokeWidth={3}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -75,7 +76,10 @@ function truncateTo25(text: string): string {
   return `${clean.slice(0, 22)}...`;
 }
 
-export const CollectionsScreen: React.FC<CollectionsScreenProps> = ({ onBack }) => {
+export const CollectionsScreen: React.FC<CollectionsScreenProps> = ({
+  onBack,
+  hideBackButton = false
+}) => {
   const insets = useSafeAreaInsets();
   const [user, setUser] = useState<UserProfile | null>(() => AuthService.getCurrentUser());
   const [activeLoans, setActiveLoans] = useState<StudentLoan[]>([]);
@@ -212,33 +216,40 @@ export const CollectionsScreen: React.FC<CollectionsScreenProps> = ({ onBack }) 
       <ScrollView
         className="flex-1 bg-appBg"
         contentContainerStyle={{
-          paddingTop: safeTopPadding + 8,
-          paddingHorizontal: 10,
-          paddingBottom: 130
+          paddingTop: safeTopPadding + 18,
+          paddingHorizontal: 14,
+          paddingBottom: 155
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Clean Ribbon-Free Header: Translucent Round iPhone '<' Button + "Your Collections" */}
-        <View className="flex-row items-center px-2.5 mb-6">
-          <Pressable
-            onPress={onBack}
-            hitSlop={10}
-            style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
-            className="w-9 h-9 rounded-full bg-slate-400/25 items-center justify-center mr-3"
-          >
-            <ChevronLeftIcon color="#0f172a" />
-          </Pressable>
-          <Text className="text-xl font-black text-slate-900 tracking-tight">
-            Your Collections
-          </Text>
+        {/* Header aligned identically to Roadmaps / Explore */}
+        <View className={`flex-row items-center mb-6 ${hideBackButton ? 'pl-16 px-1.5' : 'px-1.5'}`}>
+          {!hideBackButton && (
+            <Pressable
+              onPress={onBack}
+              hitSlop={10}
+              style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+              className="w-12 h-12 rounded-full bg-white border border-zinc-200 items-center justify-center mr-4"
+            >
+              <ChevronLeftIcon color="#09090b" />
+            </Pressable>
+          )}
+          <View>
+            <Text className="text-xl font-extrabold text-zinc-950 tracking-tight">
+              Your Collections
+            </Text>
+            <Text className="text-xs text-zinc-500 mt-0.5">
+              Borrowed books & lending timeline
+            </Text>
+          </View>
         </View>
 
         {/* ================================================================= */}
         {/* SECTION 1 (TOP): CURRENT COLLECTIONS - 3-COLUMN HOMESCREEN GRID   */}
         {/* ================================================================= */}
         {currentOwnedLoans.length === 0 && pendingBorrows.length === 0 ? (
-          <View className="mx-2.5 rounded-lg p-5 mb-7 bg-white">
-            <Text className="text-sm font-bold text-slate-800 mb-4">
+          <View className="mx-2.5 rounded-xl p-5 mb-7 bg-white">
+            <Text className="text-sm font-bold text-zinc-900 mb-4">
               No books borrowed
             </Text>
 
@@ -251,12 +262,12 @@ export const CollectionsScreen: React.FC<CollectionsScreenProps> = ({ onBack }) 
               return (
                 <View key={stepText} className="flex-row">
                   <View className="w-6 items-center">
-                    <View className="w-5 h-5 rounded-full bg-sky-100 items-center justify-center">
-                      <Text className="text-[11px] font-bold text-sky-700">{sIdx + 1}</Text>
+                    <View className="w-5 h-5 rounded-full bg-zinc-950 items-center justify-center">
+                      <Text className="text-[11px] font-bold text-white">{sIdx + 1}</Text>
                     </View>
-                    {!isLastStep && <View className="w-[1.5px] h-5 bg-slate-200 my-1" />}
+                    {!isLastStep && <View className="w-[1.5px] h-5 bg-zinc-200 my-1" />}
                   </View>
-                  <Text className="flex-1 ml-3 text-xs font-medium text-slate-600 leading-5">
+                  <Text className="flex-1 ml-3 text-xs font-medium text-zinc-600 leading-5">
                     {stepText}
                   </Text>
                 </View>

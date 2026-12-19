@@ -14,8 +14,8 @@
         "topics": ["Algorithms", "Graphs", "Trees", "Complexity"],
         "bookKeywords": ["Algorithms", "CLRS", "Data Structures", "Cracking"],
         "resources": [
-          { "label": "NeetCode 150 Practice Track", "kind": "Practice" },
-          { "label": "MIT 6.006 OpenCourseWare", "kind": "Course" }
+          { "label": "NeetCode 150 Practice Track", "kind": "Practice", "url": "https://neetcode.io/practice" },
+          { "label": "MIT 6.006 OpenCourseWare", "kind": "Course", "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" }
         ]
       },
       {
@@ -26,7 +26,7 @@
         "topics": ["OS", "Concurrency", "Memory", "Linux"],
         "bookKeywords": ["Operating System", "Linux", "Modern Operating"],
         "resources": [
-          { "label": "OSTEP (Operating Systems: Three Easy Pieces)", "kind": "Docs" }
+          { "label": "OSTEP (Operating Systems: Three Easy Pieces)", "kind": "Docs", "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/" }
         ]
       },
       {
@@ -37,7 +37,7 @@
         "topics": ["SQL", "Transactions", "B-Trees", "Indexing"],
         "bookKeywords": ["Database System", "Data-Intensive"],
         "resources": [
-          { "label": "CMU 15-445 Database Systems", "kind": "Course" }
+          { "label": "CMU 15-445 Database Systems", "kind": "Course", "url": "https://15445.courses.cs.cmu.edu/" }
         ]
       },
       {
@@ -48,8 +48,8 @@
         "topics": ["TCP/IP", "Distributed", "Microservices", "System Design"],
         "bookKeywords": ["Networking", "Distributed", "System Design", "Microservices"],
         "resources": [
-          { "label": "MIT 6.824 Distributed Systems", "kind": "Course" },
-          { "label": "System Design Primer", "kind": "Docs" }
+          { "label": "MIT 6.824 Distributed Systems", "kind": "Course", "url": "https://pdos.csail.mit.edu/6.824/" },
+          { "label": "System Design Primer", "kind": "Docs", "url": "https://github.com/donnemartin/system-design-primer" }
         ]
       }
     ]
@@ -69,7 +69,7 @@
         "topics": ["Linear Algebra", "Probability", "Calculus"],
         "bookKeywords": ["Linear Algebra", "Probability", "Calculus"],
         "resources": [
-          { "label": "3Blue1Brown Essence of Linear Algebra", "kind": "Course" }
+          { "label": "3Blue1Brown Essence of Linear Algebra", "kind": "Course", "url": "https://www.3blue1brown.com/topics/linear-algebra" }
         ]
       },
       {
@@ -80,7 +80,7 @@
         "topics": ["ML", "Pattern Recognition", "Statistics"],
         "bookKeywords": ["Pattern Recognition", "Hands-On Machine Learning", "Data Science"],
         "resources": [
-          { "label": "Scikit-Learn User Guide", "kind": "Docs" }
+          { "label": "Scikit-Learn User Guide", "kind": "Docs", "url": "https://scikit-learn.org/stable/user_guide.html" }
         ]
       },
       {
@@ -91,7 +91,7 @@
         "topics": ["Deep Learning", "Neural Networks", "Optimization"],
         "bookKeywords": ["Deep Learning", "Reinforcement Learning"],
         "resources": [
-          { "label": "Karpathy Neural Networks: Zero to Hero", "kind": "Course" }
+          { "label": "Karpathy Neural Networks: Zero to Hero", "kind": "Course", "url": "https://karpathy.ai/zero-to-hero.html" }
         ]
       },
       {
@@ -102,7 +102,7 @@
         "topics": ["Transformers", "NLP", "LLMs"],
         "bookKeywords": ["Transformers", "Artificial Intelligence", "Natural Language"],
         "resources": [
-          { "label": "Hugging Face NLP Course", "kind": "Course" }
+          { "label": "Hugging Face NLP Course", "kind": "Course", "url": "https://huggingface.co/learn/nlp-course" }
         ]
       }
     ]
@@ -122,7 +122,7 @@
         "topics": ["Digital", "Signals", "Logic"],
         "bookKeywords": ["Digital Design", "Signals and Systems", "Art of Electronics"],
         "resources": [
-          { "label": "HDLBits Verilog Practice", "kind": "Practice" }
+          { "label": "HDLBits Verilog Practice", "kind": "Practice", "url": "https://hdlbits.01xz.net/" }
         ]
       },
       {
@@ -133,7 +133,7 @@
         "topics": ["Analog", "CMOS", "Circuits"],
         "bookKeywords": ["Microelectronic Circuits", "Analog CMOS", "Electronic Devices"],
         "resources": [
-          { "label": "Razavi Analog Electronics Lectures", "kind": "Course" }
+          { "label": "Razavi Analog Electronics Lectures", "kind": "Course", "url": "https://www.youtube.com/playlist?list=PLyYrySVqmyVPzvGvI-zU2fY0p7T-3v66v" }
         ]
       },
       {
@@ -144,7 +144,7 @@
         "topics": ["Embedded", "ARM", "RTOS"],
         "bookKeywords": ["Embedded Systems", "ARM System"],
         "resources": [
-          { "label": "STM32 & FreeRTOS Reference", "kind": "Docs" }
+          { "label": "STM32 & FreeRTOS Reference", "kind": "Docs", "url": "https://www.freertos.org/Documentation/RTOS_book.html" }
         ]
       },
       {
@@ -155,7 +155,7 @@
         "topics": ["VLSI", "Timing", "ASIC"],
         "bookKeywords": ["CMOS VLSI", "Digital Integrated Circuits"],
         "resources": [
-          { "label": "OpenLane RTL-to-GDSII Flow", "kind": "Practice" }
+          { "label": "OpenLane RTL-to-GDSII Flow", "kind": "Practice", "url": "https://openlane.readthedocs.io/" }
         ]
       }
     ]
@@ -175,7 +175,7 @@
         "topics": ["Statics", "Dynamics", "Materials"],
         "bookKeywords": ["Mechanics of Materials", "Statics", "Dynamics", "Shigley"],
         "resources": [
-          { "label": "MIT 2.001 Mechanics & Materials", "kind": "Course" }
+          { "label": "MIT 2.001 Mechanics & Materials", "kind": "Course", "url": "https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/" }
         ]
       },
       {
@@ -186,7 +186,7 @@
         "topics": ["Thermodynamics", "Fluids", "Heat Transfer"],
         "bookKeywords": ["Thermodynamics", "Fluid Mechanics", "Heat and Mass"],
         "resources": [
-          { "label": "NPTEL Fluid Mechanics", "kind": "Course" }
+          { "label": "NPTEL Fluid Mechanics", "kind": "Course", "url": "https://nptel.ac.in/courses/112105171" }
         ]
       },
       {
@@ -197,7 +197,7 @@
         "topics": ["Robotics", "Control", "Mechatronics"],
         "bookKeywords": ["Robotics", "Control Systems", "Mechatronics"],
         "resources": [
-          { "label": "Modern Robotics Specialization", "kind": "Course" }
+          { "label": "Modern Robotics Specialization", "kind": "Course", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics" }
         ]
       }
     ]

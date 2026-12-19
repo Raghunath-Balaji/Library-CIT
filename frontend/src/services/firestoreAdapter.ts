@@ -36,6 +36,7 @@ import {
   resolveBookAndCopy
 } from '../utils/bookId';
 import { AuthService } from './authService';
+import { CacheService } from './cacheService';
 
 import mockLayout from '../../assets/data/layout.json';
 import mockCategories from '../../assets/data/categories.json';
@@ -104,11 +105,24 @@ export class FirestoreBookRepository implements IBookRepository {
 
   subscribeToBooks(listener: (books: Book[]) => void): () => void {
     ensureBooksSeeded();
+    // Instant local-first emission from AsyncStorage cache (or bundled books.json fallback)
+    CacheService.getCachedBooks().then((cached) => {
+      if (cached && cached.length > 0 && this.cachedBooks.length === 0) {
+        this.cachedBooks = cached;
+        listener(cached);
+      } else if (this.cachedBooks.length === 0) {
+        const bundled = mockBooks as Book[];
+        this.cachedBooks = bundled;
+        listener(bundled);
+      }
+    });
+
     const unsubBooks = onSnapshot(
       collection(db, BOOKS_COL),
       (snapshot) => {
         const rawList = snapshot.docs.map((d) => ({ ...(d.data() as Book), id: d.id }));
         this.cachedBooks = this.mergeLocations(rawList);
+        CacheService.setCachedBooks(this.cachedBooks);
         listener(this.cachedBooks);
       },
       (err) => {
@@ -126,6 +140,7 @@ export class FirestoreBookRepository implements IBookRepository {
         this.locationMap = nextMap;
         if (this.cachedBooks.length > 0) {
           this.cachedBooks = this.mergeLocations(this.cachedBooks);
+          CacheService.setCachedBooks(this.cachedBooks);
           listener(this.cachedBooks);
         }
       },
@@ -140,7 +155,11 @@ export class FirestoreBookRepository implements IBookRepository {
   }
 
   async getLayout(): Promise<LayoutConfig> {
-    return mockLayout as LayoutConfig;
+    const cached = await CacheService.getCachedLayout();
+    if (cached) return cached;
+    const layout = mockLayout as LayoutConfig;
+    CacheService.setCachedLayout(layout);
+    return layout;
   }
 
   async getCategories(): Promise<Category[]> {
@@ -148,30 +167,64 @@ export class FirestoreBookRepository implements IBookRepository {
   }
 
   async getBooks(category?: string, shelfId?: string): Promise<Book[]> {
-    await ensureBooksSeeded();
-    const [booksSnap, locsSnap] = await Promise.all([
-      getDocs(collection(db, BOOKS_COL)),
-      getDocs(collection(db, BOOK_LOCATIONS_COL))
+    // Cache-first check with meta/versions guard
+    const [cached, localVer, remoteVer] = await Promise.all([
+      CacheService.getCachedBooks(),
+      CacheService.getLocalVersions(),
+      CacheService.getRemoteVersions()
     ]);
-    const nextMap = new Map<string, string>();
-    locsSnap.docs.forEach((d) => {
-      const data = d.data() as { titleId?: string; shelfId?: string };
-      if (data.shelfId) nextMap.set(data.titleId || d.id, data.shelfId);
-    });
-    this.locationMap = nextMap;
 
-    let list = this.mergeLocations(
-      booksSnap.docs.map((d) => ({ ...(d.data() as Book), id: d.id }))
-    );
-    this.cachedBooks = list;
+    if (
+      cached &&
+      cached.length > 0 &&
+      (!remoteVer || remoteVer.booksVersion <= localVer.booksVersion)
+    ) {
+      this.cachedBooks = cached;
+      let filtered = cached;
+      if (category) {
+        filtered = filtered.filter((b) => b.category.toLowerCase() === category.toLowerCase());
+      }
+      if (shelfId) {
+        filtered = filtered.filter((b) => b.shelfId === shelfId);
+      }
+      return filtered;
+    }
 
-    if (category) {
-      list = list.filter((b) => b.category.toLowerCase() === category.toLowerCase());
+    try {
+      await ensureBooksSeeded();
+      const [booksSnap, locsSnap] = await Promise.all([
+        getDocs(collection(db, BOOKS_COL)),
+        getDocs(collection(db, BOOK_LOCATIONS_COL))
+      ]);
+      const nextMap = new Map<string, string>();
+      locsSnap.docs.forEach((d) => {
+        const data = d.data() as { titleId?: string; shelfId?: string };
+        if (data.shelfId) nextMap.set(data.titleId || d.id, data.shelfId);
+      });
+      this.locationMap = nextMap;
+
+      let list = this.mergeLocations(
+        booksSnap.docs.map((d) => ({ ...(d.data() as Book), id: d.id }))
+      );
+      this.cachedBooks = list;
+      await CacheService.setCachedBooks(list);
+      if (remoteVer) {
+        await CacheService.setLocalVersions({ booksVersion: remoteVer.booksVersion });
+      }
+
+      if (category) {
+        list = list.filter((b) => b.category.toLowerCase() === category.toLowerCase());
+      }
+      if (shelfId) {
+        list = list.filter((b) => b.shelfId === shelfId);
+      }
+      return list;
+    } catch {
+      // Offline fallback
+      const fallback = cached && cached.length > 0 ? cached : (mockBooks as Book[]);
+      this.cachedBooks = fallback;
+      return fallback;
     }
-    if (shelfId) {
-      list = list.filter((b) => b.shelfId === shelfId);
-    }
-    return list;
   }
 
   async getBookById(id: string): Promise<Book | null> {
@@ -650,6 +703,111 @@ export class FirestoreLendingRepository implements ILendingRepository {
         shelfId: req.shelfId,
         studentId: req.studentId,
         studentName: req.studentName,
+        issueDate: issuedIso,
+        dueDate: formattedDueDate,
+        status: 'active',
+        lateFeePerDay: '$1.00'
+      };
+
+      tx.set(doc(db, LOANS_COL, loanId), newLoan);
+      return newLoan;
+    });
+
+    return loan;
+  }
+
+  async directIssueBook(
+    book: Book,
+    studentId: string,
+    studentName: string,
+    specificCopyId?: string
+  ): Promise<StudentLoan> {
+    const cleanStudentId = studentId.trim().toUpperCase();
+    const cleanStudentName = studentName.trim() || cleanStudentId;
+    const parentId = await this.resolveParentBookId(specificCopyId || book.id, book.id);
+    if (!parentId) throw new Error('Book no longer exists in catalog.');
+
+    const loan = await runTransaction(db, async (tx) => {
+      const bookRef = doc(db, BOOKS_COL, parentId);
+      const bookSnap = await tx.get(bookRef);
+      if (!bookSnap.exists()) {
+        throw new Error('Book no longer exists in catalog.');
+      }
+
+      const bookData = bookSnap.data() as Book;
+      const copies: BookCopy[] =
+        bookData.copies && bookData.copies.length > 0
+          ? [...bookData.copies]
+          : [{ copyId: `${parentId}-1`, status: bookData.status, currentOwner: bookData.currentOwner ?? null }];
+
+      let copyIdx = -1;
+      if (specificCopyId) {
+        copyIdx = copies.findIndex((c) => c.copyId.toUpperCase() === specificCopyId.toUpperCase());
+      } else {
+        const smallest = getSmallestAvailableCopy({ ...bookData, copies });
+        if (smallest) {
+          copyIdx = copies.findIndex((c) => c.copyId === smallest.copyId);
+        }
+      }
+
+      if (copyIdx === -1 || copies[copyIdx].status !== 'on_shelf') {
+        throw new Error('No available copy on the shelf for this book.');
+      }
+
+      const targetCopyId = copies[copyIdx].copyId;
+      const issueDate = new Date();
+      const dueDate = new Date();
+      dueDate.setDate(dueDate.getDate() + 14);
+      const formattedDueDate = dueDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: '2-digit',
+        year: 'numeric'
+      });
+      const issuedIso = issueDate.toISOString().split('T')[0];
+      const loanId = `LOAN-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 90 + 10)}`;
+
+      const owner: BookOwner = {
+        studentId: cleanStudentId,
+        studentName: cleanStudentName,
+        borrowedDate: issuedIso,
+        dueDate: formattedDueDate,
+        loanId
+      };
+
+      copies[copyIdx] = {
+        ...copies[copyIdx],
+        status: 'borrowed',
+        unavailableUntil: formattedDueDate,
+        currentOwner: owner
+      };
+
+      const rollup = this.computeBookRollup(copies);
+      const historyEntry: BookHistoryEntry = {
+        loanId,
+        studentId: cleanStudentId,
+        studentName: cleanStudentName,
+        borrowedDate: issuedIso,
+        dueDate: formattedDueDate
+      };
+
+      tx.update(bookRef, {
+        copies,
+        availableCount: rollup.availableCount,
+        status: rollup.status,
+        history: [historyEntry, ...(bookData.history || [])]
+      });
+
+      const newLoan: StudentLoan = {
+        loanId,
+        requestId: 'DESK-2QR',
+        bookId: targetCopyId,
+        parentBookId: parentId,
+        bookTitle: bookData.title,
+        bookAuthor: bookData.author,
+        category: bookData.category,
+        shelfId: bookData.shelfId,
+        studentId: cleanStudentId,
+        studentName: cleanStudentName,
         issueDate: issuedIso,
         dueDate: formattedDueDate,
         status: 'active',

@@ -8,10 +8,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        libraryDark: "#0f172a",
-        libraryCard: "#1e293b",
-        libraryAccent: "#38bdf8",
-        appBg: "#e9f1f7"
+        libraryDark: "#09090b",
+        libraryCard: "#18181b",
+        libraryAccent: "#18181b",
+        appBg: "#f4f4f5"
       }
     },
   },
